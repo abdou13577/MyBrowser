@@ -1,17 +1,17 @@
 {
-  "version": "4.2.0",
-  "date": "2026-11-29T22:46:19.932Z",
+  "version": "4.3.0",
+  "date": "2026-11-29T23:53:15.330Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "ed546a1796f39483f80e1186426607cf37b8e600",
+  "ref": "c4e4fd43c25e547d1a09ec0836b5ebdde65b6c06",
   "notes": {
-    "ar": "الإصدار 4.2.0: محرّك التسريع الفائق (SpeedBoost) — تفعيل تسريع كرت الشاشة وفك ترميز الفيديو بالعتاد (GPU Decode) لتشغيل فيديوهات YouTube 4K/60fps فوراً بدون بطء — تفعيل HTTP/3 وذاكرة الرجوع الفوري (BackForwardCache) والاتصال الاستباقي عند التمرير على الروابط — إزالة تأثير الإضاءة الثقيل في يوتيوب — شريط مساعدة أنيق للفتح السريع في Microsoft Edge أو متابعة YouTube بدون إعلانات عند ظهور صفحة رفض Google.",
-    "en": "Version 4.2.0: SpeedBoost Performance Engine — Hardware GPU rasterization, Zero-Copy & hardware video decoding for instant 4K/60fps YouTube playback — HTTP/3 QUIC, instant 0ms BackForwardCache, hover link preconnect, and YouTube ambient glow removal — Clean Microsoft Edge handoff bar on Google sign-in rejection."
+    "ar": "الإصدار 4.3.0: تسجيل الدخول وإنشاء الحسابات رسمياً عبر حساب Microsoft (مثل Microsoft Edge!) مباشرة داخل Kovano بدون أي رفض أو متصفح خارجي — قراءة وحفظ اسم وبريد حساب Microsoft تلقائياً في ملفك الشخصي — إظهار شريط المساعدة فوراً (بدعم SPA) عند ظهور صفحة رفض Google.",
+    "en": "Version 4.3.0: Official Microsoft Account Sign-In & Add Profile natively inside Kovano (just like Microsoft Edge!) with automatic profile name & email sync — Instant SPA-aware helper bar on Google sign-in rejection."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "5cc207c560adde60076388af42d09d2d0876bcbefa2e1c4932b3c73c74370951",
+      "sha256": "5a6abc095203cb7d9fe9ca6a9ecbc8dfd76d7162307ccbc1a0f46430cfb6a7ac",
       "size": 1653
     },
     {
@@ -141,8 +141,8 @@
     },
     {
       "path": "src/features/glogin.js",
-      "sha256": "1d01f4d7b0859712b4d17c842aca9a9b08deac29df5c0b563a2bacc72d4d14d1",
-      "size": 13052
+      "sha256": "a2f1f8dd7fb7fbaf79c31de52b821e2f6e9861b888fb838f2ca35900b3f2e2ec",
+      "size": 15004
     },
     {
       "path": "src/features/guestfix.js",
