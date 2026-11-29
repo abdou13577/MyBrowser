@@ -1,18 +1,18 @@
 {
-  "version": "3.9.0",
-  "date": "2026-11-29T19:42:23.516Z",
+  "version": "3.10.0",
+  "date": "2026-11-29T19:53:53.521Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "5f8cbebca7c6283ce83f9f80eb9d616c017866dc",
+  "ref": "d4f0de6c4f449962b82f9c9bd5c8520b7e218f48",
   "notes": {
-    "ar": "الإصدار 3.9.0: ترقية الأوامر الصوتية وتنفيذ الأوامر فوراً — التقاط ميكروفون فائق الوضوح (تضخيم ذكي تلقائي + مؤشر إشارة حي + إيقاف تلقائي بعد الكلام + منع هلوسة الصمت)، استجابة فورية (~0.25 ثانية عبر عامل Whisper دافئ يغلق تلقائياً بعد دقيقتين)، وتنفيذ فوري للأوامر بالصوت أو الكتابة (افتح اليوتيوب، افتح فيسبوك، افتح أي موقع، ابحث، اقسم الشاشة، الوضع الداكن...) مع زر 🎤 في الشريط العلوي واختصار Ctrl+Shift+M.",
-    "en": "Version 3.9.0: Upgraded Voice Capture & Instant Command Execution — crystal-clear mic normalization + live VU meter + hands-free auto-stop, warm faster-whisper GPU worker (0 idle RAM/VRAM after 2 min), instant execution for voice & chat commands (open YouTube/Facebook/any site, search, split view, dark mode, etc.) with toolbar mic button and Ctrl+Shift+M shortcut."
+    "ar": "الإصدار 3.10.0: تنفيذ شامل وفوري لأي موقع أو طلب بالذكاء الاصطناعي (فتح أي موقع في العالم بالاسم أو الرابط، تشغيل أي فيديو أو قرآن على يوتيوب، الطقس والخرائط والطرق، التسوق والبحث، وجميع أدوات المتصفح) — إرسال تلقائي للأسئلة الصوتية للمساعد الذكي بدون لمس — استبدال شريط التحديث العلوي ببطاقة منبثقة أنيقة وخفيفة تعرض الجديد في كل إصدار.",
+    "en": "Version 3.10.0: Universal instant AI command execution for ANY website, video/media, weather, maps/directions, shopping, search, or browser tool — Hands-free auto-submit for spoken AI questions — Replaced top update banner with a sleek floating What's New card modal."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "a408e95c1e21fc606e3ed25932515caabd16ef410d23f222e22ac0ea20ab1f7e",
-      "size": 1334
+      "sha256": "141cbd2f7b0ab4ab4b15055dc5ec30b2599e7d80269200ef923310cf69fc99a3",
+      "size": 1335
     },
     {
       "path": "src/apps/store-preload.js",
@@ -211,18 +211,18 @@
     },
     {
       "path": "src/features/updater.js",
-      "sha256": "367a32edb1cc64b6bfb71af4af0074ee14e04679fdee6ad31df761fce6656baa",
-      "size": 8094
+      "sha256": "f9829beb78f4cd6735101137729d56225931461b483bb622e597496b1aa1af21",
+      "size": 14282
     },
     {
       "path": "src/features/voicechat.js",
-      "sha256": "5f55f42e28409502477a7a577fa4b76822bac6c8347a21a76f322a493f66b6bb",
-      "size": 24536
+      "sha256": "b31b7e7ff83d55e37f36125824cd0b2ab37f271839ec2e8a0ec8a16e84ba6d09",
+      "size": 24698
     },
     {
       "path": "src/features/voicecmd.js",
-      "sha256": "1fe757318e7a84fe9319ba6e23ce811d63b01d0ac81fcfdd5beb438009184919",
-      "size": 26686
+      "sha256": "9cfaf1b0d583ef7d4fbafa6d39a428baedbc924166ccfd405a1052dc82c1da99",
+      "size": 34274
     },
     {
       "path": "src/features/webshare.js",
