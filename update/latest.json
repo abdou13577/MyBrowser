@@ -1,17 +1,17 @@
 {
-  "version": "3.8.0",
-  "date": "2026-11-29T19:12:38.802Z",
+  "version": "3.9.0",
+  "date": "2026-11-29T19:42:23.516Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "184e19666c6a66a404fbf2a54df2c3662ee56d86",
+  "ref": "5f8cbebca7c6283ce83f9f80eb9d616c017866dc",
   "notes": {
-    "ar": "الإصدار 3.8.0: 5 ابتكارات حصرية — الترجمة المزدوجة (الأصلي + الترجمة معاً بـ Ctrl+Shift+L)، مُنقذ الكتابة التلقائي في النماذج، نسخ النص من داخل الصور والفيديوهات (Ctrl+Shift+O)، رادار تغيّر الصفحات والمواعيد، وتصدير أي جدول/بيانات إلى Excel بنقرة واحدة (Ctrl+Shift+X).",
-    "en": "Version 3.8.0: 5 exclusive innovations — Bilingual Reading (Ctrl+Shift+L), Form Crash Rescue, Screen Text OCR from images/videos (Ctrl+Shift+O), Page Change & Appointment Watcher, and One-Click Excel CSV Table Export (Ctrl+Shift+X)."
+    "ar": "الإصدار 3.9.0: ترقية الأوامر الصوتية وتنفيذ الأوامر فوراً — التقاط ميكروفون فائق الوضوح (تضخيم ذكي تلقائي + مؤشر إشارة حي + إيقاف تلقائي بعد الكلام + منع هلوسة الصمت)، استجابة فورية (~0.25 ثانية عبر عامل Whisper دافئ يغلق تلقائياً بعد دقيقتين)، وتنفيذ فوري للأوامر بالصوت أو الكتابة (افتح اليوتيوب، افتح فيسبوك، افتح أي موقع، ابحث، اقسم الشاشة، الوضع الداكن...) مع زر 🎤 في الشريط العلوي واختصار Ctrl+Shift+M.",
+    "en": "Version 3.9.0: Upgraded Voice Capture & Instant Command Execution — crystal-clear mic normalization + live VU meter + hands-free auto-stop, warm faster-whisper GPU worker (0 idle RAM/VRAM after 2 min), instant execution for voice & chat commands (open YouTube/Facebook/any site, search, split view, dark mode, etc.) with toolbar mic button and Ctrl+Shift+M shortcut."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "63817b132da5aaf3759338b5a64bb564ba97df23336b3a86e799bbc32c37ab77",
+      "sha256": "a408e95c1e21fc606e3ed25932515caabd16ef410d23f222e22ac0ea20ab1f7e",
       "size": 1334
     },
     {
@@ -131,8 +131,8 @@
     },
     {
       "path": "src/features/freellm.js",
-      "sha256": "b53088c4a0b920d0a2eec6eb9b1480c990caeb95cba75aeb05a8d1ae58481918",
-      "size": 30166
+      "sha256": "a57905e5bc0acec89f3459a5e7a2982e1fa378e9f819f200440359f42b5683ce",
+      "size": 30551
     },
     {
       "path": "src/features/guestfix.js",
@@ -216,8 +216,13 @@
     },
     {
       "path": "src/features/voicechat.js",
-      "sha256": "d823e2227bf3187e8c9febd37237ee2e0b51f09db4df93ae384838d8e92ea456",
-      "size": 12975
+      "sha256": "5f55f42e28409502477a7a577fa4b76822bac6c8347a21a76f322a493f66b6bb",
+      "size": 24536
+    },
+    {
+      "path": "src/features/voicecmd.js",
+      "sha256": "1fe757318e7a84fe9319ba6e23ce811d63b01d0ac81fcfdd5beb438009184919",
+      "size": 26686
     },
     {
       "path": "src/features/webshare.js",
