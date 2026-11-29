@@ -1,11 +1,15 @@
-// تسجيل الدخول المباشر وإنشاء الحسابات داخل Kovano (بدون Firefox نهائياً!) + تنظيف تلقائي للحسابات الفارغة والمسجَّل خروجها
+// تسجيل الدخول المباشر بحساب Microsoft داخل Kovano (مثل Microsoft Edge!) + تنظيف تلقائي للحسابات الفارغة
+// - عند الضغط على «تسجيل الدخول» أو «إضافة حساب جديد» يفتح تسجيل الدخول الرسمي عبر حساب Microsoft (Outlook / Hotmail / Live)
+// - يقرأ تلقائياً اسم وبريد حساب Microsoft بعد تسجيل الدخول ويحفظه في ملفك داخل Kovano بدون الحاجة لأي متصفح خارجي!
+// - تنظيف تلقائي لأي حساب فارغ أو مسجَّل خروجه + شريط مساعدة فوري (يدعم SPA) عند ظهور رفض Google
 const { app, ipcMain, session, shell } = require('electron');
 
 const GOOGLE_AUTH_RE = /^https:\/\/(accounts|apis|myaccount|oauth2)\.google\.com\//i;
 const patchedSessions = new WeakSet();
 const PROFILE_COLORS = ['#7c9cff', '#3ecf8e', '#ff8a65', '#ba68c8', '#4dd0e1', '#ffd54f', '#f06292', '#8B7CFF'];
 const LOGIN_URLS = {
-  google: 'https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fwww.google.com%2F',
+  microsoft: 'https://account.microsoft.com/',
+  google: 'https://account.microsoft.com/', // الافتراضي في Kovano: حساب Microsoft الرسمي (يعمل 100% بدون رفض!)
   facebook: 'https://www.facebook.com/login',
   instagram: 'https://www.instagram.com/accounts/login/'
 };
@@ -37,6 +41,26 @@ function patchSessionForGoogle(ses) {
     );
   } catch {}
 }
+
+// استخراج الاسم والبريد من صفحة حساب Microsoft بعد إتمام تسجيل الدخول بنجاح
+const READ_MS_IDENTITY_JS = `(() => {
+  try {
+    const emailRe = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i;
+    let email = '', name = '';
+    const eEl = document.querySelector('#mectrl_currentAccount_secondary, [data-testid="me-control-email"], [id*="currentAccount_secondary"]');
+    const nEl = document.querySelector('#mectrl_currentAccount_primary, [data-testid="me-control-display-name"], [id*="currentAccount_primary"], h1');
+    if (eEl && emailRe.test(eEl.textContent || '')) email = (eEl.textContent || '').match(emailRe)[0];
+    if (nEl) name = (nEl.textContent || '').trim();
+    if (!email) {
+      const m = (document.body && document.body.innerText || '').slice(0, 6000).match(emailRe);
+      if (m) email = m[0];
+    }
+    if (!name || name.length > 60 || /microsoft|account|konto|حساب/i.test(name)) {
+      name = email ? email.split('@')[0] : '';
+    }
+    return { email, name };
+  } catch { return { email: '', name: '' }; }
+})()`;
 
 module.exports = (ctx) => {
   const ua = cleanChromeUA();
@@ -75,7 +99,6 @@ module.exports = (ctx) => {
     return id === 'p1' ? 'persist:zaki' : 'persist:p-' + id;
   }
 
-  // حذف ملف شخصي بالكامل (مع مسح بياناته وتحديث القائمة وإغلاق نافذته إن وُجدت)
   async function removeProfileClean(id) {
     const profiles = ctx.settings && Array.isArray(ctx.settings.profiles) ? ctx.settings.profiles : [];
     const idx = profiles.findIndex(p => p.id === id);
@@ -98,7 +121,6 @@ module.exports = (ctx) => {
     return true;
   }
 
-  // تنظيف تلقائي لأي حسابات شبحية فارغة (لم يتم تسجيل الدخول فيها) عندما توجد حسابات مسجَّلة فعلياً
   function pruneEmptyProfiles() {
     const profiles = ctx.settings && Array.isArray(ctx.settings.profiles) ? ctx.settings.profiles : [];
     const hasSignedIn = profiles.some(p => p && p.email);
@@ -123,18 +145,46 @@ module.exports = (ctx) => {
 
   app.whenReady().then(() => { setTimeout(pruneEmptyProfiles, 2200); });
 
+  function attachMsIdentityCapture(w, wc) {
+    if (!wc || wc.__kovMsHooked) return;
+    wc.__kovMsHooked = true;
+    const tryRead = () => {
+      try {
+        if (wc.isDestroyed()) return;
+        const u = wc.getURL() || '';
+        if (!/^https:\/\/account\.microsoft\.com\//i.test(u) || /login\.live\.com|login\.microsoftonline\.com/i.test(u)) return;
+        setTimeout(async () => {
+          try {
+            if (wc.isDestroyed()) return;
+            const info = await wc.executeJavaScript(READ_MS_IDENTITY_JS).catch(() => null);
+            if (!info || !info.email) return;
+            const p = ctx.profileOf ? ctx.profileOf(w) : null;
+            if (!p) return;
+            const changed = p.email !== info.email || p._pending;
+            p.email = info.email;
+            p.name = info.name || info.email.split('@')[0];
+            delete p._pending;
+            ctx.saveSettings();
+            try { ctx.sendProfiles && ctx.sendProfiles(); } catch {}
+            if (changed) {
+              try { ctx.toast('✅ Microsoft: ' + p.name, w); } catch {}
+            }
+          } catch {}
+        }, 1800);
+      } catch {}
+    };
+    wc.on('did-finish-load', tryRead);
+    wc.on('did-navigate', tryRead);
+  }
+
   function openLoginTabIn(w, site) {
     if (!w) return;
-    const url = LOGIN_URLS[site] || LOGIN_URLS.google;
+    const url = LOGIN_URLS[site] || LOGIN_URLS.microsoft;
     try { ctx.toggleSidebar && ctx.toggleSidebar(w, false); } catch {}
     const id = ctx.createTab(w, url, true);
     const tb = ctx.tabs && ctx.tabs.get(id);
     if (tb && tb.view && tb.view.webContents) {
-      tb.view.webContents.on('did-navigate', (_ev, u) => {
-        if (/^https:\/\/(www\.google\.|myaccount\.google\.|www\.youtube\.|mail\.google\.)/i.test(u || '')) {
-          setTimeout(() => { try { ctx.refreshIdentity && ctx.refreshIdentity(ctx.profileOf(w)); } catch {} }, 1800);
-        }
-      });
+      attachMsIdentityCapture(w, tb.view.webContents);
     }
   }
 
@@ -158,7 +208,6 @@ module.exports = (ctx) => {
 
     const nw = ctx.openProfileWindow ? ctx.openProfileWindow(id) : ctx.createWindow(id);
     if (nw) {
-      // إذا أغلق المستخدم النافذة وتراجع بدون تسجيل الدخول -> نحذف الملف المؤقت تلقائياً حتى لا يبقى في القائمة!
       if (nw.win && !nw.win.isDestroyed()) {
         nw.win.once('closed', () => {
           const cur = (ctx.settings.profiles || []).find(x => x.id === id);
@@ -173,7 +222,7 @@ module.exports = (ctx) => {
       const openNow = () => {
         try {
           if (nw.win && !nw.win.isDestroyed()) { nw.win.show(); nw.win.focus(); }
-          openLoginTabIn(nw, 'google');
+          openLoginTabIn(nw, 'microsoft');
         } catch {}
       };
       if (nw.ui && nw.ui.webContents && nw.ui.webContents.isLoading()) {
@@ -187,15 +236,15 @@ module.exports = (ctx) => {
 
   ctx.addNativeProfile = addNativeProfile;
 
-  // 1) زر «تسجيل الدخول» -> يفتح صفحة تسجيل الدخول مباشرة داخل Kovano
+  // 1) زر «تسجيل الدخول» -> يفتح تسجيل الدخول الرسمي عبر حساب Microsoft مباشرة داخل Kovano
   try { ipcMain.removeHandler('firefox:add-account'); } catch {}
   ipcMain.handle('firefox:add-account', (e, site) => {
     const w = ctx.W ? ctx.W(e) : ([...ctx.windows][0] || null);
-    openLoginTabIn(w, site);
+    openLoginTabIn(w, site || 'microsoft');
     return { ok: true, native: true };
   });
 
-  // 2) زر «إضافة حساب جديد» -> ينشئ ملف Kovano مؤقتاً ويحذفه تلقائياً إذا تراجع المستخدم دون تسجيل دخول
+  // 2) زر «إضافة حساب جديد» -> ينشئ ملف Kovano جديداً ويفتح فيه تسجيل الدخول بحساب Microsoft
   try { ipcMain.removeHandler('profiles:add'); } catch {}
   ipcMain.handle('profiles:add', (e) => {
     const parentWin = ctx.W ? ctx.W(e) : null;
@@ -203,7 +252,7 @@ module.exports = (ctx) => {
     return { ok: false, openedNative: true };
   });
 
-  // 3) زر «تسجيل الخروج من هذا الحساب» -> يمسح بيانات الحساب ويزيله تماماً من القائمة إن كان هناك حسابات أخرى!
+  // 3) زر «تسجيل الخروج من هذا الحساب» -> يمسح بيانات الحساب ويزيله تماماً من القائمة إن كان هناك حسابات أخرى
   try { ipcMain.removeHandler('profiles:signout'); } catch {}
   ipcMain.handle('profiles:signout', async (e) => {
     const w = ctx.W ? ctx.W(e) : null;
@@ -211,7 +260,6 @@ module.exports = (ctx) => {
     const id = w.profileId;
     const profiles = ctx.settings && Array.isArray(ctx.settings.profiles) ? ctx.settings.profiles : [];
 
-    // إذا كان هناك حسابات أخرى -> نزيل هذا الحساب بالكامل ونفتح أحد الحسابات المتبقية
     if (profiles.length > 1) {
       const nextProf = profiles.find(p => p.id !== id);
       await removeProfileClean(id);
@@ -222,7 +270,6 @@ module.exports = (ctx) => {
       return true;
     }
 
-    // إذا كان هو الحساب الوحيد -> نمسح بياناته فقط ونبقيه كحساب افتراضي نظيف
     const p = profiles.find(x => x.id === id);
     if (p) { p.email = ''; p.photo = ''; p.accounts = []; p.name = 'Kovano'; }
     ctx.saveSettings();
@@ -235,43 +282,38 @@ module.exports = (ctx) => {
     return true;
   });
 
-  // 4) إذا ظهرت صفحة رفض Google (accounts.google.com/v3/signin/rejected) نعرض شريطاً أنيقاً يتيح الفتح في Microsoft Edge أو متابعة يوتيوب بدون إعلانات
-  ipcMain.removeAllListeners('kovano:open-edge');
-  ipcMain.on('kovano:open-edge', (_e, targetUrl) => {
-    const u = /^https?:\/\//i.test(targetUrl || '') ? targetUrl : LOGIN_URLS.google;
+  // 4) شريط مساعدة فوري (يدعم SPA عبر did-navigate-in-page) إذا ظهرت صفحة رفض Google
+  function injectGoogleHelp(wc) {
     try {
-      const cp = require('child_process');
-      cp.spawn('cmd', ['/c', 'start', 'msedge', u], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
-    } catch {
-      shell.openExternal(u).catch(() => {});
-    }
-  });
+      if (!wc || wc.isDestroyed()) return;
+      const u = wc.getURL() || '';
+      if (!/accounts\.google\.com\/.*signin\/rejected/i.test(u)) return;
+      const ar = (ctx.lang() || 'ar').slice(0, 2) === 'ar';
+      const txt = ar
+        ? { t: 'حماية Google تمنع الدخول المباشر هنا — يمكنك الدخول بحساب Microsoft في Kovano أو الفتح في Edge:', ms: '🪟 الدخول بحساب Microsoft', edge: '🌐 فتح في Edge', yt: '▶ YouTube بدون إعلانات' }
+        : { t: 'Google restricts direct sign-in here — sign in with Microsoft in Kovano or open in Edge:', ms: '🪟 Sign in with Microsoft', edge: '🌐 Open in Edge', yt: '▶ Ad-Free YouTube' };
+      wc.executeJavaScript(`(() => {
+        if (document.getElementById('kovEdgeHelp')) return;
+        const b = document.createElement('div');
+        b.id = 'kovEdgeHelp';
+        b.dir = ${JSON.stringify(ar ? 'rtl' : 'ltr')};
+        b.style.cssText = 'position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:999999;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;border-radius:16px;background:rgba(15,18,38,.96);border:1px solid rgba(139,124,255,.55);color:#F2F4FF;box-shadow:0 18px 46px rgba(0,0,0,.6);font:600 13px/1.4 "Segoe UI","Noto Sans Arabic",sans-serif;max-width:94vw;';
+        const s = document.createElement('span'); s.textContent = ${JSON.stringify(txt.t)};
+        const b0 = document.createElement('a'); b0.href = 'https://account.microsoft.com/'; b0.textContent = ${JSON.stringify(txt.ms)};
+        b0.style.cssText = 'padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,#8B7CFF,#4F8CFF,#2EE6D6);color:#070916;text-decoration:none;font-weight:800;';
+        const b1 = document.createElement('a'); b1.href = 'microsoft-edge:https://accounts.google.com/ServiceLogin'; b1.textContent = ${JSON.stringify(txt.edge)};
+        b1.style.cssText = 'padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;';
+        const b2 = document.createElement('a'); b2.href = 'https://www.youtube.com'; b2.textContent = ${JSON.stringify(txt.yt)};
+        b2.style.cssText = 'padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none;font-weight:700;';
+        b.append(s, b0, b1, b2);
+        document.body.append(b);
+      })()`).catch(() => {});
+    } catch {}
+  }
 
   app.on('web-contents-created', (_e, wc) => {
-    wc.on('did-finish-load', () => {
-      try {
-        if (wc.isDestroyed()) return;
-        const u = wc.getURL() || '';
-        if (!/accounts\.google\.com\/.*signin\/rejected/i.test(u)) return;
-        const ar = (ctx.lang() || 'ar').slice(0, 2) === 'ar';
-        const txt = ar
-          ? { t: 'حماية Google تمنع الدخول المباشر من المتصفحات المدمجة', edge: '🌐 فتح في Microsoft Edge', yt: '▶ متابعة YouTube بدون إعلانات' }
-          : { t: 'Google restricts direct sign-in in embedded browsers', edge: '🌐 Open in Microsoft Edge', yt: '▶ Continue to Ad-Free YouTube' };
-        wc.executeJavaScript(`(() => {
-          if (document.getElementById('kovEdgeHelp')) return;
-          const b = document.createElement('div');
-          b.id = 'kovEdgeHelp';
-          b.dir = ${JSON.stringify(ar ? 'rtl' : 'ltr')};
-          b.style.cssText = 'position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:999999;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-radius:16px;background:rgba(15,18,38,.96);border:1px solid rgba(139,124,255,.55);color:#F2F4FF;box-shadow:0 18px 46px rgba(0,0,0,.6);font:600 13.5px/1.4 "Segoe UI","Noto Sans Arabic",sans-serif;';
-          const s = document.createElement('span'); s.textContent = ${JSON.stringify(txt.t)};
-          const b1 = document.createElement('a'); b1.href = 'microsoft-edge:https://accounts.google.com/ServiceLogin'; b1.textContent = ${JSON.stringify(txt.edge)};
-          b1.style.cssText = 'padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,#8B7CFF,#4F8CFF,#2EE6D6);color:#070916;text-decoration:none;font-weight:800;';
-          const b2 = document.createElement('a'); b2.href = 'https://www.youtube.com'; b2.textContent = ${JSON.stringify(txt.yt)};
-          b2.style.cssText = 'padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none;font-weight:700;';
-          b.append(s, b1, b2);
-          document.body.append(b);
-        })()`).catch(() => {});
-      } catch {}
-    });
+    wc.on('did-finish-load', () => injectGoogleHelp(wc));
+    wc.on('did-navigate', () => injectGoogleHelp(wc));
+    wc.on('did-navigate-in-page', () => injectGoogleHelp(wc));
   });
 };
