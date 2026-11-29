@@ -1,5 +1,5 @@
-// تسجيل الدخول المباشر وإنشاء الحسابات داخل Kovano (بدون Firefox نهائياً!) + توافق Google OAuth
-const { app, ipcMain } = require('electron');
+// تسجيل الدخول المباشر وإنشاء الحسابات داخل Kovano (بدون Firefox نهائياً!) + تنظيف تلقائي للحسابات الفارغة والمسجَّل خروجها
+const { app, ipcMain, session } = require('electron');
 
 const GOOGLE_AUTH_RE = /^https:\/\/(accounts|apis|myaccount|oauth2)\.google\.com\//i;
 const patchedSessions = new WeakSet();
@@ -71,6 +71,58 @@ module.exports = (ctx) => {
     wc.on('did-navigate', (_ev, u) => check(u));
   });
 
+  function partitionOfId(id) {
+    return id === 'p1' ? 'persist:zaki' : 'persist:p-' + id;
+  }
+
+  // حذف ملف شخصي بالكامل (مع مسح بياناته وتحديث القائمة وإغلاق نافذته إن وُجدت)
+  async function removeProfileClean(id) {
+    const profiles = ctx.settings && Array.isArray(ctx.settings.profiles) ? ctx.settings.profiles : [];
+    const idx = profiles.findIndex(p => p.id === id);
+    if (idx < 0 || profiles.length <= 1) return false;
+    profiles.splice(idx, 1);
+    if (ctx.settings.activeProfile === id) ctx.settings.activeProfile = profiles[0].id;
+    ctx.saveSettings();
+    try {
+      const ses = session.fromPartition(partitionOfId(id));
+      await ses.clearStorageData().catch(() => {});
+      await ses.clearCache().catch(() => {});
+    } catch {}
+    for (const w of [...ctx.windows]) {
+      if (!w.guest && w.profileId === id) {
+        w.removing = true;
+        try { if (w.win && !w.win.isDestroyed()) w.win.close(); } catch {}
+      }
+    }
+    try { ctx.sendProfiles && ctx.sendProfiles(); } catch {}
+    return true;
+  }
+
+  // تنظيف تلقائي لأي حسابات شبحية فارغة (لم يتم تسجيل الدخول فيها) عندما توجد حسابات مسجَّلة فعلياً
+  function pruneEmptyProfiles() {
+    const profiles = ctx.settings && Array.isArray(ctx.settings.profiles) ? ctx.settings.profiles : [];
+    const hasSignedIn = profiles.some(p => p && p.email);
+    if (!hasSignedIn || profiles.length <= 1) return;
+    const openIds = new Set([...ctx.windows].filter(w => !w.guest).map(w => w.profileId));
+    const ghosts = profiles.filter(p => p && !p.email && (!p.accounts || !p.accounts.length) && !openIds.has(p.id));
+    if (!ghosts.length) return;
+    for (const g of ghosts) {
+      if (profiles.length <= 1) break;
+      const i = profiles.findIndex(x => x.id === g.id);
+      if (i >= 0) {
+        profiles.splice(i, 1);
+        try { session.fromPartition(partitionOfId(g.id)).clearStorageData().catch(() => {}); } catch {}
+      }
+    }
+    if (!profiles.some(p => p.id === ctx.settings.activeProfile)) {
+      ctx.settings.activeProfile = profiles[0].id;
+    }
+    ctx.saveSettings();
+    try { ctx.sendProfiles && ctx.sendProfiles(); } catch {}
+  }
+
+  app.whenReady().then(() => { setTimeout(pruneEmptyProfiles, 2200); });
+
   function openLoginTabIn(w, site) {
     if (!w) return;
     const url = LOGIN_URLS[site] || LOGIN_URLS.google;
@@ -87,7 +139,6 @@ module.exports = (ctx) => {
   }
 
   function addNativeProfile(parentWin) {
-    // إغلاق قائمة الحسابات في النافذة الحالية إن كانت مفتوحة
     if (parentWin && parentWin.ui && !parentWin.ui.webContents.isDestroyed()) {
       parentWin.ui.webContents.executeJavaScript(`(() => {
         const pm = document.getElementById('profileMenu'), bd = document.getElementById('backdrop');
@@ -100,13 +151,25 @@ module.exports = (ctx) => {
     const id = 'p' + Date.now().toString(36);
     const num = profiles.length + 1;
     const color = PROFILE_COLORS[profiles.length % PROFILE_COLORS.length];
-    const p = { id, name: 'Kovano ' + num, email: '', photo: '', color, accounts: [] };
+    const p = { id, name: 'Kovano ' + num, email: '', photo: '', color, accounts: [], _pending: true };
     profiles.push(p);
     ctx.saveSettings();
     try { ctx.sendProfiles && ctx.sendProfiles(); } catch {}
 
     const nw = ctx.openProfileWindow ? ctx.openProfileWindow(id) : ctx.createWindow(id);
     if (nw) {
+      // إذا أغلق المستخدم النافذة وتراجع بدون تسجيل الدخول -> نحذف الملف المؤقت تلقائياً حتى لا يبقى في القائمة!
+      if (nw.win && !nw.win.isDestroyed()) {
+        nw.win.once('closed', () => {
+          const cur = (ctx.settings.profiles || []).find(x => x.id === id);
+          if (cur && !cur.email && (!cur.accounts || !cur.accounts.length)) {
+            removeProfileClean(id).catch(() => {});
+          } else if (cur && cur._pending) {
+            delete cur._pending;
+            ctx.saveSettings();
+          }
+        });
+      }
       const openNow = () => {
         try {
           if (nw.win && !nw.win.isDestroyed()) { nw.win.show(); nw.win.focus(); }
@@ -132,11 +195,43 @@ module.exports = (ctx) => {
     return { ok: true, native: true };
   });
 
-  // 2) زر «إضافة حساب جديد» -> ينشئ ملف Kovano جديداً ويفتح فيه تسجيل الدخول مباشرة
+  // 2) زر «إضافة حساب جديد» -> ينشئ ملف Kovano مؤقتاً ويحذفه تلقائياً إذا تراجع المستخدم دون تسجيل دخول
   try { ipcMain.removeHandler('profiles:add'); } catch {}
   ipcMain.handle('profiles:add', (e) => {
     const parentWin = ctx.W ? ctx.W(e) : null;
     addNativeProfile(parentWin);
     return { ok: false, openedNative: true };
+  });
+
+  // 3) زر «تسجيل الخروج من هذا الحساب» -> يمسح بيانات الحساب ويزيله تماماً من القائمة إن كان هناك حسابات أخرى!
+  try { ipcMain.removeHandler('profiles:signout'); } catch {}
+  ipcMain.handle('profiles:signout', async (e) => {
+    const w = ctx.W ? ctx.W(e) : null;
+    if (!w || w.guest) return false;
+    const id = w.profileId;
+    const profiles = ctx.settings && Array.isArray(ctx.settings.profiles) ? ctx.settings.profiles : [];
+
+    // إذا كان هناك حسابات أخرى -> نزيل هذا الحساب بالكامل ونفتح أحد الحسابات المتبقية
+    if (profiles.length > 1) {
+      const nextProf = profiles.find(p => p.id !== id);
+      await removeProfileClean(id);
+      if (nextProf && ctx.openProfileWindow) {
+        const nw = ctx.openProfileWindow(nextProf.id);
+        try { if (nw && nw.win && !nw.win.isDestroyed()) { nw.win.show(); nw.win.focus(); } } catch {}
+      }
+      return true;
+    }
+
+    // إذا كان هو الحساب الوحيد -> نمسح بياناته فقط ونبقيه كحساب افتراضي نظيف
+    const p = profiles.find(x => x.id === id);
+    if (p) { p.email = ''; p.photo = ''; p.accounts = []; p.name = 'Kovano'; }
+    ctx.saveSettings();
+    try {
+      const ses = session.fromPartition(partitionOfId(id));
+      await ses.clearStorageData().catch(() => {});
+      await ses.clearCache().catch(() => {});
+    } catch {}
+    try { ctx.sendProfiles && ctx.sendProfiles(); } catch {}
+    return true;
   });
 };
