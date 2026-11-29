@@ -8,6 +8,7 @@ const { app, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const cp = require('child_process');
+const { tryExecuteCommand } = require('./voicecmd');
 
 const FREELOCAL_URL = 'https://freellm.mybrowser.invalid/';
 const CLOUD_URL = 'https://text.pollinations.ai/openai';
@@ -355,6 +356,8 @@ module.exports = (ctx) => {
       if (action === 'reply') return { ok: true, text: await one(`Suggest 3 short, polite replies with different tones to this post/comment, in the same language as the post:\n\n${text}`) };
       if (action === 'image') return { ok: true, text: await one([await imageBlock(text, w), { type: 'text', text: 'Describe this image in detail. If it contains text, transcribe and translate it.' }]) };
       if (action === 'general') {
+        const direct = await tryExecuteCommand(ctx, w, question, { source: 'chat' });
+        if (direct && direct.executed) return { ok: true, text: direct.reply };
         const webCtx = await liveWebSearch(question, history);
         const msgs = (history || []).slice(-16).map(m => ({ role: m.role, content: m.content }));
         msgs.push({ role: 'user', content: question + webCtx });
@@ -370,6 +373,8 @@ module.exports = (ctx) => {
         return { ok: true, text: await one(`${block}\n\n---\nList the most important moments of this video as a bullet list. Start every bullet with its timestamp in square brackets, e.g. [3:15], followed by a short description.`) };
       }
       if (action === 'ask') {
+        const direct = await tryExecuteCommand(ctx, w, question, { source: 'chat' });
+        if (direct && direct.executed) return { ok: true, text: direct.reply };
         const webCtx = await liveWebSearch(question, history);
         const msgs = (history || []).slice(-16).map(m => ({ role: m.role, content: m.content }));
         const hasHistory = msgs.length > 0;
