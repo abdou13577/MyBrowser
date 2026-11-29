@@ -125,14 +125,14 @@ module.exports = (ctx) => {
       const lang = (ctx.lang() || 'ar').slice(0, 2);
       const rtl = lang === 'ar';
       const ui = {
-        ar: { title: 'تم تحديث MyBrowser بنجاح', sub: 'ما الجديد في هذا الإصدار:', ok: 'رائع، لنبدأ' },
-        en: { title: 'MyBrowser Updated', sub: "What's new in this version:", ok: 'Awesome, let’s go' },
-        de: { title: 'MyBrowser wurde aktualisiert', sub: 'Neu in dieser Version:', ok: 'Super, weiter' },
-        fr: { title: 'MyBrowser mis à jour', sub: 'Nouveautés de cette version :', ok: 'Parfait, continuer' },
-        es: { title: 'MyBrowser actualizado', sub: 'Novedades de esta versión:', ok: 'Genial, continuar' },
-        it: { title: 'MyBrowser aggiornato', sub: 'Novità di questa versione:', ok: 'Fantastico, continua' },
-        tr: { title: 'MyBrowser Güncellendi', sub: 'Bu sürümdeki yenilikler:', ok: 'Harika, devam et' }
-      }[lang] || { title: 'MyBrowser Updated', sub: "What's new:", ok: 'Got it' };
+        ar: { title: 'تم تحديث Kovano بنجاح', sub: 'ما الجديد في هذا الإصدار:', ok: 'رائع، لنبدأ' },
+        en: { title: 'Kovano Updated', sub: "What's new in this version:", ok: 'Awesome, let’s go' },
+        de: { title: 'Kovano wurde aktualisiert', sub: 'Neu in dieser Version:', ok: 'Super, weiter' },
+        fr: { title: 'Kovano mis à jour', sub: 'Nouveautés de cette version :', ok: 'Parfait, continuer' },
+        es: { title: 'Kovano actualizado', sub: 'Novedades de esta versión:', ok: 'Genial, continuar' },
+        it: { title: 'Kovano aggiornato', sub: 'Novità di questa versione:', ok: 'Fantastico, continua' },
+        tr: { title: 'Kovano Güncellendi', sub: 'Bu sürümdeki yenilikler:', ok: 'Harika, devam et' }
+      }[lang] || { title: 'Kovano Updated', sub: "What's new:", ok: 'Got it' };
 
       const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       const cleaned = String(notes || '').replace(/^(?:الإصدار|Version)\s+[0-9.]+\s*[:—-]\s*/i, '').trim();

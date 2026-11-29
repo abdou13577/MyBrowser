@@ -68,16 +68,18 @@ module.exports = (ctx) => {
   try { require('./tableexport')(ctx); } catch (e) { ctx.logLine('tableexport failed', e); }
   try { require('./pagewatch')(ctx); } catch (e) { ctx.logLine('pagewatch failed', e); }
   try { require('./glassui')(ctx); } catch (e) { ctx.logLine('glassui failed', e); }
+  try { require('./storemode')(ctx); } catch (e) { ctx.logLine('storemode failed', e); }
   let icon = null, icoReady = '';
   const icoPath = path.join(path.dirname(process.execPath), 'icon.ico');
   const apply = (w) => {
     try {
       if (!w.win || w.win.isDestroyed()) return;
       if (icon) w.win.setIcon(icon);
+      w.win.setTitle(w.guest ? 'Kovano — Incognito' : 'Kovano');
       // التثبيت على شريط المهام يأخذ الأيقونة من هنا (وإلا يأخذ أيقونة ملف البرنامج القديمة)
       if (icoReady && typeof w.win.setAppDetails === 'function') {
-        w.win.setAppDetails({ appId: 'com.personal.mybrowser', appIconPath: icoReady, appIconIndex: 0,
-          relaunchCommand: `"${process.execPath}"`, relaunchDisplayName: 'MyBrowser' });
+        w.win.setAppDetails({ appId: 'com.kovano.browser', appIconPath: icoReady, appIconIndex: 0,
+          relaunchCommand: `"${process.execPath}"`, relaunchDisplayName: 'Kovano' });
       }
     } catch (e) {}
   };

@@ -1,11 +1,12 @@
 {
-  "name": "my-browser",
-  "version": "3.14.0",
-  "description": "متصفح شخصي بدون إعلانات مع مساعد ذكي",
+  "name": "kovano-browser",
+  "version": "4.0.0",
+  "description": "Kovano — متصفح سريع بدون إعلانات مع ذكاء اصطناعي وتنزيل توربو وتصميم 3D زجاجي",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
     "build-win": "electron-builder --win nsis",
+    "build-store": "electron-builder --win appx",
     "build-mac": "electron-builder --mac dmg"
   },
   "license": "UNLICENSED",
@@ -20,10 +21,10 @@
     "pe-library": "^2.0.3",
     "resedit": "^2.0.3"
   },
-  "productName": "MyBrowser",
+  "productName": "Kovano",
   "build": {
-    "appId": "com.personal.mybrowser",
-    "productName": "MyBrowser",
+    "appId": "com.kovano.browser",
+    "productName": "Kovano",
     "asar": false,
     "files": [
       "src/**/*",
@@ -39,13 +40,20 @@
         }
       ]
     },
+    "appx": {
+      "applicationId": "KovanoBrowser",
+      "identityName": "KovanoBrowser",
+      "publisherDisplayName": "Kovano",
+      "displayName": "Kovano Browser",
+      "backgroundColor": "#070813"
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "MyBrowser",
-      "artifactName": "MyBrowser-Setup-${version}.${ext}"
+      "shortcutName": "Kovano",
+      "artifactName": "Kovano-Setup-${version}.${ext}"
     },
     "mac": {
       "target": "dmg",

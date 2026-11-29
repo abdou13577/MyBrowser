@@ -175,7 +175,8 @@ module.exports = (ctx) => {
   const applyWinColor = (w, color) => {
     try {
       if (process.platform !== 'darwin' && w && w.win && !w.win.isDestroyed() && typeof w.win.setTitleBarOverlay === 'function') {
-        w.win.setTitleBarOverlay({ color: blendHex(color, '#0C0E20', 0.26), symbolColor: '#EEF0FF', height: 40 });
+        // خلفية شفافة 100% حتى يمتد الشريط العلوي ولون الحساب بسلاسة من اليمين إلى اليسار بدون مستطيل قاطع
+        w.win.setTitleBarOverlay({ color: '#00000000', symbolColor: '#F2F4FF', height: 38 });
       }
     } catch {}
   };

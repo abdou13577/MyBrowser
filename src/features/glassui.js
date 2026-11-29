@@ -13,6 +13,26 @@ const L = {
 };
 
 const CSS = `
+  /* إخفاء الدائرة الزائدة على يسار التبويبات */
+  #tabstrip .brand { display: none !important; }
+
+  /* دوائر 3D زجاجية مستقلة حول كل أيقونة من أزرار النافذة (— □ ×) بأسلوب ماك مع استمرار الشريط الملون بالكامل */
+  #mbxWinCircles {
+    position: fixed; top: 5px; right: 0; width: 138px; height: 28px;
+    display: flex; align-items: center; justify-content: space-around;
+    pointer-events: none; z-index: 6; direction: ltr;
+  }
+  #mbxWinCircles i {
+    width: 28px; height: 28px; border-radius: 50%; display: block;
+    background: linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.04));
+    border: 1px solid rgba(255, 255, 255, .20);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 3px 10px rgba(0,0,0,.32);
+    backdrop-filter: blur(12px);
+  }
+  #mbxWinCircles i.c-min { border-color: rgba(255, 209, 102, .45); background: linear-gradient(180deg, rgba(255,209,102,.18), rgba(255,209,102,.05)); }
+  #mbxWinCircles i.c-max { border-color: rgba(62, 207, 142, .45); background: linear-gradient(180deg, rgba(62,207,142,.18), rgba(62,207,142,.05)); }
+  #mbxWinCircles i.c-cls { border-color: rgba(255, 107, 126, .50); background: linear-gradient(180deg, rgba(255,107,126,.22), rgba(255,107,126,.06)); }
+
   /* ===== 1. شريط علوي زجاجي ثلاثي الأبعاد (Liquid Glass 3D) ===== */
   #toolbar {
     backdrop-filter: blur(26px) saturate(165%) !important;
@@ -190,6 +210,14 @@ function injectGlassScript(lbl) {
       s.textContent = ${JSON.stringify(CSS)};
       document.head.append(s);
     }
+    if (!document.getElementById('mbxWinCircles')) {
+      const wc = document.createElement('div');
+      wc.id = 'mbxWinCircles';
+      wc.setAttribute('aria-hidden', 'true');
+      wc.innerHTML = '<i class="c-min"></i><i class="c-max"></i><i class="c-cls"></i>';
+      document.body.append(wc);
+    }
+    document.title = 'Kovano';
 
     const aiBtn = document.getElementById('aiBtn');
     if (aiBtn && !aiBtn.title) {
