@@ -1,5 +1,5 @@
 // تسجيل الدخول المباشر وإنشاء الحسابات داخل Kovano (بدون Firefox نهائياً!) + تنظيف تلقائي للحسابات الفارغة والمسجَّل خروجها
-const { app, ipcMain, session } = require('electron');
+const { app, ipcMain, session, shell } = require('electron');
 
 const GOOGLE_AUTH_RE = /^https:\/\/(accounts|apis|myaccount|oauth2)\.google\.com\//i;
 const patchedSessions = new WeakSet();
@@ -233,5 +233,45 @@ module.exports = (ctx) => {
     } catch {}
     try { ctx.sendProfiles && ctx.sendProfiles(); } catch {}
     return true;
+  });
+
+  // 4) إذا ظهرت صفحة رفض Google (accounts.google.com/v3/signin/rejected) نعرض شريطاً أنيقاً يتيح الفتح في Microsoft Edge أو متابعة يوتيوب بدون إعلانات
+  ipcMain.removeAllListeners('kovano:open-edge');
+  ipcMain.on('kovano:open-edge', (_e, targetUrl) => {
+    const u = /^https?:\/\//i.test(targetUrl || '') ? targetUrl : LOGIN_URLS.google;
+    try {
+      const cp = require('child_process');
+      cp.spawn('cmd', ['/c', 'start', 'msedge', u], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    } catch {
+      shell.openExternal(u).catch(() => {});
+    }
+  });
+
+  app.on('web-contents-created', (_e, wc) => {
+    wc.on('did-finish-load', () => {
+      try {
+        if (wc.isDestroyed()) return;
+        const u = wc.getURL() || '';
+        if (!/accounts\.google\.com\/.*signin\/rejected/i.test(u)) return;
+        const ar = (ctx.lang() || 'ar').slice(0, 2) === 'ar';
+        const txt = ar
+          ? { t: 'حماية Google تمنع الدخول المباشر من المتصفحات المدمجة', edge: '🌐 فتح في Microsoft Edge', yt: '▶ متابعة YouTube بدون إعلانات' }
+          : { t: 'Google restricts direct sign-in in embedded browsers', edge: '🌐 Open in Microsoft Edge', yt: '▶ Continue to Ad-Free YouTube' };
+        wc.executeJavaScript(`(() => {
+          if (document.getElementById('kovEdgeHelp')) return;
+          const b = document.createElement('div');
+          b.id = 'kovEdgeHelp';
+          b.dir = ${JSON.stringify(ar ? 'rtl' : 'ltr')};
+          b.style.cssText = 'position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:999999;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-radius:16px;background:rgba(15,18,38,.96);border:1px solid rgba(139,124,255,.55);color:#F2F4FF;box-shadow:0 18px 46px rgba(0,0,0,.6);font:600 13.5px/1.4 "Segoe UI","Noto Sans Arabic",sans-serif;';
+          const s = document.createElement('span'); s.textContent = ${JSON.stringify(txt.t)};
+          const b1 = document.createElement('a'); b1.href = 'microsoft-edge:https://accounts.google.com/ServiceLogin'; b1.textContent = ${JSON.stringify(txt.edge)};
+          b1.style.cssText = 'padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,#8B7CFF,#4F8CFF,#2EE6D6);color:#070916;text-decoration:none;font-weight:800;';
+          const b2 = document.createElement('a'); b2.href = 'https://www.youtube.com'; b2.textContent = ${JSON.stringify(txt.yt)};
+          b2.style.cssText = 'padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none;font-weight:700;';
+          b.append(s, b1, b2);
+          document.body.append(b);
+        })()`).catch(() => {});
+      } catch {}
+    });
   });
 };

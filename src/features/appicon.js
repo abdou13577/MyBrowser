@@ -32,6 +32,7 @@ function toIco(pngs) {
 
 module.exports = (ctx) => {
   try { require('./darkfix')(ctx); } catch (e) { ctx.logLine('darkfix failed', e); }
+  try { require('./speedboost')(ctx); } catch (e) { ctx.logLine('speedboost failed', e); }
   try { require('./fbfix')(ctx); } catch (e) { ctx.logLine('fbfix failed', e); }
   try { require('./guestfix')(ctx); } catch (e) { ctx.logLine('guestfix failed', e); }
   try { require('./pipfix')(ctx); } catch (e) { ctx.logLine('pipfix failed', e); }
