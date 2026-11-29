@@ -1,17 +1,17 @@
 {
-  "version": "3.7.2",
-  "date": "2026-11-26T21:57:18.144Z",
+  "version": "3.8.0",
+  "date": "2026-11-29T19:12:38.802Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "bb7b014497406e0e756027703f57b93b6d489d82",
+  "ref": "184e19666c6a66a404fbf2a54df2c3662ee56d86",
   "notes": {
-    "ar": "الإصدار 3.7.2: ترقية نافذة المشاركة الأصلية لويندوز 10/11 إلى تطبيق GUI أصيل فائق السرعة (winshare.exe بحجم 8KB) يحصل على التركيز الأمامي تلقائياً من المتصفح فتنبثق نافذة «Link teilen / مشاركة» الأصلية فوراً بدون أي تأخير.",
-    "en": "Version 3.7.2: Upgraded Native Windows 10/11 Share Sheet to an instant 8KB native GUI helper (winshare.exe) that receives foreground focus automatically from MyBrowser so the Windows Share dialog opens immediately."
+    "ar": "الإصدار 3.8.0: 5 ابتكارات حصرية — الترجمة المزدوجة (الأصلي + الترجمة معاً بـ Ctrl+Shift+L)، مُنقذ الكتابة التلقائي في النماذج، نسخ النص من داخل الصور والفيديوهات (Ctrl+Shift+O)، رادار تغيّر الصفحات والمواعيد، وتصدير أي جدول/بيانات إلى Excel بنقرة واحدة (Ctrl+Shift+X).",
+    "en": "Version 3.8.0: 5 exclusive innovations — Bilingual Reading (Ctrl+Shift+L), Form Crash Rescue, Screen Text OCR from images/videos (Ctrl+Shift+O), Page Change & Appointment Watcher, and One-Click Excel CSV Table Export (Ctrl+Shift+X)."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "af9939d4a9e5edbc55a6c33716dc1d752eafca0a1d2a64cc3e2c9f381688cf41",
+      "sha256": "63817b132da5aaf3759338b5a64bb564ba97df23336b3a86e799bbc32c37ab77",
       "size": 1334
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "path": "src/features/appicon.js",
-      "sha256": "6770e4ddfb72ed88a59c7566ac93fd948700b0e429efd839043755ab289a3d73",
-      "size": 6471
+      "sha256": "4411060ab8f636404ceb7adf5f70a406cf32ad80127399bcbcc513f1c856bb3d",
+      "size": 6918
     },
     {
       "path": "src/features/apps.js",
@@ -53,6 +53,11 @@
       "path": "src/features/backup.js",
       "sha256": "676801265098c55a6fd6d594074823d6646a0f2a6ade0289b0cffe0db9d37b03",
       "size": 4993
+    },
+    {
+      "path": "src/features/bilingual.js",
+      "sha256": "5dab9e8f631c9482efe2bb7d5580075b746bd664bec231c8d9e86e9e23180dab",
+      "size": 6139
     },
     {
       "path": "src/features/bosskey.js",
@@ -76,8 +81,8 @@
     },
     {
       "path": "src/features/cmdpalette.js",
-      "sha256": "75da19b4451c7bed1b153b9f48a869b95664cd9510e6e68eb83612e06f7faad3",
-      "size": 11840
+      "sha256": "97162f3be6880c156c84fe17b1747f85ff2d583da0c03891428211576005317a",
+      "size": 13187
     },
     {
       "path": "src/features/cookiekiller.js",
@@ -120,6 +125,11 @@
       "size": 7209
     },
     {
+      "path": "src/features/formrescue.js",
+      "sha256": "089cdc5f277b67c62ee607105271f41362392c10be611a6de045b5d2fe519e93",
+      "size": 6680
+    },
+    {
       "path": "src/features/freellm.js",
       "sha256": "b53088c4a0b920d0a2eec6eb9b1480c990caeb95cba75aeb05a8d1ae58481918",
       "size": 30166
@@ -143,6 +153,11 @@
       "path": "src/features/omnibox.js",
       "sha256": "7ae791add484aaed9b026531871a8ac62800480c006316ac25707f836eb64425",
       "size": 10373
+    },
+    {
+      "path": "src/features/pagewatch.js",
+      "sha256": "4307f13709e76d080e98e0888ee675d933bf0c1cfb2786c184c60341af63d381",
+      "size": 8567
     },
     {
       "path": "src/features/perfguard.js",
@@ -170,6 +185,11 @@
       "size": 6007
     },
     {
+      "path": "src/features/snapocr.js",
+      "sha256": "ddd7c293c4d634e133e015729cc7939dc0d6aa118da36accac3a432e10be4957",
+      "size": 6203
+    },
+    {
       "path": "src/features/snapshots.js",
       "sha256": "9f101e60262536fea13bf0030780f776251b1bcfde986626cad8d38816106105",
       "size": 9877
@@ -178,6 +198,11 @@
       "path": "src/features/splitview.js",
       "sha256": "2242773022ff6d9df78c789238ab8576b296bc1248ca18e9f1120598b497cd41",
       "size": 11895
+    },
+    {
+      "path": "src/features/tableexport.js",
+      "sha256": "5e752b0c6548effae78104623677570e32d4ea8ce1bd97c02ed287bafbad6bee",
+      "size": 5149
     },
     {
       "path": "src/features/translate.js",
@@ -211,8 +236,8 @@
     },
     {
       "path": "src/panels-preload.js",
-      "sha256": "11cb7ddff6a433130d1e92c16847568f6994a8c6a27d41009db83248b2895fb3",
-      "size": 2875
+      "sha256": "99a1dca946eb00d44b56fffb8a33e7c40face53cb831298271e6adee94749ff1",
+      "size": 3315
     },
     {
       "path": "src/preload.js",
@@ -255,6 +280,11 @@
       "size": 7090
     },
     {
+      "path": "src/ui/pagewatch.html",
+      "sha256": "94f874fceba86c8084daed10978c9f9969e3db638669cdc346f437d895bb6173",
+      "size": 7048
+    },
+    {
       "path": "src/ui/priceradar.html",
       "sha256": "ec2bbc8506ddd16ddf2008b1e3713ad31a4abe586057ec2bfa1ea712eacdc3f0",
       "size": 11107
@@ -266,13 +296,13 @@
     },
     {
       "path": "src/ui/start.html",
-      "sha256": "5fc91ddb7afd6964ff6a8aba0ac82b8d41b309db077ba69a9e9d3760a388915e",
-      "size": 10174
+      "sha256": "ac6bc600ce9b4dc461a737cc8a534184e5c9633c5b9b1c09e425419ea9d22dcc",
+      "size": 10434
     },
     {
       "path": "src/ui/start.js",
-      "sha256": "2593db1284a8f2539ad13456e913a36c4ff16fc2afd04438ba678137ee5a930e",
-      "size": 6092
+      "sha256": "ec0b019aa9050af03976b693642d1a24faba15a6839f64eec7bcd0c65ca17475",
+      "size": 6328
     },
     {
       "path": "src/ui/workspaces.html",
