@@ -1,18 +1,18 @@
 {
-  "version": "4.0.0",
-  "date": "2026-11-29T21:26:36.793Z",
+  "version": "4.0.1",
+  "date": "2026-11-29T21:33:02.383Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "8d36444b2b32f42a39ddaf342e363c5e54d33174",
+  "ref": "928809bed251644993b61a35bab0236ebbcf0b7a",
   "notes": {
-    "ar": "الإصدار 4.0.0 — أهلاً بكم في Kovano Browser! — امتداد الشريط العلوي ولون الحساب بسلاسة من اليمين إلى اليسار بدون أي مستطيل قاطع حول أزرار النافذة — دوائر 3D زجاجية مستقلة بأسلوب ماك حول كل زر (تصغير، تكبير، إغلاق) — إزالة الدائرة الزائدة على يسار التبويبات — جاهزية كاملة للنشر على Microsoft Store (سياسة الخصوصية + حزمة AppX/MSIX + توافق تلقائي مع المتجر).",
-    "en": "Version 4.0.0 — Welcome to Kovano Browser! — Seamless full-width colored top bar with transparent caption overlay — Individual macOS-style 3D glass circles around Minimize, Maximize, and Close buttons — Removed unused top-left circle — Full Microsoft Store readiness (Privacy Policy, MSIX/AppX build config, automatic Store compliance mode)."
+    "ar": "الإصدار 4.0.1: استعادة جميع حساباتك وجلساتك ومفضلتك المحفوظة تلقائياً بعد التحديث — إلغاء التحويل إلى Firefox نهائياً عند الضغط على «تسجيل الدخول» أو «إضافة حساب» ليتم تسجيل الدخول مباشرة داخل Kovano لأي مستخدم دون الحاجة لـ Firefox.",
+    "en": "Version 4.0.1: Automatically restored all existing saved accounts, cookies, and bookmarks — Removed Firefox redirect on Sign In and Add Profile so any user can sign in natively inside Kovano without needing Firefox."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "ac7d44b0ff37329a9f1d9265d6453109bc235d5e0b2a0cad93a68ae19d277d86",
-      "size": 1654
+      "sha256": "8383bc64591ff93439872240523555b568d4f38d9c2f9a6561ec622bb13fb784",
+      "size": 1653
     },
     {
       "path": "src/apps/store-preload.js",
@@ -141,8 +141,8 @@
     },
     {
       "path": "src/features/glogin.js",
-      "sha256": "dedea75858e03ea36aea4e8fa66d2f98ebd841709f7b5f1beda2c80a03fd7e60",
-      "size": 2923
+      "sha256": "3d340cec7e19e87a930b94fe88f928b43b95209efd0b48fd83aecb0b338e588a",
+      "size": 5325
     },
     {
       "path": "src/features/guestfix.js",
