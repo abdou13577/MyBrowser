@@ -1,17 +1,17 @@
 {
-  "version": "4.0.1",
-  "date": "2026-11-29T21:33:02.383Z",
+  "version": "4.1.0",
+  "date": "2026-11-29T21:39:41.131Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "928809bed251644993b61a35bab0236ebbcf0b7a",
+  "ref": "0ae83fa175070269522d8650941a2185cf0a2e6f",
   "notes": {
-    "ar": "الإصدار 4.0.1: استعادة جميع حساباتك وجلساتك ومفضلتك المحفوظة تلقائياً بعد التحديث — إلغاء التحويل إلى Firefox نهائياً عند الضغط على «تسجيل الدخول» أو «إضافة حساب» ليتم تسجيل الدخول مباشرة داخل Kovano لأي مستخدم دون الحاجة لـ Firefox.",
-    "en": "Version 4.0.1: Automatically restored all existing saved accounts, cookies, and bookmarks — Removed Firefox redirect on Sign In and Add Profile so any user can sign in natively inside Kovano without needing Firefox."
+    "ar": "الإصدار 4.1.0: إصلاح زر «إضافة حساب جديد» (سواء من شاشة اختيار الحساب أو من قائمة الحسابات) ليفتح نافذة Kovano جديدة مع صفحة تسجيل الدخول مباشرة بدون Firefox — تثبيت اسم Kovano تلقائياً في شاشة اختيار الحساب وعنوان النافذة واختصار سطح المكتب وقائمة ابدأ على ويندوز.",
+    "en": "Version 4.1.0: Fixed Add New Account button (from both Account Chooser and Profile Menu) to open a brand-new Kovano window directly on the Sign-In page without Firefox — Applied Kovano name across Account Chooser, window titles, and Windows Desktop & Start Menu shortcuts."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "8383bc64591ff93439872240523555b568d4f38d9c2f9a6561ec622bb13fb784",
+      "sha256": "fd41636a75645d1063bd5412ea64dc4c4eadf8c7821e86670a6aef408151f3ef",
       "size": 1653
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "path": "src/features/appicon.js",
-      "sha256": "8be7eb79d7929af0dc825d025e36198f83ace0fc9322664d423b01af0a6ae0d2",
-      "size": 7235
+      "sha256": "252447c5c1f31c322ba4d0aa6e558fd597ff3eb31a00e511750ed20cfdb065be",
+      "size": 8338
     },
     {
       "path": "src/features/apps.js",
@@ -66,8 +66,8 @@
     },
     {
       "path": "src/features/chooser.js",
-      "sha256": "6f5f705454b55c393535721f01760d479c8668bfc2a51d118ed88c6de88ff82b",
-      "size": 4186
+      "sha256": "b8af6044b315a5dd9afe7ead444ea29d3fb8d8bb1f912c2b4178afc279799ac2",
+      "size": 4151
     },
     {
       "path": "src/features/cleanlink.js",
@@ -141,8 +141,8 @@
     },
     {
       "path": "src/features/glogin.js",
-      "sha256": "3d340cec7e19e87a930b94fe88f928b43b95209efd0b48fd83aecb0b338e588a",
-      "size": 5325
+      "sha256": "da8896df993ed2d216d137b8c353839ec9d4c4cd338a423f32f709e495b7c1a7",
+      "size": 5612
     },
     {
       "path": "src/features/guestfix.js",
