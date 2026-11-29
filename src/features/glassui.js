@@ -3,13 +3,13 @@
 // - يصغّر زر المساعد الذكي (#aiBtn) إلى كرة زجاجية مضيئة 34×34 (✨) بدون نص طويل يزاحم الشريط
 // - يجمع جميع أيقونات الأدوات الثانوية (11 أيقونة) داخل قائمة 3D زجاجية عائمة بضغطة زر واحدة (#mbxToolsBtn)
 const L = {
-  ar: { tools: 'أدوات المتصفح', toolsHint: 'جميع المزايا في مكان واحد' },
-  en: { tools: 'Browser Tools', toolsHint: 'All features in one place' },
-  de: { tools: 'Browser-Werkzeuge', toolsHint: 'Alle Funktionen an einem Ort' },
-  fr: { tools: 'Outils du navigateur', toolsHint: 'Toutes les fonctions réunies' },
-  es: { tools: 'Herramientas', toolsHint: 'Todas las funciones en un lugar' },
-  it: { tools: 'Strumenti browser', toolsHint: 'Tutte le funzioni in un posto' },
-  tr: { tools: 'Tarayıcı Araçları', toolsHint: 'Tüm özellikler tek yerde' }
+  ar: { tools: 'أدوات المتصفح', toolsHint: 'جميع المزايا في مكان واحد', turboDl: 'التنزيل التوربو' },
+  en: { tools: 'Browser Tools', toolsHint: 'All features in one place', turboDl: 'Turbo Downloads' },
+  de: { tools: 'Browser-Werkzeuge', toolsHint: 'Alle Funktionen an einem Ort', turboDl: 'Turbo-Downloads' },
+  fr: { tools: 'Outils du navigateur', toolsHint: 'Toutes les fonctions réunies', turboDl: 'Téléchargements Turbo' },
+  es: { tools: 'Herramientas', toolsHint: 'Todas las funciones en un lugar', turboDl: 'Descargas Turbo' },
+  it: { tools: 'Strumenti browser', toolsHint: 'Tutte le funzioni in un posto', turboDl: 'Download Turbo' },
+  tr: { tools: 'Tarayıcı Araçları', toolsHint: 'Tüm özellikler tek yerde', turboDl: 'Turbo İndirmeler' }
 };
 
 const CSS = `
@@ -238,6 +238,19 @@ function injectGlassScript(lbl) {
         head.innerHTML = '<b>' + T.tools + '</b><small>' + T.toolsHint + '</small>';
         const grid = document.createElement('div');
         grid.className = 'mbx-th-grid';
+
+        // زر مباشر لمدير التنزيل التوربو (Turbo Download Manager — Ctrl+Shift+J)
+        const dlItem = document.createElement('button');
+        dlItem.type = 'button';
+        dlItem.className = 'mbx-th-item';
+        dlItem.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M5 20h14"/></svg><span></span>';
+        dlItem.querySelector('span').textContent = '⚡ ' + T.turboDl;
+        dlItem.title = T.turboDl + ' (Ctrl+Shift+J)';
+        dlItem.onclick = () => {
+          closeHub();
+          if (window.browser && window.browser.openUrl) window.browser.openUrl('https://downloads.mybrowser.invalid/');
+        };
+        grid.append(dlItem);
 
         const origBtns = [...tools.querySelectorAll('button')];
         for (const orig of origBtns) {

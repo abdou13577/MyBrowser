@@ -10,6 +10,7 @@
     --void: #070813; --iris: #8B7CFF; --azure: #4F8CFF; --aqua: #2EE6D6; --bloom: #FF6FD8;
     --ink: #F2F4FF; --mist: #9EA4C8; --line: rgba(255,255,255,.13);
     --ai: linear-gradient(130deg, var(--iris), var(--azure) 55%, var(--aqua));
+    --wp-dim: 0.34; --wp-blur: 0px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -21,9 +22,20 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* خلفية عمق ثلاثية الأبعاد بهالات زجاجية هادئة */
+  /* طبقة الخلفية (صورة 4K حية أو تدرج 3D فاخر) + طبقة التعتيم لحماية وضوح الساعة */
+  #wpBg {
+    position: fixed; inset: -16px; z-index: -2; pointer-events: none;
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+    filter: blur(var(--wp-blur)); transform: scale(1.03);
+    transition: background-image .55s ease, opacity .45s ease, filter .25s ease;
+  }
+  #wpDim {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: rgba(5, 7, 18, var(--wp-dim));
+    transition: background .2s ease;
+  }
   body::before {
-    content: ''; position: fixed; inset: -18%; z-index: -1; pointer-events: none;
+    content: ''; position: fixed; inset: -18%; z-index: -3; pointer-events: none;
     background:
       radial-gradient(36% 32% at 20% 16%, rgba(139,124,255,.30), transparent 70%),
       radial-gradient(34% 30% at 82% 24%, rgba(46,230,214,.18), transparent 70%),
@@ -31,26 +43,109 @@
     filter: blur(14px);
   }
 
+  /* زر تخصيص الخلفيات 3D الزجاجي في الزاوية العلوية */
+  .wp-trigger {
+    position: fixed; top: 18px; inset-inline-end: 20px; z-index: 25;
+    height: 38px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; font: 600 12.5px/1 inherit; color: #EEF0FF;
+    border: 1px solid rgba(255, 255, 255, .18);
+    background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(14,17,36,.72));
+    box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 1.5px 0 rgba(255,255,255,.28);
+    backdrop-filter: blur(22px) saturate(160%);
+    transition: transform .16s cubic-bezier(.2,.9,.3,1), border-color .16s, background .16s;
+  }
+  .wp-trigger:hover { transform: translateY(-2px); border-color: rgba(139,124,255,.68); background: linear-gradient(180deg, rgba(139,124,255,.28), rgba(16,20,44,.82)); }
+  .wp-trigger:active { transform: translateY(0) scale(.96); }
+  .wp-trigger svg { width: 16px; height: 16px; fill: none; stroke: #B8B2FF; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* لوحة استوديو الخلفيات الزجاجية 3D */
+  #wpBackdrop { position: fixed; inset: 0; z-index: 40; background: rgba(4, 6, 16, .48); backdrop-filter: blur(4px); }
+  #wpDrawer {
+    position: fixed; top: 16px; bottom: 16px; inset-inline-end: 16px; z-index: 45;
+    width: min(440px, calc(100vw - 32px)); border-radius: 24px; padding: 18px 18px 16px;
+    display: flex; flex-direction: column; gap: 12px; color: var(--ink);
+    background: radial-gradient(120% 90% at 50% 0%, rgba(139,124,255,.22) 0%, rgba(12,15,32,.96) 58%);
+    border: 1px solid rgba(255, 255, 255, .18);
+    box-shadow: 0 28px 70px rgba(0,0,0,.72), inset 0 1.5px 0 rgba(255,255,255,.24);
+    backdrop-filter: blur(30px) saturate(170%);
+    animation: wpSlide .2s cubic-bezier(.2,.9,.3,1);
+  }
+  #wpDrawer[hidden], #wpBackdrop[hidden] { display: none; }
+  @keyframes wpSlide { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .wp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .wp-head h2 { margin: 0; font-size: 16px; font-weight: 800; color: #fff; }
+  .wp-x {
+    width: 30px; height: 30px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.06); color: #CBD1EC; font-size: 16px; cursor: pointer; display: grid; place-items: center;
+  }
+  .wp-x:hover { background: rgba(255,255,255,.16); color: #fff; }
+
+  .wp-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .wp-tab {
+    flex: 1; min-width: 82px; height: 32px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.05); color: #C2C8E6; font: 600 12px/1 inherit; cursor: pointer; transition: all .15s;
+  }
+  .wp-tab.on { background: var(--ai); border-color: transparent; color: #070916; font-weight: 800; }
+
+  .wp-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .wp-refresh {
+    height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(139,124,255,.45);
+    background: rgba(139,124,255,.18); color: #EAE8FF; font: 600 12px/1 inherit; cursor: pointer;
+  }
+  .wp-refresh:hover { background: rgba(139,124,255,.32); }
+  .wp-auto { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #C2C8E6; cursor: pointer; }
+  .wp-auto input { accent-color: #8B7CFF; width: 15px; height: 15px; cursor: pointer; }
+
+  .wp-grid {
+    flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    padding-inline-end: 4px; align-content: start;
+  }
+  .wp-card {
+    position: relative; height: 96px; border-radius: 14px; overflow: hidden; cursor: pointer;
+    border: 2px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05);
+    box-shadow: 0 8px 18px rgba(0,0,0,.38); transition: transform .16s, border-color .16s;
+  }
+  .wp-card:hover { transform: translateY(-2px) scale(1.02); border-color: rgba(139,124,255,.72); }
+  .wp-card.on { border-color: #2EE6D6; box-shadow: 0 0 0 2px rgba(46,230,214,.35), 0 10px 22px rgba(0,0,0,.5); }
+  .wp-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wp-card .wp-lbl {
+    position: absolute; inset: auto 0 0 0; padding: 5px 8px; font-size: 11px; font-weight: 700; color: #fff;
+    background: linear-gradient(180deg, transparent, rgba(5,7,18,.84));
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .wp-sliders {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,.1);
+  }
+  .wp-sl label { display: flex; justify-content: space-between; font-size: 11.5px; color: #B4BAE0; margin-bottom: 4px; }
+  .wp-sl input[type="range"] { width: 100%; accent-color: #8B7CFF; cursor: pointer; }
+  .wp-upload {
+    width: 100%; height: 36px; border-radius: 11px; border: 1px dashed rgba(139,124,255,.55);
+    background: rgba(139,124,255,.12); color: #EEF0FF; font: 600 12.5px/1 inherit; cursor: pointer;
+  }
+  .wp-upload:hover { background: rgba(139,124,255,.24); }
+
   /* الساعة المنحوتة بتأثير عمق ناعم */
   .clock {
     font-family: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
     font-weight: 200; font-size: clamp(66px, 10.5vw, 124px); line-height: 1; letter-spacing: -2.5px;
     background: linear-gradient(180deg, #FFFFFF 8%, #C9C7FF 56%, #86ECF4 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 14px 32px rgba(96, 128, 255, .28));
+    filter: drop-shadow(0 14px 32px rgba(0, 0, 0, .55));
     font-variant-numeric: tabular-nums;
   }
-  .greet { color: var(--mist); margin: 10px 0 30px; font-size: 15.5px; letter-spacing: .2px; }
+  .greet { color: #E2E6FF; margin: 10px 0 30px; font-size: 15.5px; letter-spacing: .2px; text-shadow: 0 2px 12px rgba(0,0,0,.65); }
 
   /* كبسولة البحث الزجاجية ثلاثية الأبعاد */
   form.searchbox { width: min(620px, 90vw); position: relative; }
   .search {
     width: 100%; height: 58px; border-radius: 999px; padding: 0 60px 0 26px; font: inherit; font-size: 16px; color: var(--ink); outline: none;
-    border: 1px solid rgba(255, 255, 255, .18);
-    background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(20,23,50,.72));
+    border: 1px solid rgba(255, 255, 255, .20);
+    background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(16,19,44,.76));
     box-shadow:
       0 22px 54px rgba(2, 4, 18, .66),
-      inset 0 1.5px 0 rgba(255, 255, 255, .28),
+      inset 0 1.5px 0 rgba(255, 255, 255, .30),
       inset 0 -2px 6px rgba(0, 0, 0, .42);
     backdrop-filter: blur(26px) saturate(165%);
     transition: transform .18s, border-color .18s, box-shadow .18s;
@@ -64,15 +159,12 @@
       0 26px 60px rgba(2, 4, 18, .72),
       inset 0 1.5px 0 rgba(255, 255, 255, .36);
   }
-  .search::placeholder { color: #7C82A6; }
+  .search::placeholder { color: #8D93B8; }
 
   .go {
     position: absolute; top: 8px; inset-inline-end: 8px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.38); cursor: pointer;
     background: var(--ai); display: grid; place-items: center;
-    box-shadow:
-      inset 0 1.5px 1px rgba(255,255,255,.6),
-      inset 0 -2px 4px rgba(8,14,42,.35),
-      0 6px 18px rgba(79,140,255,.45);
+    box-shadow: inset 0 1.5px 1px rgba(255,255,255,.6), inset 0 -2px 4px rgba(8,14,42,.35), 0 6px 18px rgba(79,140,255,.45);
     transition: transform .16s cubic-bezier(.2,.9,.3,1), filter .16s;
   }
   .go:hover { transform: scale(1.07); filter: brightness(1.08); }
@@ -87,24 +179,18 @@
   }
   .tile {
     position: relative; height: 112px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-    text-decoration: none; color: var(--ink); font-size: 12.5px; font-weight: 500; cursor: pointer;
-    border: 1px solid rgba(255, 255, 255, .14);
-    background: linear-gradient(165deg, rgba(255,255,255,.12), rgba(255,255,255,.03) 65%, rgba(10,12,28,.35));
-    box-shadow:
-      0 14px 30px rgba(2, 4, 16, .48),
-      inset 0 1.5px 0 rgba(255, 255, 255, .24),
-      inset 0 -2px 4px rgba(0, 0, 0, .35);
-    backdrop-filter: blur(18px) saturate(150%);
+    text-decoration: none; color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, .17);
+    background: linear-gradient(165deg, rgba(255,255,255,.15), rgba(16,19,42,.55));
+    box-shadow: 0 14px 30px rgba(2, 4, 16, .52), inset 0 1.5px 0 rgba(255, 255, 255, .26), inset 0 -2px 4px rgba(0, 0, 0, .35);
+    backdrop-filter: blur(22px) saturate(155%);
     transition: transform .2s cubic-bezier(.2,.9,.3,1), border-color .2s, box-shadow .2s, background .2s;
   }
   .tile:hover {
     transform: translateY(-6px) scale(1.035);
-    border-color: rgba(145, 134, 255, .58);
-    background: linear-gradient(165deg, rgba(255,255,255,.18), rgba(139,124,255,.08) 65%, rgba(14,18,40,.45));
-    box-shadow:
-      0 22px 40px rgba(2, 4, 18, .62),
-      0 0 22px rgba(139, 124, 255, .22),
-      inset 0 1.5px 0 rgba(255, 255, 255, .38);
+    border-color: rgba(145, 134, 255, .64);
+    background: linear-gradient(165deg, rgba(255,255,255,.22), rgba(139,124,255,.14) 65%, rgba(14,18,40,.65));
+    box-shadow: 0 22px 40px rgba(2, 4, 18, .66), 0 0 22px rgba(139, 124, 255, .26), inset 0 1.5px 0 rgba(255, 255, 255, .4);
   }
   .tile:active { transform: translateY(-1px) scale(.97); }
   .tile:focus-visible { outline: 2px solid var(--azure); outline-offset: 3px; }
@@ -112,14 +198,11 @@
   .logo {
     width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center;
     background: linear-gradient(180deg, #FFFFFF, #E9ECF8);
-    box-shadow:
-      0 10px 20px rgba(0, 0, 0, .42),
-      inset 0 1.5px 0 rgba(255, 255, 255, .9),
-      inset 0 -2px 4px rgba(0, 0, 0, .14);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, .42), inset 0 1.5px 0 rgba(255, 255, 255, .9), inset 0 -2px 4px rgba(0, 0, 0, .14);
     font-weight: 700; font-size: 20px; color: #1B1E38; overflow: hidden;
   }
   .logo img { width: 30px; height: 30px; }
-  .name { max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .92; }
+  .name { max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
   .del {
     position: absolute; top: 6px; inset-inline-end: 6px; width: 22px; height: 22px; border-radius: 50%; border: 0; cursor: pointer;
     background: rgba(10,11,22,.82); color: var(--mist); font-size: 11px; display: none;
@@ -127,34 +210,27 @@
   .tile:hover .del { display: block; }
   .del:hover { color: #fff; background: #E0466A; }
   .add .logo {
-    background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
-    border: 1.5px dashed rgba(255,255,255,.32); box-shadow: none; color: var(--ink); font-weight: 300; font-size: 26px;
+    background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+    border: 1.5px dashed rgba(255,255,255,.36); box-shadow: none; color: var(--ink); font-weight: 300; font-size: 26px;
   }
 
-  /* ===== شريط Dock سفلي زجاجي ثلاثي الأبعاد (يجمع كل أدوات المتصفح بأناقة بدون زحام في المنتصف!) ===== */
+  /* شريط Dock سفلي زجاجي ثلاثي الأبعاد */
   .btnrow {
     position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
     display: flex; align-items: center; gap: 8px; padding: 8px 12px;
     border-radius: 22px; max-width: calc(100vw - 24px);
-    background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(14,17,36,.78));
-    border: 1px solid rgba(255, 255, 255, .17);
-    box-shadow:
-      0 20px 48px rgba(0, 0, 0, .62),
-      inset 0 1.5px 0 rgba(255, 255, 255, .28),
-      inset 0 -2px 5px rgba(0, 0, 0, .42);
+    background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(14,17,36,.82));
+    border: 1px solid rgba(255, 255, 255, .18);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, .66), inset 0 1.5px 0 rgba(255, 255, 255, .28), inset 0 -2px 5px rgba(0, 0, 0, .42);
     backdrop-filter: blur(26px) saturate(170%);
     z-index: 20;
   }
   .appsbtn {
     position: relative; width: 40px; height: 40px; border-radius: 13px; text-decoration: none;
     display: inline-flex; align-items: center; justify-content: center; flex: none;
-    color: #DCE2FF;
-    border: 1px solid rgba(255, 255, 255, .13);
-    background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .26),
-      inset 0 -2px 3px rgba(0, 0, 0, .35),
-      0 5px 12px rgba(0, 0, 0, .32);
+    color: #DCE2FF; border: 1px solid rgba(255, 255, 255, .14);
+    background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 -2px 3px rgba(0, 0, 0, .35), 0 5px 12px rgba(0, 0, 0, .32);
     transition: transform .18s cubic-bezier(.2,.9,.3,1), border-color .18s, background .18s, box-shadow .18s;
   }
   .appsbtn svg { width: 18px; height: 18px; fill: none; stroke: #D2CEFF; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
@@ -170,9 +246,7 @@
     transform: translateY(-6px) scale(1.14);
     border-color: rgba(139, 124, 255, .72);
     background: linear-gradient(180deg, rgba(139,124,255,.34), rgba(79,140,255,.16));
-    box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, .4),
-      0 12px 24px rgba(79, 140, 255, .36);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), 0 12px 24px rgba(79, 140, 255, .36);
   }
   .appsbtn:hover span { opacity: 1; transform: translateX(-50%) translateY(0); }
   .appsbtn:active { transform: translateY(-1px) scale(.96); }
@@ -205,6 +279,38 @@
 </style>
 </head>
 <body>
+  <div id="wpBg"></div>
+  <div id="wpDim"></div>
+
+  <button class="wp-trigger" id="wpOpenBtn" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+    <span id="wpOpenLbl">Wallpapers</span>
+  </button>
+
+  <div id="wpBackdrop" hidden></div>
+  <aside id="wpDrawer" hidden>
+    <div class="wp-head">
+      <h2 id="wpTitle">Wallpapers & Themes</h2>
+      <button class="wp-x" id="wpCloseBtn" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="wp-tabs">
+      <button class="wp-tab on" data-tab="daily" id="wpTabDaily">✨ Daily</button>
+      <button class="wp-tab" data-tab="curated" id="wpTabCurated">🌍 4K Gallery</button>
+      <button class="wp-tab" data-tab="themes" id="wpTabThemes">🎨 3D Themes</button>
+    </div>
+    <div class="wp-bar" id="wpDailyBar">
+      <button class="wp-refresh" id="wpRefreshBtn" type="button">🔄 Fresh wallpapers</button>
+      <label class="wp-auto"><input type="checkbox" id="wpAutoDaily"><span id="wpAutoLbl">Auto-new daily</span></label>
+    </div>
+    <div class="wp-grid" id="wpGrid"></div>
+    <button class="wp-upload" id="wpUploadBtn" type="button">📁 Upload from PC</button>
+    <input type="file" id="wpFileInput" accept="image/*" hidden>
+    <div class="wp-sliders">
+      <div class="wp-sl"><label><span id="wpDimLbl">Dim</span><b id="wpDimVal">34%</b></label><input type="range" id="wpDimRange" min="0" max="75" value="34"></div>
+      <div class="wp-sl"><label><span id="wpBlurLbl">Blur</span><b id="wpBlurVal">0px</b></label><input type="range" id="wpBlurRange" min="0" max="16" value="0"></div>
+    </div>
+  </aside>
+
   <div class="clock" id="clock"></div>
   <div class="greet" id="greet"></div>
   <form class="searchbox" action="https://www.google.com/search" method="get">

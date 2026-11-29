@@ -88,3 +88,213 @@ document.getElementById('addForm').addEventListener('submit', (e) => {
   const v = load(); v.push({ name, url }); store(v); render();
 });
 render();
+
+// ---------- استوديو الخلفيات المتجددة وأشكال 3D الزجاجية ----------
+(() => {
+  const WP_KEY = 'zaki.wallpaper.v1';
+  const WPL = ({
+    ar: { open: 'الخلفيات', title: 'استوديو الخلفيات والأشكال', daily: '✨ متجددة يومياً', curated: '🌍 معرض 4K', themes: '🎨 أشكال 3D', refresh: '🔄 خلفيات جديدة الآن', auto: 'تغيير تلقائي كل يوم', upload: '📁 اختيار صورة من جهازك', dim: 'التعتيم', blur: 'الضبابية', dayLbl: 'خلفية اليوم' },
+    en: { open: 'Wallpapers', title: 'Wallpaper & Theme Studio', daily: '✨ Fresh Daily', curated: '🌍 4K Gallery', themes: '🎨 3D Themes', refresh: '🔄 Load fresh wallpapers', auto: 'Auto-refresh daily', upload: '📁 Upload from PC', dim: 'Dimming', blur: 'Blur', dayLbl: 'Daily Scene' },
+    de: { open: 'Hintergründe', title: 'Hintergrund- & Design-Studio', daily: '✨ Täglich neu', curated: '🌍 4K Galerie', themes: '🎨 3D Designs', refresh: '🔄 Neue Hintergründe', auto: 'Täglich wechseln', upload: '📁 Bild vom PC wählen', dim: 'Abdunkeln', blur: 'Unschärfe', dayLbl: 'Tagesbild' },
+    fr: { open: 'Fonds', title: 'Studio Fonds & Thèmes', daily: '✨ Quotidien', curated: '🌍 Galerie 4K', themes: '🎨 Thèmes 3D', refresh: '🔄 Nouveaux fonds', auto: 'Auto chaque jour', upload: '📁 Choisir sur le PC', dim: 'Obscurcir', blur: 'Flou', dayLbl: 'Image du jour' },
+    es: { open: 'Fondos', title: 'Estudio de Fondos y Temas', daily: '✨ Diarios', curated: '🌍 Galería 4K', themes: '🎨 Temas 3D', refresh: '🔄 Nuevos fondos', auto: 'Cambiar cada día', upload: '📁 Subir desde PC', dim: 'Oscurecer', blur: 'Desenfoque', dayLbl: 'Fondo diario' },
+    it: { open: 'Sfondi', title: 'Studio Sfondi e Temi', daily: '✨ Ogni giorno', curated: '🌍 Galleria 4K', themes: '🎨 Temi 3D', refresh: '🔄 Nuovi sfondi ora', auto: 'Cambia ogni giorno', upload: '📁 Carica dal PC', dim: 'Oscuramento', blur: 'Sfocatura', dayLbl: 'Sfondo del giorno' },
+    tr: { open: 'Duvar Kağıdı', title: 'Duvar Kağıdı ve Tema Stüdyosu', daily: '✨ Günlük Yeni', curated: '🌍 4K Galeri', themes: '🎨 3D Temalar', refresh: '🔄 Yeni duvar kağıtları', auto: 'Her gün yenile', upload: '📁 PC\'den yükle', dim: 'Karartma', blur: 'Bulanıklık', dayLbl: 'Günün karesi' }
+  })[code] || { open: 'Wallpapers', title: 'Wallpaper Studio', daily: '✨ Daily', curated: '🌍 4K Gallery', themes: '🎨 3D Themes', refresh: '🔄 Fresh', auto: 'Auto daily', upload: '📁 Upload', dim: 'Dim', blur: 'Blur', dayLbl: 'Daily' };
+
+  document.getElementById('wpOpenLbl').textContent = WPL.open;
+  document.getElementById('wpTitle').textContent = WPL.title;
+  document.getElementById('wpTabDaily').textContent = WPL.daily;
+  document.getElementById('wpTabCurated').textContent = WPL.curated;
+  document.getElementById('wpTabThemes').textContent = WPL.themes;
+  document.getElementById('wpRefreshBtn').textContent = WPL.refresh;
+  document.getElementById('wpAutoLbl').textContent = WPL.auto;
+  document.getElementById('wpUploadBtn').textContent = WPL.upload;
+  document.getElementById('wpDimLbl').textContent = WPL.dim;
+  document.getElementById('wpBlurLbl').textContent = WPL.blur;
+
+  const CURATED = [
+    { id: 'c1', name: 'Aurora Night', url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c2', name: 'Cosmic Nebula', url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c3', name: 'Alpine Peaks', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c4', name: 'Luxury Supercar', url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c5', name: 'Tokyo Neon', url: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c6', name: 'Deep Ocean', url: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c7', name: 'Milky Way', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c8', name: 'Misty Forest', url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c9', name: 'Golden Dunes', url: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c10', name: 'Crystal Lake', url: 'https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c11', name: 'Dark Architecture', url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c12', name: '3D Liquid Abstract', url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c13', name: 'Sunset Horizon', url: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c14', name: 'Cyber City', url: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c15', name: 'Nordic Fjord', url: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=420&q=70' },
+    { id: 'c16', name: 'Midnight Porsche', url: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=1920&q=85', thumb: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=420&q=70' }
+  ];
+
+  const THEMES = [
+    { id: 't-default', name: 'Obsidian Aura', bg: 'radial-gradient(45% 40% at 20% 18%, rgba(139,124,255,.38), transparent 72%), radial-gradient(40% 36% at 82% 24%, rgba(46,230,214,.24), transparent 72%), linear-gradient(160deg, #070813, #0E1128)' },
+    { id: 't-aurora', name: 'Northern Aurora', bg: 'radial-gradient(60% 45% at 15% 15%, rgba(46,230,214,.42), transparent 68%), radial-gradient(50% 45% at 85% 25%, rgba(139,124,255,.45), transparent 68%), linear-gradient(170deg, #05131E, #0B0F26)' },
+    { id: 't-ocean', name: 'Deep Ocean 3D', bg: 'radial-gradient(55% 45% at 70% 15%, rgba(56,189,248,.38), transparent 70%), radial-gradient(45% 40% at 20% 85%, rgba(37,99,235,.40), transparent 70%), linear-gradient(165deg, #040B1A, #091B36)' },
+    { id: 't-cyber', name: 'Cyber Neon', bg: 'radial-gradient(50% 42% at 22% 20%, rgba(255,79,180,.36), transparent 68%), radial-gradient(50% 42% at 80% 75%, rgba(0,229,255,.34), transparent 68%), linear-gradient(155deg, #090516, #140A29)' },
+    { id: 't-gold', name: 'Royal Gold', bg: 'radial-gradient(52% 40% at 50% 10%, rgba(245,193,92,.32), transparent 68%), radial-gradient(45% 40% at 80% 90%, rgba(180,115,40,.24), transparent 70%), linear-gradient(165deg, #0A0908, #1A1510)' },
+    { id: 't-sunset', name: 'Sunset Mirage', bg: 'radial-gradient(55% 45% at 25% 20%, rgba(255,126,95,.42), transparent 70%), radial-gradient(50% 45% at 80% 80%, rgba(180,75,255,.36), transparent 70%), linear-gradient(160deg, #160A1D, #241029)' },
+    { id: 't-emerald', name: 'Emerald Pulse', bg: 'radial-gradient(52% 42% at 30% 18%, rgba(16,185,129,.38), transparent 70%), radial-gradient(48% 42% at 78% 82%, rgba(6,182,212,.30), transparent 70%), linear-gradient(165deg, #041210, #08201E)' },
+    { id: 't-sakura', name: 'Sakura Dusk', bg: 'radial-gradient(50% 42% at 72% 22%, rgba(244,114,182,.38), transparent 70%), radial-gradient(48% 42% at 22% 78%, rgba(129,140,248,.34), transparent 70%), linear-gradient(165deg, #13091A, #1E112B)' },
+    { id: 't-carbon', name: 'Midnight Carbon', bg: 'radial-gradient(60% 50% at 50% 0%, rgba(148,163,184,.18), transparent 70%), linear-gradient(180deg, #0B0D14, #050609)' },
+    { id: 't-nebula', name: 'Cosmic Nebula', bg: 'radial-gradient(50% 42% at 20% 75%, rgba(168,85,247,.44), transparent 68%), radial-gradient(48% 42% at 80% 20%, rgba(59,130,246,.42), transparent 68%), linear-gradient(155deg, #070617, #110E2E)' }
+  ];
+
+  const todayKey = () => new Date().toISOString().slice(0, 10);
+  const loadWp = () => {
+    try { const v = JSON.parse(localStorage.getItem(WP_KEY)); if (v && typeof v === 'object') return v; } catch {}
+    return { mode: 'theme', value: THEMES[0].bg, id: 't-default', dim: 34, blur: 0, autoDaily: false, seed: 0 };
+  };
+  const saveWp = (v) => { try { localStorage.setItem(WP_KEY, JSON.stringify(v)); } catch {} };
+
+  let cfg = loadWp();
+  if (cfg.autoDaily && cfg.lastDay !== todayKey()) {
+    const daySeed = `mb-${todayKey()}-1`;
+    cfg.mode = 'image';
+    cfg.id = 'daily-' + daySeed;
+    cfg.value = `https://picsum.photos/seed/${daySeed}/1920/1080`;
+    cfg.lastDay = todayKey();
+    saveWp(cfg);
+  }
+
+  const wpBg = document.getElementById('wpBg');
+  const dimRange = document.getElementById('wpDimRange');
+  const blurRange = document.getElementById('wpBlurRange');
+  const dimVal = document.getElementById('wpDimVal');
+  const blurVal = document.getElementById('wpBlurVal');
+  const autoBox = document.getElementById('wpAutoDaily');
+
+  function applyWp() {
+    if (cfg.mode === 'image' && cfg.value) {
+      wpBg.style.background = '';
+      wpBg.style.backgroundImage = `url("${cfg.value}")`;
+      wpBg.style.backgroundSize = 'cover';
+      wpBg.style.backgroundPosition = 'center';
+    } else {
+      wpBg.style.backgroundImage = '';
+      wpBg.style.background = cfg.value || THEMES[0].bg;
+    }
+    const dim = Number(cfg.dim ?? 34);
+    const blur = Number(cfg.blur ?? 0);
+    document.documentElement.style.setProperty('--wp-dim', (dim / 100).toFixed(2));
+    document.documentElement.style.setProperty('--wp-blur', blur + 'px');
+    dimRange.value = String(dim); dimVal.textContent = dim + '%';
+    blurRange.value = String(blur); blurVal.textContent = blur + 'px';
+    autoBox.checked = !!cfg.autoDaily;
+  }
+
+  let curTab = 'daily';
+  const grid = document.getElementById('wpGrid');
+  const dailyBar = document.getElementById('wpDailyBar');
+
+  function makeDailyList() {
+    const base = todayKey() + (cfg.seed ? '-r' + cfg.seed : '');
+    const out = [];
+    for (let i = 1; i <= 8; i++) {
+      const seed = `mb-${base}-${i}`;
+      out.push({
+        id: 'daily-' + seed,
+        name: `${WPL.dayLbl} #${i}`,
+        url: `https://picsum.photos/seed/${seed}/1920/1080`,
+        thumb: `https://picsum.photos/seed/${seed}/420/260`
+      });
+    }
+    return out;
+  }
+
+  function renderGrid() {
+    grid.innerHTML = '';
+    dailyBar.style.display = curTab === 'daily' ? 'flex' : 'none';
+    if (curTab === 'themes') {
+      for (const t of THEMES) {
+        const card = document.createElement('div');
+        card.className = 'wp-card' + (cfg.id === t.id ? ' on' : '');
+        card.style.background = t.bg;
+        card.innerHTML = `<div class="wp-lbl">${t.name}</div>`;
+        card.onclick = () => { cfg.mode = 'theme'; cfg.value = t.bg; cfg.id = t.id; cfg.autoDaily = false; saveWp(cfg); applyWp(); renderGrid(); };
+        grid.append(card);
+      }
+      return;
+    }
+    const items = curTab === 'daily' ? makeDailyList() : CURATED;
+    for (const it of items) {
+      const card = document.createElement('div');
+      card.className = 'wp-card' + (cfg.id === it.id ? ' on' : '');
+      const img = document.createElement('img');
+      img.loading = 'lazy'; img.src = it.thumb; img.alt = it.name;
+      const lbl = document.createElement('div'); lbl.className = 'wp-lbl'; lbl.textContent = it.name;
+      card.append(img, lbl);
+      card.onclick = () => { cfg.mode = 'image'; cfg.value = it.url; cfg.id = it.id; cfg.lastDay = todayKey(); saveWp(cfg); applyWp(); renderGrid(); };
+      grid.append(card);
+    }
+  }
+
+  const drawer = document.getElementById('wpDrawer');
+  const backdrop = document.getElementById('wpBackdrop');
+  const openDrawer = () => { drawer.hidden = false; backdrop.hidden = false; renderGrid(); };
+  const closeDrawer = () => { drawer.hidden = true; backdrop.hidden = true; };
+
+  document.getElementById('wpOpenBtn').onclick = openDrawer;
+  document.getElementById('wpCloseBtn').onclick = closeDrawer;
+  backdrop.onclick = closeDrawer;
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) closeDrawer(); });
+
+  document.querySelectorAll('.wp-tab').forEach(btn => {
+    btn.onclick = () => {
+      curTab = btn.dataset.tab;
+      document.querySelectorAll('.wp-tab').forEach(b => b.classList.toggle('on', b === btn));
+      renderGrid();
+    };
+  });
+
+  document.getElementById('wpRefreshBtn').onclick = () => {
+    cfg.seed = (cfg.seed || 0) + 1;
+    saveWp(cfg);
+    renderGrid();
+  };
+
+  autoBox.onchange = () => {
+    cfg.autoDaily = autoBox.checked;
+    if (cfg.autoDaily) {
+      const daySeed = `mb-${todayKey()}-1`;
+      cfg.mode = 'image'; cfg.id = 'daily-' + daySeed;
+      cfg.value = `https://picsum.photos/seed/${daySeed}/1920/1080`;
+      cfg.lastDay = todayKey();
+    }
+    saveWp(cfg); applyWp(); renderGrid();
+  };
+
+  dimRange.oninput = () => { cfg.dim = Number(dimRange.value); saveWp(cfg); applyWp(); };
+  blurRange.oninput = () => { cfg.blur = Number(blurRange.value); saveWp(cfg); applyWp(); };
+
+  const fileInput = document.getElementById('wpFileInput');
+  document.getElementById('wpUploadBtn').onclick = () => fileInput.click();
+  fileInput.onchange = () => {
+    const f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1920, maxH = 1080;
+        const scale = Math.min(1, maxW / img.width, maxH / img.height);
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        cfg.mode = 'image'; cfg.id = 'custom'; cfg.autoDaily = false;
+        cfg.value = cv.toDataURL('image/jpeg', 0.84);
+        saveWp(cfg); applyWp(); renderGrid();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+    fileInput.value = '';
+  };
+
+  applyWp();
+})();
