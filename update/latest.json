@@ -1,17 +1,17 @@
 {
-  "version": "3.12.0",
-  "date": "2026-11-29T20:47:11.288Z",
+  "version": "3.13.0",
+  "date": "2026-11-29T21:05:07.377Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "3fc98e50b4a72319f81769b4f8f2f34a6f1a4b7d",
+  "ref": "a5a449edc8249586042791dff062b4c59b408c8a",
   "notes": {
-    "ar": "الإصدار 3.12.0: تصميم 3D زجاجي فاخر (Liquid Glass 3D) للشريط العلوي والتبويبات وشريط العنوان والأزرار — تصغير زر الذكاء الاصطناعي إلى أيقونة 3D زجاجية مضيئة أنيقة — تجميع جميع أدوات المتصفح داخل قائمة 3D عائمة بضغطة زر واحدة (⊞) لتنظيف الشريط العلوي — صفحة بداية نظيفة وخفيفة مع بطاقات 3D زجاجية وشريط Dock سفلي عائم بتأثير تكبير ناعم.",
-    "en": "Version 3.12.0: Luxury Liquid Glass 3D redesign for toolbar, tabs, address bar, and tactile buttons — Compact 3D glowing AI orb button — Unified floating 3D Glass Tools Hub (⊞) eliminating top-bar clutter — Minimal 3D Glass Start Page with floating macOS-style bottom Dock."
+    "ar": "الإصدار 3.13.0: مُسرّع التنزيلات التوربو المدمج (Turbo Download Manager) — تقسيم الملفات الكبيرة (مثل ISO ويندوز 11 والألعاب والملفات المضغوطة) تلقائياً إلى 8–16 قناة اتصال متوازية مع كتابة مباشرة بدون دمج بطيء وتقسيم ديناميكي للأجزاء مثل IDM — نافذة تقدّم عائمة ثلاثية الأبعاد زجاجية تنبثق فور بدء التحميل وتعرض السرعة والوقت المتبقي وشريط الأجزاء المتوازية — دعم كامل للإيقاف المؤقت والاستئناف وإعادة المحاولة التلقائية.",
+    "en": "Version 3.13.0: Built-in Turbo Download Manager — Automatic 8–16 parallel-stream acceleration with zero-copy offset writing and dynamic work stealing for large files (Windows 11 ISOs, games, archives) — Floating 3D Glass IDM-style live download progress window with speed, ETA, segment bars, Pause/Resume, and Open File/Folder."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "1b5f5a1c3905f335696526a6bd822f6541d8d8022c0aa409822a664062e825b8",
+      "sha256": "b46bbbbcde4d169d27f53a58bd4fcfe25ae6256f739f8962dc3f0f123c20eb9c",
       "size": 1335
     },
     {
@@ -96,8 +96,8 @@
     },
     {
       "path": "src/features/downloads.js",
-      "sha256": "4e651e4428b8fa2b881f03a1033492cf37f177a969ad31f1a74691ec12999208",
-      "size": 6252
+      "sha256": "540aaafe31d7699a7cb464e97785705b26fb3d77fca2b98fbc76077fd77c2086",
+      "size": 11147
     },
     {
       "path": "src/features/extras.js",
@@ -218,6 +218,11 @@
       "path": "src/features/translate.js",
       "sha256": "00748e3b7b6af6e22a80a77bb8e441c48781415b5f6953a0ef9de4e720779c62",
       "size": 5146
+    },
+    {
+      "path": "src/features/turbodl.js",
+      "sha256": "fcddb9ff7574ef23fdf23c1ced443deb83cb62f3941252d6cb727c018b8a1c5c",
+      "size": 26037
     },
     {
       "path": "src/features/updater.js",
