@@ -1,17 +1,17 @@
 {
-  "version": "3.11.0",
-  "date": "2026-11-29T20:05:14.635Z",
+  "version": "3.12.0",
+  "date": "2026-11-29T20:47:11.288Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "178ff97ce4fadf2e10fd5a6c92c839ac64320f97",
+  "ref": "3fc98e50b4a72319f81769b4f8f2f34a6f1a4b7d",
   "notes": {
-    "ar": "الإصدار 3.11.0: إصلاح شامل لنافذة التصفح الخفي (إزالة التجمّد نهائياً، ضبط عرض الشريط العلوي بالكامل، وإمكانية الكتابة والتصفح بسلاسة) — أيقونة تصفح خفي SVG واضحة وعالية التباين — تحسين توافق تسجيل الدخول وإنشاء الحسابات عبر Google في جميع المواقع ونوافذ OAuth المنبثقة.",
-    "en": "Version 3.11.0: Fixed Incognito window freeze and cut-off toolbar (full typing & layout restored) — Crisp high-contrast SVG Incognito spy icon — Improved Google Sign-In & account creation compatibility across all sites and OAuth popups."
+    "ar": "الإصدار 3.12.0: تصميم 3D زجاجي فاخر (Liquid Glass 3D) للشريط العلوي والتبويبات وشريط العنوان والأزرار — تصغير زر الذكاء الاصطناعي إلى أيقونة 3D زجاجية مضيئة أنيقة — تجميع جميع أدوات المتصفح داخل قائمة 3D عائمة بضغطة زر واحدة (⊞) لتنظيف الشريط العلوي — صفحة بداية نظيفة وخفيفة مع بطاقات 3D زجاجية وشريط Dock سفلي عائم بتأثير تكبير ناعم.",
+    "en": "Version 3.12.0: Luxury Liquid Glass 3D redesign for toolbar, tabs, address bar, and tactile buttons — Compact 3D glowing AI orb button — Unified floating 3D Glass Tools Hub (⊞) eliminating top-bar clutter — Minimal 3D Glass Start Page with floating macOS-style bottom Dock."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "05b6cd512963471cd8240cd0ad8bfc200b2778bcb7fe8af08155189edb6c4e1e",
+      "sha256": "1b5f5a1c3905f335696526a6bd822f6541d8d8022c0aa409822a664062e825b8",
       "size": 1335
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "path": "src/features/appicon.js",
-      "sha256": "7d06d17a03ebd5c42f66327e40edfa0b852cea0dacd5ea0fc17922452ca471d6",
-      "size": 7001
+      "sha256": "df341872717ce25774a32d5be5df10d54b6f19ae1ef0ab44fd550c6405254ece",
+      "size": 7086
     },
     {
       "path": "src/features/apps.js",
@@ -133,6 +133,11 @@
       "path": "src/features/freellm.js",
       "sha256": "a57905e5bc0acec89f3459a5e7a2982e1fa378e9f819f200440359f42b5683ce",
       "size": 30551
+    },
+    {
+      "path": "src/features/glassui.js",
+      "sha256": "71d38131488bc384d52bb3d7bbcee0b168aa25ad263ca522a302c595c13eac54",
+      "size": 14013
     },
     {
       "path": "src/features/glogin.js",
@@ -306,8 +311,8 @@
     },
     {
       "path": "src/ui/start.html",
-      "sha256": "ac6bc600ce9b4dc461a737cc8a534184e5c9633c5b9b1c09e425419ea9d22dcc",
-      "size": 10434
+      "sha256": "b62d7e58a02bddb31a31588c897351886cc1e41471bd5f9f2adf856b9634952a",
+      "size": 13896
     },
     {
       "path": "src/ui/start.js",
