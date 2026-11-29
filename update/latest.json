@@ -1,17 +1,17 @@
 {
-  "version": "4.1.1",
-  "date": "2026-11-29T21:55:43.683Z",
+  "version": "4.2.0",
+  "date": "2026-11-29T22:46:19.932Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "8ca0de38b254cd615ff44091de50c6569bc1b47f",
+  "ref": "ed546a1796f39483f80e1186426607cf37b8e600",
   "notes": {
-    "ar": "الإصدار 4.1.1: تنظيف تلقائي ذكي لقائمة الحسابات — عند تسجيل الخروج من أي حساب يختفي تماماً من القائمة وتبقى حساباتك المسجّلة فقط — عند التراجع وإغلاق نافذة «إضافة حساب جديد» بدون تسجيل الدخول يُحذف الملف المؤقت تلقائياً — إزالة أي حسابات فارغة قديمة تلقائياً عند التشغيل.",
-    "en": "Version 4.1.1: Smart automatic account list cleanup — Signing out of an account completely removes it from the list when other accounts exist — Closing an abandoned Add Account window automatically removes the temporary profile — Auto-cleans legacy empty ghost profiles on startup."
+    "ar": "الإصدار 4.2.0: محرّك التسريع الفائق (SpeedBoost) — تفعيل تسريع كرت الشاشة وفك ترميز الفيديو بالعتاد (GPU Decode) لتشغيل فيديوهات YouTube 4K/60fps فوراً بدون بطء — تفعيل HTTP/3 وذاكرة الرجوع الفوري (BackForwardCache) والاتصال الاستباقي عند التمرير على الروابط — إزالة تأثير الإضاءة الثقيل في يوتيوب — شريط مساعدة أنيق للفتح السريع في Microsoft Edge أو متابعة YouTube بدون إعلانات عند ظهور صفحة رفض Google.",
+    "en": "Version 4.2.0: SpeedBoost Performance Engine — Hardware GPU rasterization, Zero-Copy & hardware video decoding for instant 4K/60fps YouTube playback — HTTP/3 QUIC, instant 0ms BackForwardCache, hover link preconnect, and YouTube ambient glow removal — Clean Microsoft Edge handoff bar on Google sign-in rejection."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "7621c8fb4fe917619ffec656a061eb6683eb8bed46718fc053bd211c7a9d5842",
+      "sha256": "5cc207c560adde60076388af42d09d2d0876bcbefa2e1c4932b3c73c74370951",
       "size": 1653
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "path": "src/features/appicon.js",
-      "sha256": "252447c5c1f31c322ba4d0aa6e558fd597ff3eb31a00e511750ed20cfdb065be",
-      "size": 8338
+      "sha256": "da04c1cb99b5d3de946ae8201707cdfa588acc6a7985dd33b7d5ea8b36a4de9e",
+      "size": 8429
     },
     {
       "path": "src/features/apps.js",
@@ -141,8 +141,8 @@
     },
     {
       "path": "src/features/glogin.js",
-      "sha256": "93b5a47455a0dd7bc97a9244666afe28677952a17fadd9b29912fec03783c6b7",
-      "size": 10193
+      "sha256": "1d01f4d7b0859712b4d17c842aca9a9b08deac29df5c0b563a2bacc72d4d14d1",
+      "size": 13052
     },
     {
       "path": "src/features/guestfix.js",
@@ -203,6 +203,11 @@
       "path": "src/features/snapshots.js",
       "sha256": "9f101e60262536fea13bf0030780f776251b1bcfde986626cad8d38816106105",
       "size": 9877
+    },
+    {
+      "path": "src/features/speedboost.js",
+      "sha256": "f7459969a8ef0cdde945fa295447f23b801d74f2546c81c6781aa593c437ba45",
+      "size": 3630
     },
     {
       "path": "src/features/splitview.js",
