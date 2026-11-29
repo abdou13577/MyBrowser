@@ -1,5 +1,8 @@
-// محرّك تنفيذ الأوامر الصوتية والنصية الفوري للمساعد الذكي في MyBrowser
-// ينفّذ أوامر فتح المواقع (يوتيوب، فيسبوك، أي موقع بالاسم أو الرابط)، البحث المباشر، وإجراءات المتصفح فوراً بدقة عالية
+// محرّك تنفيذ الأوامر الذكي الشامل (الصوتي والنصي) في MyBrowser
+// طبقتان متكاملتان:
+// 1) طبقة فورية (0ms) للمواقع الشائعة وإجراءات المتصفح المباشرة
+// 2) طبقة ذكاء اصطناعي شاملة (AI Action Router) تفهم أي طلب بأي صيغة ولغة (فتح أي موقع في العالم، تشغيل فيديو/قرآن/موسيقى، الطقس، الخرائط، التسوق، مقارنة الأسعار، تلخيص الصفحة، أو أي أداة في المتصفح) وتنفّذه فوراً!
+
 const SITES = [
   { name: 'YouTube', url: 'https://www.youtube.com', search: (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, aliases: ['يوتيوب', 'اليوتيوب', 'يوتوب', 'اليوتوب', 'youtube', 'you tube', 'yt'] },
   { name: 'Facebook', url: 'https://www.facebook.com', search: (q) => `https://www.facebook.com/search/top/?q=${encodeURIComponent(q)}`, aliases: ['فيسبوك', 'الفيسبوك', 'فيس بوك', 'الفيس بوك', 'الفيس', 'فيس', 'facebook', 'face book', 'fb'] },
@@ -52,6 +55,8 @@ const SITES = [
   { name: 'Outlook', url: 'https://outlook.live.com', aliases: ['اوتلوك', 'هوتميل', 'outlook', 'hotmail'] }
 ];
 
+const CHAT_ACTION_HINT = /(افتح|فتح|شغل|ادخل|اذهب|روح|ودني|ارني|وريني|شاهد|اسمع|اعرض|اقسم|اغلق|سكر|اقفل|تحديث|حدث|ارجع|تقدم|الوضع الداكن|الوضع الليلي|الوضع الفاتح|تصفح خفي|لقطه شاشه|صور الشاشه|ترجم الصفحه|ترجمه مزدوجه|صدر الجدول|شارك الصفحه|انسخ الرابط|اكتم|كبر|صغر|التنزيلات|السجل|الطقس|خريطه|طريق|مسار|open|go to|visit|launch|play|watch|show me|close tab|reload|dark mode|light mode|split|incognito|screenshot|translate page|export|share|mute|zoom|downloads|history|weather|directions|öffne|offne|zeige|spiele|schließe|dunkelmodus)/i;
+
 function normText(raw) {
   return String(raw || '')
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
@@ -80,7 +85,6 @@ function findSiteByTarget(target) {
       if (clean === na || clean === 'ال' + na || na === 'ال' + clean) return s;
     }
   }
-  // مطابقة مرنة إذا كان الهدف يحتوي الاسم بالكامل ككلمة
   for (const s of SITES) {
     for (const a of s.aliases) {
       const na = normText(a);
@@ -90,15 +94,25 @@ function findSiteByTarget(target) {
   return null;
 }
 
+function sanitizeActionUrl(url) {
+  let u = String(url || '').trim();
+  if (!/^https?:\/\//i.test(u)) return '';
+  u = u.replace(/https?:\/\/(?:www\.)?ebay-kleinanzeigen\.de/gi, 'https://www.kleinanzeigen.de');
+  if (/^https?:\/\/suchen\.mobile\.de/i.test(u)) {
+    u = 'https://www.autoscout24.de/lst?atype=C&cy=D&sort=price&desc=0';
+  }
+  return u;
+}
+
 function parseCommand(rawText, opts = {}) {
   const source = opts.source || 'voice';
   const orig = String(rawText || '').trim();
-  if (!orig || orig.length > 220) return null;
+  if (!orig || orig.length > 260) return null;
   let n = stripFillers(normText(orig));
-  n = stripFillers(n); // جولة ثانية لإزالة مقدمات مركبة مثل "ممكن لو سمحت افتح..."
+  n = stripFillers(n);
   if (!n) return null;
 
-  // 1) إجراءات المتصفح المباشرة
+  // 1) إجراءات المتصفح المباشرة (0ms)
   if (/^(افتح\s+)?(تبويب\s+جديد|صفحه\s+جديده|لسان\s+جديد|new\s+tab|neuer\s+tab|open\s+new\s+tab)$/.test(n)) {
     return { kind: 'action', action: 'newTab', label: 'تبويب جديد' };
   }
@@ -153,6 +167,9 @@ function parseCommand(rawText, opts = {}) {
   if (/^(افتح\s+)?(السجل|سجل\s+التصفح|التاريخ|history|verlauf)$/.test(n)) {
     return { kind: 'action', action: 'history', label: 'سجل التصفح' };
   }
+  if (/^(افتح\s+)?(التنزيلات|التحميلات|downloads)$/.test(n)) {
+    return { kind: 'action', action: 'downloads', label: 'التنزيلات' };
+  }
   if (/^(افتح\s+)?(مساحات\s+العمل|workspaces)$/.test(n)) {
     return { kind: 'action', action: 'workspaces', label: 'مساحات العمل' };
   }
@@ -190,7 +207,7 @@ function parseCommand(rawText, opts = {}) {
     return { kind: 'action', action: 'zoomReset', label: 'الحجم الطبيعي' };
   }
 
-  // 2) بحث مباشر داخل موقع محدد: "ابحث في يوتيوب عن ..." أو "شغل في يوتيوب ..." أو "search youtube for ..."
+  // 2) بحث مباشر داخل موقع محدد
   const siteSearchAr1 = n.match(/^(?:ابحث|بحث|دور|شغل|افتح\s+في)\s+(?:لي\s+)?(?:في|علي|ب)\s+(.+?)\s+(?:عن|على|علي)\s+(.+)$/);
   if (siteSearchAr1) {
     const site = findSiteByTarget(siteSearchAr1[1]);
@@ -207,11 +224,6 @@ function parseCommand(rawText, opts = {}) {
       return { kind: 'openUrl', name: `${site.name}: ${q}`, url: site.search(q) };
     }
   }
-  const ytPlayAr = n.match(/^(?:شغل|افتح\s+فيديو|شغل\s+فيديو)\s+(.+?)(?:\s+(?:في|علي)\s+(?:ال)?يوتيوب)?$/);
-  if (ytPlayAr && /يوتيوب|فيديو|قران|اغنيه|موسيقي|انشوده|سوره/.test(n)) {
-    const q = ytPlayAr[1].replace(/\s+(?:في|علي)\s+(?:ال)?يوتيوب$/, '').trim();
-    if (q) return { kind: 'openUrl', name: `YouTube: ${q}`, url: `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` };
-  }
   const siteSearchEn = n.match(/^(?:search|find|play|suche)\s+(?:on\s+|in\s+|auf\s+)?(youtube|google|amazon|ebay|kleinanzeigen|autoscout24|autoscout|wikipedia|tiktok|facebook|maps)\s+(?:for\s+|nach\s+)?(.+)$/);
   if (siteSearchEn) {
     const site = findSiteByTarget(siteSearchEn[1]);
@@ -221,11 +233,10 @@ function parseCommand(rawText, opts = {}) {
     }
   }
 
-  // 3) فتح موقع مباشر: "افتح اليوتيوب" / "افتح فيسبوك" / "افتح موقع example.com" / "open youtube" / "öffne facebook"
+  // 3) فتح موقع مباشر
   const openMatch = n.match(/^(?:افتح\s+لي|افتح|فتح|ادخل\s+علي|ادخل\s+الي|ادخل|اذهب\s+الي|اذهب\s+علي|روح\s+علي|روح\s+الي|روح|ودني\s+علي|شغل|open|go\s+to|launch|visit|offne|öffne|geh\s+zu|gehe\s+zu|ouvre|apri)\s+(.+)$/);
   if (openMatch) {
-    let target = openMatch[1].trim();
-    // إذا قال: "افتح اليوتيوب وابحث عن ..."
+    const target = openMatch[1].trim();
     const andSearch = target.match(/^(.+?)\s+(?:وابحث|وابحث\s+عن|وشغل|بحث\s+عن|and\s+search(?:\s+for)?)\s+(.+)$/);
     if (andSearch) {
       const site = findSiteByTarget(andSearch[1]);
@@ -235,7 +246,7 @@ function parseCommand(rawText, opts = {}) {
       }
     }
 
-    // أ) رابط أو دومين صريح داخل النص الأصلي (مثل bbc.com أو example.de/path) — له الأولوية القصوى
+    // أ) رابط أو دومين صريح له الأولوية القصوى
     const strippedOrig = orig.replace(/^(?:.*?)(?:افتح\s+لي|افتح|فتح|ادخل\s+على|ادخل|اذهب\s+إلى|اذهب|شغل|open|go\s+to|visit|öffne|offne|ouvre|apri)\s+(?:موقع|صفحة|تطبيق|website|site|webseite)?\s*/i, '').trim();
     const domainMatch = strippedOrig.match(/\b((?:https?:\/\/)?(?:www\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z]{2,})(?:\/[^\s]*)?)\b/i);
     if (domainMatch) {
@@ -244,30 +255,63 @@ function parseCommand(rawText, opts = {}) {
       return { kind: 'openUrl', name: rawUrl.replace(/^https?:\/\/(www\.)?/i, ''), url: finalUrl };
     }
 
-    // ب) موقع معروف من القاموس
+    // ب) موقع معروف من القاموس السريع
     const known = findSiteByTarget(target);
     if (known) return { kind: 'openUrl', name: known.name, url: known.url };
 
-    // ج) كلمة لاتينية واحدة مثل "افتح spotify" أو "افتح موقع udemy"
+    // ج) كلمة لاتينية واحدة مثل "افتح udemy"
     const cleanTarget = target.replace(/^(موقع|صفحه|تطبيق|برنامج|منصه|website|site|webseite)\s+/i, '').trim();
     if (/^[a-z0-9-]{2,28}$/i.test(cleanTarget)) {
       return { kind: 'openUrl', name: cleanTarget, url: `https://www.${cleanTarget.toLowerCase()}.com` };
     }
 
-    // د) "افتح موقع <اسم عربي أو غير معروف>" -> نبحث بسرعة عن الموقع الرسمي الأول ونفتحه مباشرة!
-    if (/^(موقع|صفحه|تطبيق|منصه|website|site|webseite)\s+/i.test(target) || cleanTarget.split(/\s+/).length <= 3) {
-      return { kind: 'resolveSite', query: cleanTarget };
+    // د) إذا كان الفعل "شغل" ولم يكن موقعاً معروفاً (مثل "شغل سورة البقرة" أو "شغل أغنية...") -> نفتحها مباشرة على يوتيوب!
+    if (/^شغل\b/.test(n)) {
+      const mediaQ = n.replace(/^شغل\s+(?:لي\s+)?/, '').trim();
+      if (mediaQ) return { kind: 'openUrl', name: `YouTube: ${mediaQ}`, url: `https://www.youtube.com/results?search_query=${encodeURIComponent(mediaQ)}` };
+    }
+
+    // هـ) أي موقع آخر في العالم بالاسم (مثل "افتح موقع بي إن سبورت" أو "افتح موقع الخطوط الجوية الألمانية") -> نبحث عن موقعه الرسمي الأول ونفتحه فوراً!
+    if (cleanTarget.length >= 2) {
+      return { kind: 'resolveSite', query: cleanTarget, label: cleanTarget };
     }
   }
 
-  // 4) في الوضع الصوتي فقط: لو قال المستخدم اسم موقع فقط مثل "يوتيوب" أو "فيسبوك" أو "ابحث عن ..."
+  // 4) أنماط شاملة سريعة (0ms) للطقس، الخرائط/الطريق، التشغيل/المشاهدة، والشراء
+  const dirMatch = n.match(/(?:الطريق|طريق|مسار|المسار|المسافه|directions|route)\s+(?:من|from|von)\s+(.+?)\s+(?:الي|إلى|ل|to|nach)\s+(.+)$/);
+  if (dirMatch) {
+    const from = dirMatch[1].trim(), to = dirMatch[2].trim();
+    if (from && to) return { kind: 'openUrl', name: `Maps: ${from} → ${to}`, url: `https://www.google.com/maps/dir/${encodeURIComponent(from)}/${encodeURIComponent(to)}` };
+  }
+  const mapMatch = n.match(/^(?:ارني\s+|وريني\s+|اعرض\s+|افتح\s+)?(?:خريطه|خرائط|موقع\s+مدينه|اين\s+تقع|map\s+of|karte\s+von)\s+(.+)$/);
+  if (mapMatch && mapMatch[1].trim().length >= 2) {
+    const place = mapMatch[1].trim();
+    return { kind: 'openUrl', name: `Maps: ${place}`, url: `https://www.google.com/maps/search/${encodeURIComponent(place)}` };
+  }
+  const weatherMatch = n.match(/(?:الطقس|حاله\s+الطقس|درجه\s+الحراره|الجو|weather|wetter)\s+(?:في|ب|in)\s+(.+)$/);
+  if (weatherMatch && weatherMatch[1].trim().length >= 2) {
+    const city = weatherMatch[1].trim();
+    return { kind: 'openUrl', name: `الطقس: ${city}`, url: `https://www.google.com/search?q=${encodeURIComponent('weather ' + city)}` };
+  }
+  const playMatch = n.match(/^(?:شغل\s+لي|شغل|اسمعني|اريد\s+مشاهده|اريد\s+سماع|شاهد|فيديو|play|watch)\s+(.+)$/);
+  if (playMatch && playMatch[1].trim().length >= 2) {
+    const q = playMatch[1].trim();
+    return { kind: 'openUrl', name: `YouTube: ${q}`, url: `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` };
+  }
+  const buyMatch = n.match(/^(?:اريد\s+شراء|اشتري|شراء|تسوق|buy|shop\s+for)\s+(.+)$/);
+  if (buyMatch && buyMatch[1].trim().length >= 2) {
+    const q = buyMatch[1].trim();
+    return { kind: 'openUrl', name: `تسوق: ${q}`, url: `https://www.google.com/search?tbm=shop&q=${encodeURIComponent(q)}` };
+  }
+
+  // 5) في الوضع الصوتي: اسم موقع فقط أو بحث عام مباشر
   if (source === 'voice') {
     const bareSite = findSiteByTarget(n);
     if (bareSite) return { kind: 'openUrl', name: bareSite.name, url: bareSite.url };
 
-    const voiceGoogle = n.match(/^(?:ابحث\s+لي\s+عن|ابحث\s+عن|دور\s+علي|دور\s+عن|search\s+for|google|suche\s+nach)\s+(.+)$/);
-    if (voiceGoogle && voiceGoogle[1].trim().length >= 2) {
-      const q = voiceGoogle[1].trim();
+    const voiceSearch = n.match(/^(?:ابحث\s+لي\s+عن|ابحث\s+عن|دور\s+علي|دور\s+عن|اعرض\s+لي|ارني|وريني|search\s+for|find|google|suche\s+nach)\s+(.+)$/);
+    if (voiceSearch && voiceSearch[1].trim().length >= 2) {
+      const q = voiceSearch[1].trim();
       return { kind: 'openUrl', name: `Google: ${q}`, url: `https://www.google.com/search?q=${encodeURIComponent(q)}` };
     }
   }
@@ -275,9 +319,54 @@ function parseCommand(rawText, opts = {}) {
   return null;
 }
 
+const AI_ROUTER_SYSTEM = `You are the universal instant action router for MyBrowser.
+Understand the user's request in ANY language or dialect (Arabic, English, German, French, Italian, Turkish) and decide whether to execute an immediate browser action or open ANY website/search/media/map/weather/shopping page, OR answer in text chat.
+Output ONLY a single minified JSON object (no markdown fences, no extra words):
+- Open any website, video search, map, weather, shopping, news, or web search directly:
+  {"type":"open_url","url":"https://...","label":"Short clear label"}
+- If you are not 100% certain of the exact domain of a named organization/site/company/store, resolve its official homepage automatically:
+  {"type":"resolve_site","query":"official site name","label":"Short clear label"}
+- Execute a browser control action:
+  {"type":"action","action":"<newTab|closeTab|reload|back|forward|darkOn|darkOff|split|guest|accounts|bossKey|screenshot|bilingual|ocr|exportTable|share|copyLink|history|downloads|workspaces|watchPrice|priceRadar|captureSnap|snapshots|pageWatcher|focusGuard|muteOn|muteOff|zoomIn|zoomOut|zoomReset|sleepOthers|summarize|highlights|shopCompare>","label":"Short clear label"}
+- Only if the user is asking an analytical/explanatory/advice question that truly requires a written AI reply:
+  {"type":"chat"}
+
+Rules:
+1) Be proactive and universal: handle ANY website in the world (airlines, banks, ministries, news, sports, stores, universities, tools, games, streaming, etc.), YouTube video/song/Quran playback (use https://www.youtube.com/results?search_query=...), Google Maps / directions (https://www.google.com/maps/dir/...), weather (https://www.google.com/search?q=weather+...), shopping (Amazon/eBay/Kleinanzeigen/AutoScout24/Google Shopping), or general Google search.
+2) NEVER output ebay-kleinanzeigen.de or suchen.mobile.de (use kleinanzeigen.de or autoscout24.de instead).
+3) For voice requests, prefer executing directly (open_url / resolve_site / action) whenever the user wants to open, go to, watch, listen, find, buy, check, or control anything.`;
+
+async function aiResolveCommand(ctx, rawText, source) {
+  if (!ctx || typeof ctx.askClaude !== 'function') return null;
+  if (source === 'chat' && !CHAT_ACTION_HINT.test(rawText)) return null;
+  try {
+    const prompt = `Input source: ${source}\nUser said: "${String(rawText || '').trim()}"`;
+    const raw = await Promise.race([
+      ctx.askClaude(AI_ROUTER_SYSTEM, [{ role: 'user', content: prompt }], 220),
+      new Promise((r) => setTimeout(() => r(null), 5500))
+    ]);
+    if (!raw || typeof raw !== 'string') return null;
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) return null;
+    const obj = JSON.parse(match[0]);
+    if (!obj || typeof obj !== 'object' || obj.type === 'chat') return null;
+    if (obj.type === 'open_url' && obj.url) {
+      const safe = sanitizeActionUrl(obj.url);
+      if (safe) return { kind: 'openUrl', name: obj.label || safe.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 42), url: safe };
+    }
+    if (obj.type === 'resolve_site' && obj.query) {
+      return { kind: 'resolveSite', query: String(obj.query).trim(), label: obj.label || String(obj.query).trim() };
+    }
+    if (obj.type === 'action' && obj.action) {
+      return { kind: 'action', action: String(obj.action).trim(), label: obj.label || String(obj.action).trim() };
+    }
+  } catch {}
+  return null;
+}
+
 async function resolveFirstSiteUrl(query) {
   try {
-    const r = await fetch('https://www.bing.com/search?format=rss&q=' + encodeURIComponent(query + ' official site'), {
+    const r = await fetch('https://www.bing.com/search?format=rss&q=' + encodeURIComponent(query), {
       headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36' },
       signal: AbortSignal.timeout(2500)
     });
@@ -285,43 +374,29 @@ async function resolveFirstSiteUrl(query) {
       const xml = await r.text();
       const m = xml.match(/<item>[\s\S]*?<link>([\s\S]*?)<\/link>/i);
       if (m) {
-        const u = m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').trim();
-        if (/^https?:\/\//i.test(u)) return u;
+        const u = sanitizeActionUrl(m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').trim());
+        if (u) return u;
       }
     }
   } catch {}
   return 'https://www.google.com/search?q=' + encodeURIComponent(query);
 }
 
-async function tryExecuteCommand(ctx, w, rawText, opts = {}) {
-  const cmd = parseCommand(rawText, opts);
-  if (!cmd) return { executed: false };
-  const targetWin = w || (ctx.windows && ctx.windows[0]) || null;
-  if (!targetWin) return { executed: false };
-
+async function executeParsed(ctx, targetWin, cmd) {
   if (cmd.kind === 'resolveSite') {
     const url = await resolveFirstSiteUrl(cmd.query);
     ctx.createTab(targetWin, url, true);
-    const toastMsg = `⚡ تم فتح: ${cmd.query}`;
+    const title = cmd.label || cmd.query;
+    const toastMsg = `⚡ تم فتح: ${title}`;
     try { ctx.toast(toastMsg, targetWin); } catch {}
-    return {
-      executed: true,
-      label: toastMsg,
-      url,
-      reply: `✅ **تم فتح الموقع مباشرة:** [${cmd.query}](${url})`
-    };
+    return { executed: true, label: toastMsg, url, reply: `✅ **تم فتح الموقع مباشرة:** [${title}](${url})` };
   }
 
   if (cmd.kind === 'openUrl') {
     ctx.createTab(targetWin, cmd.url, true);
     const toastMsg = `⚡ تم فتح ${cmd.name}`;
     try { ctx.toast(toastMsg, targetWin); } catch {}
-    return {
-      executed: true,
-      label: toastMsg,
-      url: cmd.url,
-      reply: `✅ **تم فتح [${cmd.name}](${cmd.url}) مباشرة!**`
-    };
+    return { executed: true, label: toastMsg, url: cmd.url, reply: `✅ **تم فتح [${cmd.name}](${cmd.url}) مباشرة!**` };
   }
 
   if (cmd.kind === 'action') {
@@ -347,6 +422,7 @@ async function tryExecuteCommand(ctx, w, rawText, opts = {}) {
         case 'share': if (ctx.shareCurrentPage) ctx.shareCurrentPage(targetWin); break;
         case 'copyLink': if (ctx.copyCleanLink) ctx.copyCleanLink(targetWin); break;
         case 'history': if (ctx.openHistory) ctx.openHistory(targetWin); break;
+        case 'downloads': if (ctx.openDownloads) ctx.openDownloads(targetWin); break;
         case 'workspaces': if (ctx.openWorkspaces) ctx.openWorkspaces(targetWin); break;
         case 'watchPrice': if (ctx.watchPriceActive) ctx.watchPriceActive(targetWin); break;
         case 'priceRadar': if (ctx.openPriceRadar) ctx.openPriceRadar(targetWin); break;
@@ -354,6 +430,10 @@ async function tryExecuteCommand(ctx, w, rawText, opts = {}) {
         case 'snapshots': if (ctx.openSnapshots) ctx.openSnapshots(targetWin); break;
         case 'pageWatcher': if (ctx.openPageWatcher) ctx.openPageWatcher(targetWin); break;
         case 'focusGuard': if (ctx.openFocusGuard) ctx.openFocusGuard(); break;
+        case 'sleepOthers': if (ctx.sleepIdleNow) ctx.sleepIdleNow(targetWin); break;
+        case 'summarize': if (ctx.send) { ctx.toggleSidebar && ctx.toggleSidebar(targetWin, true); ctx.send(targetWin, 'ai-action', { action: 'summarize' }); } break;
+        case 'highlights': if (ctx.send) { ctx.toggleSidebar && ctx.toggleSidebar(targetWin, true); ctx.send(targetWin, 'ai-action', { action: 'highlights' }); } break;
+        case 'shopCompare': if (ctx.send) { ctx.toggleSidebar && ctx.toggleSidebar(targetWin, true); ctx.send(targetWin, 'run', 'shopCompare'); } break;
         case 'muteOn': if (wc && !wc.isDestroyed()) wc.setAudioMuted(true); break;
         case 'muteOff': if (wc && !wc.isDestroyed()) wc.setAudioMuted(false); break;
         case 'zoomIn': if (wc && !wc.isDestroyed()) wc.setZoomLevel(Math.min(5, (wc.getZoomLevel() || 0) + 0.5)); break;
@@ -363,11 +443,7 @@ async function tryExecuteCommand(ctx, w, rawText, opts = {}) {
       }
       const toastMsg = `⚡ تم تنفيذ: ${cmd.label}`;
       try { ctx.toast(toastMsg, targetWin); } catch {}
-      return {
-        executed: true,
-        label: toastMsg,
-        reply: `✅ **تم تنفيذ الأمر فوراً:** ${cmd.label}`
-      };
+      return { executed: true, label: toastMsg, reply: `✅ **تم تنفيذ الأمر فوراً:** ${cmd.label}` };
     } catch {
       return { executed: false };
     }
@@ -376,4 +452,20 @@ async function tryExecuteCommand(ctx, w, rawText, opts = {}) {
   return { executed: false };
 }
 
-module.exports = { parseCommand, tryExecuteCommand, SITES };
+async function tryExecuteCommand(ctx, w, rawText, opts = {}) {
+  const source = opts.source || 'voice';
+  const targetWin = w || (ctx && ctx.windows && ctx.windows[0]) || null;
+  if (!targetWin || !rawText || !String(rawText).trim()) return { executed: false };
+
+  // 1) طبقة التنفيذ الفوري (0ms)
+  const fastCmd = parseCommand(rawText, { source });
+  if (fastCmd) return await executeParsed(ctx, targetWin, fastCmd);
+
+  // 2) طبقة الذكاء الاصطناعي الشاملة: تفهم أي موقع أو أمر في العالم وتنفّذه فوراً
+  const aiCmd = await aiResolveCommand(ctx, rawText, source);
+  if (aiCmd) return await executeParsed(ctx, targetWin, aiCmd);
+
+  return { executed: false };
+}
+
+module.exports = { parseCommand, aiResolveCommand, tryExecuteCommand, SITES };

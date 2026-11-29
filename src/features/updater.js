@@ -3,7 +3,7 @@
 // 2) الملف الموقّع يذكر الملفات التي تغيّرت مع بصمة SHA-256 لكل ملف
 // 3) نحمّل كل ملف من المستودع ونرفض أي ملف لا تطابق بصمته ما في الملف الموقّع
 // 4) عند «تثبيت الآن» (أو عند إغلاق المتصفح) نكتب الملفات في مجلد البرنامج مع نسخة احتياطية، ثم نعيد التشغيل
-const { ipcMain, app } = require('electron');
+const { ipcMain, app, BrowserWindow } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -120,11 +120,122 @@ module.exports = (ctx) => {
   // «لاحقاً»: يُثبَّت تلقائياً عند إغلاق المتصفح
   app.on('will-quit', () => { if (st.status === 'ready') apply(); });
 
+  function showWhatsNewModal(w, version, notes) {
+    try {
+      const lang = (ctx.lang() || 'ar').slice(0, 2);
+      const rtl = lang === 'ar';
+      const ui = {
+        ar: { title: 'تم تحديث MyBrowser بنجاح', sub: 'ما الجديد في هذا الإصدار:', ok: 'رائع، لنبدأ' },
+        en: { title: 'MyBrowser Updated', sub: "What's new in this version:", ok: 'Awesome, let’s go' },
+        de: { title: 'MyBrowser wurde aktualisiert', sub: 'Neu in dieser Version:', ok: 'Super, weiter' },
+        fr: { title: 'MyBrowser mis à jour', sub: 'Nouveautés de cette version :', ok: 'Parfait, continuer' },
+        es: { title: 'MyBrowser actualizado', sub: 'Novedades de esta versión:', ok: 'Genial, continuar' },
+        it: { title: 'MyBrowser aggiornato', sub: 'Novità di questa versione:', ok: 'Fantastico, continua' },
+        tr: { title: 'MyBrowser Güncellendi', sub: 'Bu sürümdeki yenilikler:', ok: 'Harika, devam et' }
+      }[lang] || { title: 'MyBrowser Updated', sub: "What's new:", ok: 'Got it' };
+
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const cleaned = String(notes || '').replace(/^(?:الإصدار|Version)\s+[0-9.]+\s*[:—-]\s*/i, '').trim();
+      const rawItems = cleaned
+        ? cleaned.split(/\s*[—•\n]\s*|\s*،\s*(?=(?:و|ت|إ|ا|م|ز|خ|ب|ف|ر|ل))|,\s+(?=[A-Z])/).map(s => s.trim()).filter(s => s.length > 4)
+        : [];
+      const items = (rawItems.length ? rawItems : (cleaned ? [cleaned] : [ui.title])).slice(0, 6);
+      const listHtml = items.map(it => `<li><span class="dot">✦</span><span>${esc(it)}</span></li>`).join('');
+
+      const html = `<!doctype html><html lang="${lang}" dir="${rtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><style>
+        *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
+        html,body{width:100%;height:100%;background:transparent;overflow:hidden;display:flex;align-items:center;justify-content:center}
+        .card{
+          width:420px;max-width:94vw;border-radius:20px;padding:22px 22px 18px;
+          background:radial-gradient(120% 90% at 50% 0%, rgba(124,108,255,.22) 0%, rgba(16,19,35,.97) 58%);
+          border:1px solid rgba(139,124,255,.36);color:#F1F3FF;
+          box-shadow:0 22px 54px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.09);
+          animation:pop .22s cubic-bezier(.2,.9,.3,1);
+        }
+        @keyframes pop{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+        .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+        .badge{
+          width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;
+          background:linear-gradient(135deg,#7C6CFF,#4F8CFF);box-shadow:0 8px 20px rgba(124,108,255,.4);font-size:21px
+        }
+        .head{flex:1;min-width:0}
+        .head h1{font-size:16px;font-weight:700;line-height:1.3;color:#fff}
+        .ver{
+          display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;
+          background:rgba(79,140,255,.18);border:1px solid rgba(79,140,255,.4);color:#9BC4FF;direction:ltr
+        }
+        .x{
+          width:30px;height:30px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);
+          color:#B7BEDB;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none
+        }
+        .x:hover{background:rgba(255,255,255,.14);color:#fff}
+        .sub{font-size:12.5px;color:#A6AFCE;margin-bottom:10px}
+        ul{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:175px;overflow-y:auto;padding-inline-end:4px;margin-bottom:16px}
+        li{
+          display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:#E7EAFA;
+          background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:11px;padding:8px 10px
+        }
+        .dot{color:#8B7CFF;font-size:12px;margin-top:2px;flex:none}
+        .ok{
+          width:100%;height:38px;border:none;border-radius:11px;cursor:pointer;font-size:13.5px;font-weight:700;color:#fff;
+          background:linear-gradient(135deg,#7C6CFF,#4F8CFF);box-shadow:0 6px 18px rgba(102,110,255,.35);transition:transform .12s,filter .15s
+        }
+        .ok:hover{filter:brightness(1.08)}
+        .ok:active{transform:scale(.98)}
+      </style></head><body>
+        <div class="card">
+          <div class="top">
+            <div class="badge">✨</div>
+            <div class="head">
+              <h1>${esc(ui.title)}</h1>
+              <span class="ver">v${esc(version)}</span>
+            </div>
+            <button class="x" id="btnX" aria-label="Close">×</button>
+          </div>
+          <div class="sub">${esc(ui.sub)}</div>
+          <ul>${listHtml}</ul>
+          <button class="ok" id="btnOk">${esc(ui.ok)}</button>
+        </div>
+        <script>
+          const bye = () => window.close();
+          document.getElementById('btnOk').onclick = bye;
+          document.getElementById('btnX').onclick = bye;
+          window.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter') bye(); });
+        </script>
+      </body></html>`;
+
+      const parent = w && w.win && !w.win.isDestroyed() ? w.win : undefined;
+      const modal = new BrowserWindow({
+        width: 460,
+        height: 390,
+        parent,
+        frame: false,
+        transparent: true,
+        resizable: false,
+        minimizable: false,
+        maximizable: false,
+        skipTaskbar: true,
+        show: false,
+        webPreferences: { contextIsolation: true, nodeIntegration: false }
+      });
+      modal.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+      modal.once('ready-to-show', () => {
+        try {
+          if (parent && !parent.isDestroyed()) {
+            const b = parent.getBounds();
+            modal.setPosition(Math.round(b.x + (b.width - 460) / 2), Math.round(b.y + (b.height - 390) / 2));
+          }
+          modal.show();
+        } catch {}
+      });
+    } catch {}
+  }
+
   ctx.hooks.windowReady.push((w) => {
     const p = ctx.settings.pendingUpdate;
     if (p && cmp(current(), p.version) >= 0) {
-      const notes = (p.notes && (p.notes[ctx.lang()] || p.notes.en)) || '';
-      setTimeout(() => send(w, 'action-toast', { text: `✅ ${t('updDone')} ${p.version}${notes ? ' — ' + notes : ''}`, button: 'OK', action: 'none' }), 2500);
+      const notes = (p.notes && (p.notes[ctx.lang()] || p.notes.en || p.notes.ar)) || '';
+      setTimeout(() => showWhatsNewModal(w, p.version, notes), 1600);
       ctx.settings.pendingUpdate = null;
       ctx.saveSettings();
     }

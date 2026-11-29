@@ -333,10 +333,13 @@ function injectScript(lbl) {
               setTimeout(() => { ta.placeholder = oldPh; }, 3000);
             }
           } else if (res.text && ta) {
-            ta.value = (ta.value ? ta.value.trim() + ' ' : '') + res.text.trim();
+            ta.value = res.text.trim();
             if (window.browser && window.browser.setSidebar) window.browser.setSidebar(true);
-            ta.focus();
-            ta.scrollTop = ta.scrollHeight;
+            if (form) {
+              const submitBtn = form.querySelector('button[type="submit"]');
+              if (submitBtn) setTimeout(() => submitBtn.click(), 60);
+              else if (form.requestSubmit) setTimeout(() => form.requestSubmit(), 60);
+            }
           }
         } else if (ta) {
           const oldPh = ta.placeholder;
