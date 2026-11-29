@@ -1,17 +1,17 @@
 {
-  "version": "3.10.0",
-  "date": "2026-11-29T19:53:53.521Z",
+  "version": "3.11.0",
+  "date": "2026-11-29T20:05:14.635Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "d4f0de6c4f449962b82f9c9bd5c8520b7e218f48",
+  "ref": "178ff97ce4fadf2e10fd5a6c92c839ac64320f97",
   "notes": {
-    "ar": "الإصدار 3.10.0: تنفيذ شامل وفوري لأي موقع أو طلب بالذكاء الاصطناعي (فتح أي موقع في العالم بالاسم أو الرابط، تشغيل أي فيديو أو قرآن على يوتيوب، الطقس والخرائط والطرق، التسوق والبحث، وجميع أدوات المتصفح) — إرسال تلقائي للأسئلة الصوتية للمساعد الذكي بدون لمس — استبدال شريط التحديث العلوي ببطاقة منبثقة أنيقة وخفيفة تعرض الجديد في كل إصدار.",
-    "en": "Version 3.10.0: Universal instant AI command execution for ANY website, video/media, weather, maps/directions, shopping, search, or browser tool — Hands-free auto-submit for spoken AI questions — Replaced top update banner with a sleek floating What's New card modal."
+    "ar": "الإصدار 3.11.0: إصلاح شامل لنافذة التصفح الخفي (إزالة التجمّد نهائياً، ضبط عرض الشريط العلوي بالكامل، وإمكانية الكتابة والتصفح بسلاسة) — أيقونة تصفح خفي SVG واضحة وعالية التباين — تحسين توافق تسجيل الدخول وإنشاء الحسابات عبر Google في جميع المواقع ونوافذ OAuth المنبثقة.",
+    "en": "Version 3.11.0: Fixed Incognito window freeze and cut-off toolbar (full typing & layout restored) — Crisp high-contrast SVG Incognito spy icon — Improved Google Sign-In & account creation compatibility across all sites and OAuth popups."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "141cbd2f7b0ab4ab4b15055dc5ec30b2599e7d80269200ef923310cf69fc99a3",
+      "sha256": "05b6cd512963471cd8240cd0ad8bfc200b2778bcb7fe8af08155189edb6c4e1e",
       "size": 1335
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "path": "src/features/appicon.js",
-      "sha256": "4411060ab8f636404ceb7adf5f70a406cf32ad80127399bcbcc513f1c856bb3d",
-      "size": 6918
+      "sha256": "7d06d17a03ebd5c42f66327e40edfa0b852cea0dacd5ea0fc17922452ca471d6",
+      "size": 7001
     },
     {
       "path": "src/features/apps.js",
@@ -135,9 +135,14 @@
       "size": 30551
     },
     {
+      "path": "src/features/glogin.js",
+      "sha256": "dedea75858e03ea36aea4e8fa66d2f98ebd841709f7b5f1beda2c80a03fd7e60",
+      "size": 2923
+    },
+    {
       "path": "src/features/guestfix.js",
-      "sha256": "62e6292e67ef4961ef2da562a57d8d48cc9048cb4d083e5559035bcebaf75405",
-      "size": 5184
+      "sha256": "1c2125f0e71735a0463f6d360d026006171d41c544f7f7a80c26e52e069f0a6d",
+      "size": 7010
     },
     {
       "path": "src/features/history.js",
