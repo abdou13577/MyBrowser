@@ -1,17 +1,17 @@
 {
-  "version": "3.13.0",
-  "date": "2026-11-29T21:05:07.377Z",
+  "version": "3.14.0",
+  "date": "2026-11-29T21:16:18.961Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "a5a449edc8249586042791dff062b4c59b408c8a",
+  "ref": "b61b2ba99e280cdb82e59ba521a7cc0d6df77674",
   "notes": {
-    "ar": "الإصدار 3.13.0: مُسرّع التنزيلات التوربو المدمج (Turbo Download Manager) — تقسيم الملفات الكبيرة (مثل ISO ويندوز 11 والألعاب والملفات المضغوطة) تلقائياً إلى 8–16 قناة اتصال متوازية مع كتابة مباشرة بدون دمج بطيء وتقسيم ديناميكي للأجزاء مثل IDM — نافذة تقدّم عائمة ثلاثية الأبعاد زجاجية تنبثق فور بدء التحميل وتعرض السرعة والوقت المتبقي وشريط الأجزاء المتوازية — دعم كامل للإيقاف المؤقت والاستئناف وإعادة المحاولة التلقائية.",
-    "en": "Version 3.13.0: Built-in Turbo Download Manager — Automatic 8–16 parallel-stream acceleration with zero-copy offset writing and dynamic work stealing for large files (Windows 11 ISOs, games, archives) — Floating 3D Glass IDM-style live download progress window with speed, ETA, segment bars, Pause/Resume, and Open File/Folder."
+    "ar": "الإصدار 3.14.0: استوديو الخلفيات المتجددة وأشكال 3D الفاخرة — خلفيات يومية تتجدد تلقائياً مع زر «خلفيات جديدة الآن» للحصول على صور لا نهائية — معرض 4K مختار (طبيعة، فضاء، سيارات فاخرة، مدن نيون، محيطات) + 10 أشكال 3D زجاجية تعمل بدون إنترنت + رفع صورة من جهازك مع تحكّم بالتعتيم والضبابية — إضافة زر ⚡ التنزيل التوربو مباشرة داخل قائمة الأدوات (⊞).",
+    "en": "Version 3.14.0: Always-Fresh 3D Glass Wallpaper & Theme Studio — Auto-daily fresh wallpapers + on-demand infinite refresh — Curated 4K gallery (Nature, Space, Luxury Cars, Neon Cities, Ocean) + 10 offline 3D Glass themes + custom PC photo upload with Dimming & Blur controls — Added direct ⚡ Turbo Downloads button inside Tools Hub (⊞)."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "b46bbbbcde4d169d27f53a58bd4fcfe25ae6256f739f8962dc3f0f123c20eb9c",
+      "sha256": "301fa1fad7995c8557d954f359b7a23de6bf06864214fb9972e0df39502b38cc",
       "size": 1335
     },
     {
@@ -136,8 +136,8 @@
     },
     {
       "path": "src/features/glassui.js",
-      "sha256": "71d38131488bc384d52bb3d7bbcee0b168aa25ad263ca522a302c595c13eac54",
-      "size": 14013
+      "sha256": "c106cef5247abdf6e7b0367ba639758a4f2be896d4b68ebd5d3c8f4ca4c2585a",
+      "size": 14965
     },
     {
       "path": "src/features/glogin.js",
@@ -316,13 +316,13 @@
     },
     {
       "path": "src/ui/start.html",
-      "sha256": "b62d7e58a02bddb31a31588c897351886cc1e41471bd5f9f2adf856b9634952a",
-      "size": 13896
+      "sha256": "4c69677bba08b325b26275dade6266acfaebafea751264f585b17029c1206768",
+      "size": 21172
     },
     {
       "path": "src/ui/start.js",
-      "sha256": "ec0b019aa9050af03976b693642d1a24faba15a6839f64eec7bcd0c65ca17475",
-      "size": 6328
+      "sha256": "4b6a1455bf6e94f7553bb5421d0c01baa72ac307f31adb584ec83eeb8550bdbb",
+      "size": 22117
     },
     {
       "path": "src/ui/workspaces.html",
