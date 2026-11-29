@@ -75,6 +75,12 @@ module.exports = (ctx) => {
     try {
       if (!w.win || w.win.isDestroyed()) return;
       if (icon) w.win.setIcon(icon);
+      // تثبيت اسم Kovano على عنوان النافذة حتى لو حاول main.js إعادة كتابة MyBrowser
+      if (!w.win.__kovanoTitleHooked) {
+        w.win.__kovanoTitleHooked = true;
+        const origSetTitle = w.win.setTitle.bind(w.win);
+        w.win.setTitle = (t) => origSetTitle(String(t || 'Kovano').replace(/MyBrowser|متصفحي/gi, 'Kovano'));
+      }
       w.win.setTitle(w.guest ? 'Kovano — Incognito' : 'Kovano');
       // التثبيت على شريط المهام يأخذ الأيقونة من هنا (وإلا يأخذ أيقونة ملف البرنامج القديمة)
       if (icoReady && typeof w.win.setAppDetails === 'function') {
@@ -83,6 +89,24 @@ module.exports = (ctx) => {
       }
     } catch (e) {}
   };
+  // إعادة تسمية اختصار سطح المكتب وقائمة ابدأ تلقائياً من MyBrowser إلى Kovano على ويندوز
+  if (process.platform === 'win32') {
+    app.whenReady().then(() => {
+      try {
+        const dirs = [
+          app.getPath('desktop'),
+          path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs')
+        ];
+        for (const d of dirs) {
+          const oldLnk = path.join(d, 'MyBrowser.lnk');
+          const newLnk = path.join(d, 'Kovano.lnk');
+          if (fs.existsSync(oldLnk) && !fs.existsSync(newLnk)) {
+            try { fs.renameSync(oldLnk, newLnk); } catch {}
+          }
+        }
+      } catch {}
+    });
+  }
   ctx.hooks.windowReady.push(apply);
   app.whenReady().then(async () => {
     try {

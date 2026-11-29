@@ -1,6 +1,4 @@
-// تسجيل الدخول المباشر داخل Kovano (بدون الحاجة لـ Firefox نهائياً!) + توافق Google OAuth في جميع المواقع
-// - يستبدل توجيه «تسجيل الدخول» و«إضافة حساب» من Firefox إلى تسجيل دخول مباشر داخل Kovano نفسه
-// - يضمن ترويسات User-Agent و Sec-CH-UA قياسية لمتصفح Chromium ونوافذ OAuth منبثقة سليمة
+// تسجيل الدخول المباشر وإنشاء الحسابات داخل Kovano (بدون Firefox نهائياً!) + توافق Google OAuth
 const { app, ipcMain } = require('electron');
 
 const GOOGLE_AUTH_RE = /^https:\/\/(accounts|apis|myaccount|oauth2)\.google\.com\//i;
@@ -53,7 +51,6 @@ module.exports = (ctx) => {
     } catch {}
   });
 
-  // نوافذ «تسجيل الدخول عبر Google» المنبثقة: إظهار فوري في المقدمة + UA نظيف
   app.on('browser-window-created', (_e, win) => {
     const wc = win.webContents;
     if (!wc) return;
@@ -74,30 +71,31 @@ module.exports = (ctx) => {
     wc.on('did-navigate', (_ev, u) => check(u));
   });
 
-  // 1) إلغاء التحويل إلى Firefox عند الضغط على «تسجيل الدخول»: يفتح صفحة تسجيل الدخول مباشرة داخل Kovano!
-  try { ipcMain.removeHandler('firefox:add-account'); } catch {}
-  ipcMain.handle('firefox:add-account', (e, site) => {
-    const w = ctx.W ? ctx.W(e) : ([...ctx.windows][0] || null);
+  function openLoginTabIn(w, site) {
+    if (!w) return;
     const url = LOGIN_URLS[site] || LOGIN_URLS.google;
-    if (w) {
-      try { ctx.toggleSidebar && ctx.toggleSidebar(w, false); } catch {}
-      const id = ctx.createTab(w, url, true);
-      const tb = ctx.tabs && ctx.tabs.get(id);
-      if (tb && tb.view && tb.view.webContents) {
-        // تحديث بيانات الحساب تلقائياً بمجرد انتهاء تسجيل الدخول
-        tb.view.webContents.on('did-navigate', (_ev, u) => {
-          if (/^https:\/\/(www\.google\.|myaccount\.google\.|www\.youtube\.|mail\.google\.)/i.test(u || '')) {
-            setTimeout(() => { try { ctx.refreshIdentity && ctx.refreshIdentity(ctx.profileOf(w)); } catch {} }, 1800);
-          }
-        });
-      }
+    try { ctx.toggleSidebar && ctx.toggleSidebar(w, false); } catch {}
+    const id = ctx.createTab(w, url, true);
+    const tb = ctx.tabs && ctx.tabs.get(id);
+    if (tb && tb.view && tb.view.webContents) {
+      tb.view.webContents.on('did-navigate', (_ev, u) => {
+        if (/^https:\/\/(www\.google\.|myaccount\.google\.|www\.youtube\.|mail\.google\.)/i.test(u || '')) {
+          setTimeout(() => { try { ctx.refreshIdentity && ctx.refreshIdentity(ctx.profileOf(w)); } catch {} }, 1800);
+        }
+      });
     }
-    return { ok: true, native: true };
-  });
+  }
 
-  // 2) إلغاء التحويل إلى Firefox عند الضغط على «إضافة حساب جديد»: ينشئ ملفاً جديداً داخل Kovano ويفتح تسجيل الدخول مباشرة!
-  try { ipcMain.removeHandler('profiles:add'); } catch {}
-  ipcMain.handle('profiles:add', () => {
+  function addNativeProfile(parentWin) {
+    // إغلاق قائمة الحسابات في النافذة الحالية إن كانت مفتوحة
+    if (parentWin && parentWin.ui && !parentWin.ui.webContents.isDestroyed()) {
+      parentWin.ui.webContents.executeJavaScript(`(() => {
+        const pm = document.getElementById('profileMenu'), bd = document.getElementById('backdrop');
+        if (pm) pm.hidden = true; if (bd) bd.hidden = true;
+        if (window.browser && window.browser.setOverlay) window.browser.setOverlay(false);
+      })()`).catch(() => {});
+    }
+
     const profiles = ctx.settings && Array.isArray(ctx.settings.profiles) ? ctx.settings.profiles : [];
     const id = 'p' + Date.now().toString(36);
     const num = profiles.length + 1;
@@ -106,13 +104,39 @@ module.exports = (ctx) => {
     profiles.push(p);
     ctx.saveSettings();
     try { ctx.sendProfiles && ctx.sendProfiles(); } catch {}
+
     const nw = ctx.openProfileWindow ? ctx.openProfileWindow(id) : ctx.createWindow(id);
     if (nw) {
-      setTimeout(() => {
-        try { ctx.createTab(nw, LOGIN_URLS.google, true); } catch {}
-      }, 650);
+      const openNow = () => {
+        try {
+          if (nw.win && !nw.win.isDestroyed()) { nw.win.show(); nw.win.focus(); }
+          openLoginTabIn(nw, 'google');
+        } catch {}
+      };
+      if (nw.ui && nw.ui.webContents && nw.ui.webContents.isLoading()) {
+        nw.ui.webContents.once('did-finish-load', () => setTimeout(openNow, 250));
+      } else {
+        setTimeout(openNow, 250);
+      }
     }
-    // نعيد ok:false بدون خطأ حتى لا يعرض renderer.js رسالة "بانتظار Firefox"
+    return nw;
+  }
+
+  ctx.addNativeProfile = addNativeProfile;
+
+  // 1) زر «تسجيل الدخول» -> يفتح صفحة تسجيل الدخول مباشرة داخل Kovano
+  try { ipcMain.removeHandler('firefox:add-account'); } catch {}
+  ipcMain.handle('firefox:add-account', (e, site) => {
+    const w = ctx.W ? ctx.W(e) : ([...ctx.windows][0] || null);
+    openLoginTabIn(w, site);
+    return { ok: true, native: true };
+  });
+
+  // 2) زر «إضافة حساب جديد» -> ينشئ ملف Kovano جديداً ويفتح فيه تسجيل الدخول مباشرة
+  try { ipcMain.removeHandler('profiles:add'); } catch {}
+  ipcMain.handle('profiles:add', (e) => {
+    const parentWin = ctx.W ? ctx.W(e) : null;
+    addNativeProfile(parentWin);
     return { ok: false, openedNative: true };
   });
 };

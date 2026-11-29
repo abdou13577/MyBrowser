@@ -42,7 +42,7 @@ module.exports = (ctx) => {
     }
   }
 
-  ipcMain.handle('chooser:get', () => ({ profiles: profiles().map(pub), appName: ctx.t('appName'), lang: ctx.lang(), rtl: ctx.isRTL() }));
+  ipcMain.handle('chooser:get', () => ({ profiles: profiles().map(pub), appName: 'Kovano', lang: ctx.lang(), rtl: ctx.isRTL() }));
   ipcMain.handle('chooser:open', (_e, id) => {
     if (!profiles().find(p => p.id === id)) return false;
     picked = true;
@@ -53,9 +53,8 @@ module.exports = (ctx) => {
   ipcMain.handle('chooser:guest', () => { picked = true; if (ctx.openGuestWindow) ctx.openGuestWindow(); else ctx.createWindow('__guest__', { guest: true }); resolve(null); closeChooser(); return true; });
   ipcMain.handle('chooser:add', () => {
     picked = true;
-    const w = ctx.openProfileWindow(ctx.settings.activeProfile);
-    try { if (w && w.win && !w.win.isDestroyed()) { w.win.show(); w.win.focus(); } } catch {}
-    resolve(ctx.settings.activeProfile); closeChooser(); return { ok: true };
+    const nw = ctx.addNativeProfile ? ctx.addNativeProfile(null) : ctx.openProfileWindow(ctx.settings.activeProfile);
+    resolve(nw && nw.profileId ? nw.profileId : null); closeChooser(); return { ok: true };
   });
 
   app.whenReady().then(() => {
