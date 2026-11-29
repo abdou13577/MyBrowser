@@ -1,18 +1,18 @@
 {
-  "version": "3.14.0",
-  "date": "2026-11-29T21:16:18.961Z",
+  "version": "4.0.0",
+  "date": "2026-11-29T21:26:36.793Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "b61b2ba99e280cdb82e59ba521a7cc0d6df77674",
+  "ref": "8d36444b2b32f42a39ddaf342e363c5e54d33174",
   "notes": {
-    "ar": "الإصدار 3.14.0: استوديو الخلفيات المتجددة وأشكال 3D الفاخرة — خلفيات يومية تتجدد تلقائياً مع زر «خلفيات جديدة الآن» للحصول على صور لا نهائية — معرض 4K مختار (طبيعة، فضاء، سيارات فاخرة، مدن نيون، محيطات) + 10 أشكال 3D زجاجية تعمل بدون إنترنت + رفع صورة من جهازك مع تحكّم بالتعتيم والضبابية — إضافة زر ⚡ التنزيل التوربو مباشرة داخل قائمة الأدوات (⊞).",
-    "en": "Version 3.14.0: Always-Fresh 3D Glass Wallpaper & Theme Studio — Auto-daily fresh wallpapers + on-demand infinite refresh — Curated 4K gallery (Nature, Space, Luxury Cars, Neon Cities, Ocean) + 10 offline 3D Glass themes + custom PC photo upload with Dimming & Blur controls — Added direct ⚡ Turbo Downloads button inside Tools Hub (⊞)."
+    "ar": "الإصدار 4.0.0 — أهلاً بكم في Kovano Browser! — امتداد الشريط العلوي ولون الحساب بسلاسة من اليمين إلى اليسار بدون أي مستطيل قاطع حول أزرار النافذة — دوائر 3D زجاجية مستقلة بأسلوب ماك حول كل زر (تصغير، تكبير، إغلاق) — إزالة الدائرة الزائدة على يسار التبويبات — جاهزية كاملة للنشر على Microsoft Store (سياسة الخصوصية + حزمة AppX/MSIX + توافق تلقائي مع المتجر).",
+    "en": "Version 4.0.0 — Welcome to Kovano Browser! — Seamless full-width colored top bar with transparent caption overlay — Individual macOS-style 3D glass circles around Minimize, Maximize, and Close buttons — Removed unused top-left circle — Full Microsoft Store readiness (Privacy Policy, MSIX/AppX build config, automatic Store compliance mode)."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "301fa1fad7995c8557d954f359b7a23de6bf06864214fb9972e0df39502b38cc",
-      "size": 1335
+      "sha256": "ac7d44b0ff37329a9f1d9265d6453109bc235d5e0b2a0cad93a68ae19d277d86",
+      "size": 1654
     },
     {
       "path": "src/apps/store-preload.js",
@@ -41,8 +41,8 @@
     },
     {
       "path": "src/features/appicon.js",
-      "sha256": "df341872717ce25774a32d5be5df10d54b6f19ae1ef0ab44fd550c6405254ece",
-      "size": 7086
+      "sha256": "8be7eb79d7929af0dc825d025e36198f83ace0fc9322664d423b01af0a6ae0d2",
+      "size": 7235
     },
     {
       "path": "src/features/apps.js",
@@ -101,8 +101,8 @@
     },
     {
       "path": "src/features/extras.js",
-      "sha256": "4c84e6fbc0039e4a7582620f56adb58b5f02b374818e2bfc55e890d905061665",
-      "size": 16124
+      "sha256": "c7ce6f5465a1f54e0bb62c1c173ed976c4997e6faf0b90bd1002d76797aa702a",
+      "size": 16287
     },
     {
       "path": "src/features/fbfix.js",
@@ -136,8 +136,8 @@
     },
     {
       "path": "src/features/glassui.js",
-      "sha256": "c106cef5247abdf6e7b0367ba639758a4f2be896d4b68ebd5d3c8f4ca4c2585a",
-      "size": 14965
+      "sha256": "55e3c4a241e977782383eb70dd5d83c06cc8c4af9d37e36f3a0b1c2c5da971f9",
+      "size": 16644
     },
     {
       "path": "src/features/glogin.js",
@@ -210,6 +210,11 @@
       "size": 11895
     },
     {
+      "path": "src/features/storemode.js",
+      "sha256": "ec0eeca9bea1e0b74cc0ca3b508f33f396edb25657160e9b80c55ab511951847",
+      "size": 1225
+    },
+    {
       "path": "src/features/tableexport.js",
       "sha256": "5e752b0c6548effae78104623677570e32d4ea8ce1bd97c02ed287bafbad6bee",
       "size": 5149
@@ -226,8 +231,8 @@
     },
     {
       "path": "src/features/updater.js",
-      "sha256": "f9829beb78f4cd6735101137729d56225931461b483bb622e597496b1aa1af21",
-      "size": 14282
+      "sha256": "64eceb1bece1727105725dd8aa0de17747a45eb05e99c46b3538de05b2ded126",
+      "size": 14258
     },
     {
       "path": "src/features/voicechat.js",
