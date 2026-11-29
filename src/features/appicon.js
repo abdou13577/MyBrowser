@@ -61,6 +61,11 @@ module.exports = (ctx) => {
   try { require('./voicechat')(ctx); } catch (e) { ctx.logLine('voicechat failed', e); }
   try { require('./omnibox')(ctx); } catch (e) { ctx.logLine('omnibox failed', e); }
   try { require('./webshare')(ctx); } catch (e) { ctx.logLine('webshare failed', e); }
+  try { require('./bilingual')(ctx); } catch (e) { ctx.logLine('bilingual failed', e); }
+  try { require('./formrescue')(ctx); } catch (e) { ctx.logLine('formrescue failed', e); }
+  try { require('./snapocr')(ctx); } catch (e) { ctx.logLine('snapocr failed', e); }
+  try { require('./tableexport')(ctx); } catch (e) { ctx.logLine('tableexport failed', e); }
+  try { require('./pagewatch')(ctx); } catch (e) { ctx.logLine('pagewatch failed', e); }
   let icon = null, icoReady = '';
   const icoPath = path.join(path.dirname(process.execPath), 'icon.ico');
   const apply = (w) => {

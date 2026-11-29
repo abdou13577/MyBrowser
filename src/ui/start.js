@@ -15,6 +15,7 @@ document.getElementById('wsLbl').textContent = ({ ar: 'مساحات العمل',
 document.getElementById('snapsLbl').textContent = ({ ar: 'الذاكرة بدون إنترنت', en: 'Offline Memory', de: 'Offline', it: 'Offline', fr: 'Hors ligne', es: 'Sin conexión', tr: 'Çevrimdışı' })[code] || 'Offline';
 document.getElementById('radarLbl').textContent = ({ ar: 'مراقب الأسعار', en: 'Price Radar', de: 'Preis-Radar', it: 'Radar prezzi', fr: 'Radar prix', es: 'Radar precios', tr: 'Fiyat Radarı' })[code] || 'Price Radar';
 document.getElementById('focusLbl').textContent = ({ ar: 'مؤقّت الانضباط', en: 'Focus Guard', de: 'Zeitlimit', it: 'Focus', fr: 'Focus', es: 'Enfoque', tr: 'Odak' })[code] || 'Focus';
+document.getElementById('watchLbl').textContent = ({ ar: 'رادار الصفحات', en: 'Page Watcher', de: 'Seiten-Wächter', it: 'Monitor pagine', fr: 'Radar pages', es: 'Vigía páginas', tr: 'Sayfa Radarı' })[code] || 'Watcher';
 
 const tick = () => {
   const d = new Date();

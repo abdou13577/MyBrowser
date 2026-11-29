@@ -63,3 +63,13 @@ contextBridge.exposeInMainWorld('mbFocus', {
   set: (domain, minutes) => ipcRenderer.invoke('focus:set', { domain, minutes }),
   remove: (domain) => ipcRenderer.invoke('focus:remove', domain)
 });
+
+contextBridge.exposeInMainWorld('mbPageWatch', {
+  list: () => ipcRenderer.invoke('pwatch:list'),
+  add: () => ipcRenderer.invoke('pwatch:add'),
+  checkAll: () => ipcRenderer.invoke('pwatch:checkAll'),
+  del: (id) => ipcRenderer.invoke('pwatch:delete', id),
+  ack: (id) => ipcRenderer.invoke('pwatch:ack', id),
+  openUrl: (u) => ipcRenderer.send('pwatch:openUrl', u),
+  onChanged: (cb) => ipcRenderer.on('pw:changed-list', () => cb())
+});

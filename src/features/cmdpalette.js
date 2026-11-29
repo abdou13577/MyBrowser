@@ -13,7 +13,7 @@ const L = {
     cSnap: 'حفظ الصفحة بدون إنترنت (Ctrl+Shift+M)', cRadar: 'مراقبة سعر هذا المنتج', cSwitch: 'تبديل الحساب',
     cSleep: 'تنويم التبويبات الخلفية الآن', cWs: 'فتح مساحات العمل', cSnaps: 'فتح الذاكرة بدون إنترنت',
     cPrices: 'فتح مراقب الأسعار', cFocus: 'فتح مؤقّت الانضباط وكابح التشتّت', cClip: 'فتح الحافظة السريعة (Ctrl+Shift+V)',
-    cHist: 'فتح السجل (Ctrl+H)', empty: 'لا توجد نتائج مطابقة'
+    cHist: 'فتح السجل (Ctrl+H)', cBi: 'الترجمة المزدوجة — الأصلي + الترجمة (Ctrl+Shift+L)', cOcr: 'نسخ نص من صورة أو فيديو (Ctrl+Shift+O)', cCsv: 'تصدير جدول الصفحة إلى Excel (Ctrl+Shift+X)', cWatch: 'رادار تغيّر الصفحات والمواعيد', cWatchAdd: 'مراقبة هذه الصفحة للتغيّرات', empty: 'لا توجد نتائج مطابقة'
   },
   en: {
     ph: 'Search tabs, commands, workspaces… (Esc to close)',
@@ -22,7 +22,7 @@ const L = {
     cSnap: 'Save offline snapshot (Ctrl+Shift+M)', cRadar: 'Watch product price', cSwitch: 'Switch account',
     cSleep: 'Sleep background tabs now', cWs: 'Open Workspaces', cSnaps: 'Open Offline Memory',
     cPrices: 'Open Price Drop Radar', cFocus: 'Open Site Time Budget', cClip: 'Open Clipboard Vault (Ctrl+Shift+V)',
-    cHist: 'Open History (Ctrl+H)', empty: 'No matching results'
+    cHist: 'Open History (Ctrl+H)', cBi: 'Bilingual Translation (Ctrl+Shift+L)', cOcr: 'Copy text from image/video OCR (Ctrl+Shift+O)', cCsv: 'Export page table to Excel CSV (Ctrl+Shift+X)', cWatch: 'Open Page Change Watcher', cWatchAdd: 'Watch current page for changes', empty: 'No matching results'
   },
   de: {
     ph: 'Tabs, Befehle, Bereiche durchsuchen… (Esc)',
@@ -31,7 +31,7 @@ const L = {
     cSnap: 'Seite offline speichern', cRadar: 'Produktpreis überwachen', cSwitch: 'Konto wechseln',
     cSleep: 'Hintergrund-Tabs schlafen legen', cWs: 'Arbeitsbereiche öffnen', cSnaps: 'Offline-Speicher öffnen',
     cPrices: 'Preis-Radar öffnen', cFocus: 'Zeitlimit-Wächter öffnen', cClip: 'Zwischenablage öffnen (Ctrl+Shift+V)',
-    cHist: 'Verlauf öffnen (Ctrl+H)', empty: 'Keine Treffer'
+    cHist: 'Verlauf öffnen (Ctrl+H)', cBi: 'Zweisprachige Übersetzung (Ctrl+Shift+L)', cOcr: 'Text aus Bild/Video kopieren (Ctrl+Shift+O)', cCsv: 'Tabelle als Excel CSV exportieren (Ctrl+Shift+X)', cWatch: 'Seiten-Wächter öffnen', cWatchAdd: 'Aktuelle Seite überwachen', empty: 'Keine Treffer'
   }
 };
 
@@ -138,7 +138,12 @@ module.exports = (ctx) => {
       ['prices', '📉 ' + T.cPrices],
       ['focus', '⏱ ' + T.cFocus],
       ['clip', '📋 ' + T.cClip],
-      ['history', '🕒 ' + T.cHist]
+      ['history', '🕒 ' + T.cHist],
+      ['bilingual', '🌐 ' + T.cBi],
+      ['ocr', '🔍 ' + T.cOcr],
+      ['csv', '📊 ' + T.cCsv],
+      ['watch', '🔔 ' + T.cWatch],
+      ['watchAdd', '➕ ' + T.cWatchAdd]
     ];
     for (const [id, title] of cmds) items.push({ kind: 'cmd', id, title, badge: T.cmd });
 
@@ -199,7 +204,12 @@ module.exports = (ctx) => {
         prices: () => ctx.openPriceRadar && ctx.openPriceRadar(w),
         focus: () => ctx.openFocusGuard && ctx.openFocusGuard(w),
         clip: () => ctx.openClipVault && ctx.openClipVault(w),
-        history: () => ctx.openHistory && ctx.openHistory(w)
+        history: () => ctx.openHistory && ctx.openHistory(w),
+        bilingual: () => ctx.toggleBilingual && ctx.toggleBilingual(w),
+        ocr: () => ctx.runSnapOcr && ctx.runSnapOcr(w),
+        csv: () => ctx.exportPageTable && ctx.exportPageTable(w),
+        watch: () => ctx.openPageWatcher && ctx.openPageWatcher(w),
+        watchAdd: () => ctx.watchPageChange && ctx.watchPageChange(w)
       };
       if (map[it.id]) map[it.id]();
     }

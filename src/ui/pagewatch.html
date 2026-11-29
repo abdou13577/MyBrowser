@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Page Change Watcher</title>
+<style>
+  :root { --void:#090A16; --card:#11132A; --ink:#EEF0FF; --mist:#A3A8C8; --line:rgba(255,255,255,.10); --iris:#8B7CFF; --azure:#4F8CFF; --aqua:#2EE6D6; --green:#3ecf8e; --ai:linear-gradient(120deg,var(--iris),var(--azure) 55%,var(--aqua)); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--void); color: var(--ink); font: 14px/1.5 "Segoe UI Variable Text","Segoe UI","Noto Sans Arabic",system-ui,sans-serif; }
+  body { padding: 24px; max-width: 940px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 23px; background: var(--ai); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--mist); font-size: 13px; margin: 4px 0 0; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { height: 38px; padding: 0 16px; border-radius: 10px; border: 0; cursor: pointer; font: inherit; font-weight: 600; }
+  .btn.primary { background: var(--ai); color: #090A16; }
+  .btn.soft { background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid var(--line); }
+  .btn.danger { background: rgba(224,70,106,.16); color: #ff8aa4; border: 1px solid rgba(224,70,106,.35); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .list { display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 15px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .card.chg { border-color: rgba(62,207,142,.65); box-shadow: 0 0 0 1px rgba(62,207,142,.25); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .top b { font-size: 15px; }
+  .badge { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(62,207,142,.18); color: var(--green); }
+  .url { font-size: 12px; color: var(--azure); word-break: break-all; direction: ltr; text-align: start; }
+  .snip { font-size: 12.5px; color: var(--mist); }
+  .acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .acts .btn { height: 31px; padding: 0 12px; font-size: 12.5px; }
+  .empty { text-align: center; padding: 48px 20px; color: var(--mist); border: 1px dashed var(--line); border-radius: 15px; }
+  #st { font-size: 12.5px; color: var(--aqua); margin-bottom: 12px; min-height: 18px; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="hTitle"></h1>
+      <p class="sub" id="hSub"></p>
+    </div>
+    <div class="bar">
+      <button class="btn primary" id="addBtn"></button>
+      <button class="btn soft" id="chkBtn"></button>
+    </div>
+  </header>
+  <div id="st"></div>
+  <div class="list" id="list"></div>
+<script>
+const STR = {
+  ar: { title: 'رادار تغيّر الصفحات والمواعيد', sub: 'راقب أي صفحة موعد أو منتج أو إعلان، وسينبّهك المتصفح فور حدوث أي تغيير فيها', add: '+ راقب الصفحة الحالية', check: 'فحص الآن', checking: 'جارٍ فحص الصفحات…', done: (n, c) => `تم فحص ${n} صفحة${c ? ` — تغيّر ${c}!` : ''}`, changed: '🔔 تغيّرت!', open: 'فتح الصفحة', del: 'إزالة', empty: 'لا توجد صفحات مُراقَبة بعد. افتح صفحة الموعد أو المنتج واضغط «+ راقب الصفحة الحالية»!' },
+  en: { title: 'Page Change & Appointment Watcher', sub: 'Watch any appointment, restock, or listing page and get notified the moment it changes', add: '+ Watch current page', check: 'Check now', checking: 'Checking pages…', done: (n, c) => `Checked ${n} pages${c ? ` — ${c} changed!` : ''}`, changed: '🔔 Changed!', open: 'Open page', del: 'Remove', empty: 'No watched pages yet. Open a page and click "+ Watch current page"!' },
+  de: { title: 'Seiten- & Termin-Wächter', sub: 'Überwache Termin-, Produkt- oder Anzeigenseiten und erhalte sofort eine Meldung bei Änderungen', add: '+ Aktuelle Seite', check: 'Jetzt prüfen', checking: 'Prüfe Seiten…', done: (n, c) => `${n} geprüft${c ? ` — ${c} geändert!` : ''}`, changed: '🔔 Geändert!', open: 'Öffnen', del: 'Entfernen', empty: 'Noch keine Seiten überwacht.' }
+};
+const lang = (new URLSearchParams(location.search).get('lang') || 'ar').slice(0, 2);
+const L = STR[lang] || STR.en;
+document.documentElement.lang = lang;
+document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+document.title = L.title;
+document.getElementById('hTitle').textContent = L.title;
+document.getElementById('hSub').textContent = L.sub;
+document.getElementById('addBtn').textContent = L.add;
+document.getElementById('chkBtn').textContent = L.check;
+
+async function load() {
+  const list = await window.mbPageWatch.list();
+  const box = document.getElementById('list');
+  box.innerHTML = '';
+  if (!list.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = L.empty; box.append(d); return; }
+  for (const it of list) {
+    const card = document.createElement('div'); card.className = 'card' + (it.changed ? ' chg' : '');
+    const top = document.createElement('div'); top.className = 'top';
+    const b = document.createElement('b'); b.textContent = it.title;
+    top.append(b);
+    if (it.changed) { const bg = document.createElement('span'); bg.className = 'badge'; bg.textContent = L.changed; top.append(bg); }
+    const u = document.createElement('div'); u.className = 'url'; u.textContent = it.url;
+    const sn = document.createElement('div'); sn.className = 'snip'; sn.textContent = it.snippet || '';
+    const acts = document.createElement('div'); acts.className = 'acts';
+    const bOpen = document.createElement('button'); bOpen.className = 'btn primary'; bOpen.textContent = L.open;
+    bOpen.onclick = async () => { await window.mbPageWatch.ack(it.id); window.mbPageWatch.openUrl(it.url); load(); };
+    const bDel = document.createElement('button'); bDel.className = 'btn danger'; bDel.textContent = L.del;
+    bDel.onclick = async () => { await window.mbPageWatch.del(it.id); load(); };
+    acts.append(bOpen, bDel);
+    card.append(top, u, sn, acts);
+    box.append(card);
+  }
+}
+
+document.getElementById('addBtn').onclick = async () => { await window.mbPageWatch.add(); load(); };
+document.getElementById('chkBtn').onclick = async () => {
+  const btn = document.getElementById('chkBtn'), st = document.getElementById('st');
+  btn.disabled = true; st.textContent = L.checking;
+  try { const r = await window.mbPageWatch.checkAll(); st.textContent = L.done(r.checked || 0, r.changed || 0); await load(); }
+  finally { btn.disabled = false; }
+};
+window.mbPageWatch.onChanged(load);
+load();
+</script>
+</body>
+</html>
