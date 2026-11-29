@@ -1,17 +1,17 @@
 {
-  "version": "4.1.0",
-  "date": "2026-11-29T21:39:41.131Z",
+  "version": "4.1.1",
+  "date": "2026-11-29T21:55:43.683Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "0ae83fa175070269522d8650941a2185cf0a2e6f",
+  "ref": "8ca0de38b254cd615ff44091de50c6569bc1b47f",
   "notes": {
-    "ar": "الإصدار 4.1.0: إصلاح زر «إضافة حساب جديد» (سواء من شاشة اختيار الحساب أو من قائمة الحسابات) ليفتح نافذة Kovano جديدة مع صفحة تسجيل الدخول مباشرة بدون Firefox — تثبيت اسم Kovano تلقائياً في شاشة اختيار الحساب وعنوان النافذة واختصار سطح المكتب وقائمة ابدأ على ويندوز.",
-    "en": "Version 4.1.0: Fixed Add New Account button (from both Account Chooser and Profile Menu) to open a brand-new Kovano window directly on the Sign-In page without Firefox — Applied Kovano name across Account Chooser, window titles, and Windows Desktop & Start Menu shortcuts."
+    "ar": "الإصدار 4.1.1: تنظيف تلقائي ذكي لقائمة الحسابات — عند تسجيل الخروج من أي حساب يختفي تماماً من القائمة وتبقى حساباتك المسجّلة فقط — عند التراجع وإغلاق نافذة «إضافة حساب جديد» بدون تسجيل الدخول يُحذف الملف المؤقت تلقائياً — إزالة أي حسابات فارغة قديمة تلقائياً عند التشغيل.",
+    "en": "Version 4.1.1: Smart automatic account list cleanup — Signing out of an account completely removes it from the list when other accounts exist — Closing an abandoned Add Account window automatically removes the temporary profile — Auto-cleans legacy empty ghost profiles on startup."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "fd41636a75645d1063bd5412ea64dc4c4eadf8c7821e86670a6aef408151f3ef",
+      "sha256": "7621c8fb4fe917619ffec656a061eb6683eb8bed46718fc053bd211c7a9d5842",
       "size": 1653
     },
     {
@@ -141,8 +141,8 @@
     },
     {
       "path": "src/features/glogin.js",
-      "sha256": "da8896df993ed2d216d137b8c353839ec9d4c4cd338a423f32f709e495b7c1a7",
-      "size": 5612
+      "sha256": "93b5a47455a0dd7bc97a9244666afe28677952a17fadd9b29912fec03783c6b7",
+      "size": 10193
     },
     {
       "path": "src/features/guestfix.js",
