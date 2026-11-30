@@ -1,6 +1,6 @@
 // ترجمة الصفحة الحالية إلى لغة الواجهة (مجاناً، بلا مفتاح) — Ctrl+Shift+Y للترجمة/الرجوع
 // الجلب يتم في العملية الرئيسية (بلا قيود CORS)، والاستبدال في الصفحة مع حفظ النص الأصلي للرجوع.
-const { app } = require('electron');
+const { app, ipcMain } = require('electron');
 
 // يجمع العُقد النصية المرئية ويخزّن مراجعها على window لإعادة الاستبدال لاحقاً
 const COLLECT = `(() => {
@@ -84,6 +84,8 @@ module.exports = (ctx) => {
     else ctx.toast(ctx.t('trNone') || 'Nothing to translate', w);
   }
   ctx.translatePage = translatePage;
+  try { ipcMain.removeHandler('translate:page'); } catch {}
+  ipcMain.handle('translate:page', (e) => translatePage(ctx.W(e)));
 
   // عند مغادرة الصفحة ننسى حالتها
   ctx.hooks.navigated.push((w, id, wc) => translated.delete(wc));

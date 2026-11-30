@@ -139,5 +139,8 @@ contextBridge.exposeInMainWorld('mbExtras', {
   transcribeVoice: (b64) => ipcRenderer.invoke('voice:transcribe', b64),
   omniSuggest: (q) => ipcRenderer.invoke('omni:suggest', q),
   omniState: (open) => ipcRenderer.invoke('omni:state', open),
-  sharePage: () => ipcRenderer.invoke('webshare:current')
+  sharePage: () => ipcRenderer.invoke('webshare:current'),
+  translatePage: () => ipcRenderer.invoke('translate:page'),
+  bilingualToggle: () => ipcRenderer.invoke('bilingual:toggle'),
+  takeScreenshot: () => ipcRenderer.invoke('screenshot')
 });

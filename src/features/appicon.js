@@ -69,6 +69,7 @@ module.exports = (ctx) => {
   try { require('./tableexport')(ctx); } catch (e) { ctx.logLine('tableexport failed', e); }
   try { require('./pagewatch')(ctx); } catch (e) { ctx.logLine('pagewatch failed', e); }
   try { require('./glassui')(ctx); } catch (e) { ctx.logLine('glassui failed', e); }
+  try { require('./shotfx')(ctx); } catch (e) { ctx.logLine('shotfx failed', e); }
   try { require('./storemode')(ctx); } catch (e) { ctx.logLine('storemode failed', e); }
   let icon = null, icoReady = '';
   const icoPath = path.join(path.dirname(process.execPath), 'icon.ico');

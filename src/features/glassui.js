@@ -3,13 +3,13 @@
 // - يصغّر زر المساعد الذكي (#aiBtn) إلى كرة زجاجية مضيئة 34×34 (✨) بدون نص طويل يزاحم الشريط
 // - يجمع جميع أيقونات الأدوات الثانوية (11 أيقونة) داخل قائمة 3D زجاجية عائمة بضغطة زر واحدة (#mbxToolsBtn)
 const L = {
-  ar: { tools: 'أدوات المتصفح', toolsHint: 'جميع المزايا في مكان واحد', turboDl: 'التنزيل التوربو' },
-  en: { tools: 'Browser Tools', toolsHint: 'All features in one place', turboDl: 'Turbo Downloads' },
-  de: { tools: 'Browser-Werkzeuge', toolsHint: 'Alle Funktionen an einem Ort', turboDl: 'Turbo-Downloads' },
-  fr: { tools: 'Outils du navigateur', toolsHint: 'Toutes les fonctions réunies', turboDl: 'Téléchargements Turbo' },
-  es: { tools: 'Herramientas', toolsHint: 'Todas las funciones en un lugar', turboDl: 'Descargas Turbo' },
-  it: { tools: 'Strumenti browser', toolsHint: 'Tutte le funzioni in un posto', turboDl: 'Download Turbo' },
-  tr: { tools: 'Tarayıcı Araçları', toolsHint: 'Tüm özellikler tek yerde', turboDl: 'Turbo İndirmeler' }
+  ar: { tools: 'أدوات المتصفح', toolsHint: 'جميع المزايا في مكان واحد', turboDl: 'التنزيل التوربو', trPage: 'ترجمة الصفحة', trBi: 'ترجمة مزدوجة', shot: 'لقطة شاشة' },
+  en: { tools: 'Browser Tools', toolsHint: 'All features in one place', turboDl: 'Turbo Downloads', trPage: 'Translate Page', trBi: 'Bilingual Reading', shot: 'Screenshot' },
+  de: { tools: 'Browser-Werkzeuge', toolsHint: 'Alle Funktionen an einem Ort', turboDl: 'Turbo-Downloads', trPage: 'Seite übersetzen', trBi: 'Zweisprachig lesen', shot: 'Screenshot' },
+  fr: { tools: 'Outils du navigateur', toolsHint: 'Toutes les fonctions réunies', turboDl: 'Téléchargements Turbo', trPage: 'Traduire la page', trBi: 'Lecture bilingue', shot: 'Capture d\'écran' },
+  es: { tools: 'Herramientas', toolsHint: 'Todas las funciones en un lugar', turboDl: 'Descargas Turbo', trPage: 'Traducir página', trBi: 'Lectura bilingüe', shot: 'Captura' },
+  it: { tools: 'Strumenti browser', toolsHint: 'Tutte le funzioni in un posto', turboDl: 'Download Turbo', trPage: 'Traduci pagina', trBi: 'Lettura bilingue', shot: 'Screenshot' },
+  tr: { tools: 'Tarayıcı Araçları', toolsHint: 'Tüm özellikler tek yerde', turboDl: 'Turbo İndirmeler', trPage: 'Sayfayı çevir', trBi: 'Çift dilli okuma', shot: 'Ekran görüntüsü' }
 };
 
 const CSS = `
@@ -85,7 +85,7 @@ const CSS = `
   }
 
   /* الأزرار الزجاجية ثلاثية الأبعاد */
-  #navbar .ibtn, #mbxTopMicBtn, #mbxToolsBtn, #mbxSwitch {
+  #navbar .ibtn, #mbxTopMicBtn, #mbxToolsBtn, #mbxTrBtn, #mbxSwitch {
     width: 34px !important; height: 34px !important; min-width: 34px !important;
     padding: 0 !important; border-radius: 11px !important;
     background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04)) !important;
@@ -97,7 +97,7 @@ const CSS = `
       0 4px 12px rgba(0, 0, 0, .3) !important;
     transition: transform .15s cubic-bezier(.2,.9,.3,1), box-shadow .15s, border-color .15s, background .15s !important;
   }
-  #navbar .ibtn:hover, #mbxTopMicBtn:hover, #mbxToolsBtn:hover, #mbxSwitch:hover {
+  #navbar .ibtn:hover, #mbxTopMicBtn:hover, #mbxToolsBtn:hover, #mbxTrBtn:hover, #mbxSwitch:hover {
     transform: translateY(-1.5px) scale(1.03);
     background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.07)) !important;
     border-color: rgba(160, 152, 255, .52) !important;
@@ -106,10 +106,12 @@ const CSS = `
       inset 0 -2px 3px rgba(0, 0, 0, .35),
       0 7px 16px rgba(0, 0, 0, .4) !important;
   }
-  #navbar .ibtn:active, #mbxTopMicBtn:active, #mbxToolsBtn:active, #mbxSwitch:active {
+  #navbar .ibtn:active, #mbxTopMicBtn:active, #mbxToolsBtn:active, #mbxTrBtn:active, #mbxSwitch:active {
     transform: translateY(1px) scale(.95);
     box-shadow: inset 0 2px 5px rgba(0, 0, 0, .48) !important;
   }
+  #mbxTrBtn { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  #mbxTrBtn svg { width: 17px; height: 17px; fill: none; stroke: #8BE9FD; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
   /* زر الميكروفون في حالة التسجيل */
   #mbxTopMicBtn.rec {
@@ -240,6 +242,19 @@ function injectGlassScript(lbl) {
       hubBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>';
 
       const anchor = document.getElementById('mbxTopMicBtn') || document.getElementById('aiBtn') || document.getElementById('profileBtn');
+
+      // زر ترجمة الصفحة الفوري الظاهر مباشرة على الشريط العلوي (🌐 — بنقرة واحدة!)
+      if (!document.getElementById('mbxTrBtn')) {
+        const trBtn = document.createElement('button');
+        trBtn.id = 'mbxTrBtn';
+        trBtn.type = 'button';
+        trBtn.title = T.trPage + ' (Ctrl+Shift+Y)';
+        trBtn.setAttribute('aria-label', T.trPage);
+        trBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+        trBtn.onclick = () => { if (window.mbExtras && window.mbExtras.translatePage) window.mbExtras.translatePage(); };
+        navbar.insertBefore(trBtn, anchor || null);
+      }
+
       navbar.insertBefore(hubBtn, anchor || null);
 
       const backdrop = document.createElement('div');
@@ -267,18 +282,29 @@ function injectGlassScript(lbl) {
         const grid = document.createElement('div');
         grid.className = 'mbx-th-grid';
 
-        // زر مباشر لمدير التنزيل التوربو (Turbo Download Manager — Ctrl+Shift+J)
-        const dlItem = document.createElement('button');
-        dlItem.type = 'button';
-        dlItem.className = 'mbx-th-item';
-        dlItem.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M5 20h14"/></svg><span></span>';
-        dlItem.querySelector('span').textContent = '⚡ ' + T.turboDl;
-        dlItem.title = T.turboDl + ' (Ctrl+Shift+J)';
-        dlItem.onclick = () => {
-          closeHub();
-          if (window.browser && window.browser.openUrl) window.browser.openUrl('https://downloads.mybrowser.invalid/');
+        // أزرار سريعة داخل قائمة الأدوات (⊞): التنزيل التوربو، ترجمة الصفحة، الترجمة المزدوجة، ولقطة الشاشة
+        const addQuick = (iconSvg, label, title, fn) => {
+          const it = document.createElement('button');
+          it.type = 'button';
+          it.className = 'mbx-th-item';
+          it.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + iconSvg + '</svg><span></span>';
+          it.querySelector('span').textContent = label;
+          it.title = title;
+          it.onclick = () => { closeHub(); setTimeout(fn, 20); };
+          grid.append(it);
         };
-        grid.append(dlItem);
+        addQuick('<path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M5 20h14"/>', '⚡ ' + T.turboDl, T.turboDl + ' (Ctrl+Shift+J)', () => {
+          if (window.browser && window.browser.openUrl) window.browser.openUrl('https://downloads.mybrowser.invalid/');
+        });
+        addQuick('<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', '🌐 ' + T.trPage, T.trPage + ' (Ctrl+Shift+Y)', () => {
+          if (window.mbExtras && window.mbExtras.translatePage) window.mbExtras.translatePage();
+        });
+        addQuick('<path d="M4 6h7M7.5 4v2M5 6c.5 3.5 3 6 6 7M10 6c-.5 3.5-3 6-6 7"/><path d="M14 18l3-8 3 8M15 15.5h4"/>', '📖 ' + T.trBi, T.trBi + ' (Ctrl+Shift+L)', () => {
+          if (window.mbExtras && window.mbExtras.bilingualToggle) window.mbExtras.bilingualToggle();
+        });
+        addQuick('<path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/>', '📸 ' + T.shot, T.shot, () => {
+          if (window.mbExtras && window.mbExtras.takeScreenshot) window.mbExtras.takeScreenshot();
+        });
 
         const origBtns = [...tools.querySelectorAll('button')];
         for (const orig of origBtns) {
