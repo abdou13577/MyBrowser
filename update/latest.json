@@ -1,17 +1,17 @@
 {
-  "version": "4.4.0",
-  "date": "2026-11-30T14:28:43.032Z",
+  "version": "4.5.0",
+  "date": "2026-11-30T14:36:37.870Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "0a84a877812a7f3d6f00f67d7614013364591ee6",
+  "ref": "dcef195b1c254ebc80eea623c24ce6958bc0c9db",
   "notes": {
-    "ar": "الإصدار 4.4.0: وميض كاميرا + بطاقة معاينة 3D عائمة فورية عند أخذ أي لقطة شاشة (بالزر الأيمن أو الاختصار أو القائمة) مع صورة مصغّرة وزرَي فتح الصورة والمجلد ونسخ تلقائي للحافظة — زر ترجمة فورية ظاهر مباشرة في الشريط العلوي (🌐) لترجمة أي صفحة بنقرة واحدة — إضافة أزرار «ترجمة الصفحة»، «الترجمة المزدوجة»، و«لقطة الشاشة» داخل قائمة الأدوات (⊞).",
-    "en": "Version 4.4.0: Instant camera flash + floating 3D Glass screenshot preview card with thumbnail, Open/Folder actions, and automatic clipboard copy — Visible 1-click Translate button (🌐) right in the top toolbar — Added Translate Page, Bilingual Reading, and Screenshot buttons inside Tools Hub (⊞)."
+    "ar": "الإصدار 4.5.0: لوحة الترجمة الفورية 3D الزجاجية الكاملة (🌐) — اختيار أي لغة للترجمة من بين 15 لغة عالمية — خيار الترجمة التلقائية لهذا الموقع أو لجميع الصفحات تلقائياً — ترجمة الصفحة بالكامل أو الترجمة المزدوجة أو ترجمة النص المحدد فقط داخل الصفحة مع إظهار النتيجة فوراً.",
+    "en": "Version 4.5.0: Full 3D Glass Instant Translate Popover (🌐) — Choose any target language from 15 languages — Auto-translate this site or auto-translate all pages — Translate Full Page, Bilingual Reading, or Selected Text Only with instant preview."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "87bb02e5d60aab33a2d060b5a482a49069e954fea1370c32c7c37062687837de",
+      "sha256": "91f70c6c598e57863a0b96fc6c986d7d60d81f6da8d73fd85f03ac8692631716",
       "size": 1653
     },
     {
@@ -56,8 +56,8 @@
     },
     {
       "path": "src/features/bilingual.js",
-      "sha256": "5dab9e8f631c9482efe2bb7d5580075b746bd664bec231c8d9e86e9e23180dab",
-      "size": 6139
+      "sha256": "3d554965a9ae7d4a8484e4300c8cbbedca5f641d9e0b1c5735578f48b0f52ab1",
+      "size": 6210
     },
     {
       "path": "src/features/bosskey.js",
@@ -136,8 +136,8 @@
     },
     {
       "path": "src/features/glassui.js",
-      "sha256": "3a76e868667938cf8e8c1ae38fed0b4dbe1a503904c003da75219a584db89a9a",
-      "size": 19379
+      "sha256": "9665c75651e91c7d49a711068da1bff06653642cea617a031a310a8b3f111541",
+      "size": 29174
     },
     {
       "path": "src/features/glogin.js",
@@ -231,8 +231,8 @@
     },
     {
       "path": "src/features/translate.js",
-      "sha256": "36ac1a0357b5604a44bad60a7e61fb2391bbc76f56b8bd88b0ba41005f5dbb41",
-      "size": 5283
+      "sha256": "e4062559e74a0b0bd876d6b527f9bf0edec6f46055c53c69bc1454e309db3ffd",
+      "size": 9967
     },
     {
       "path": "src/features/turbodl.js",
@@ -276,8 +276,8 @@
     },
     {
       "path": "src/preload.js",
-      "sha256": "be94c9bb8e6697da3c1be54b7c3149ba5feace2ecc9bbd22d091fc72ccd5a481",
-      "size": 7367
+      "sha256": "1e2afde2504149a26ea9e12a49f57591d2a5ad41d8c3732c07828e0b44f390b8",
+      "size": 7598
     },
     {
       "path": "src/ui/backup.html",
