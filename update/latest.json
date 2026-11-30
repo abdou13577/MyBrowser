@@ -1,17 +1,17 @@
 {
-  "version": "4.3.0",
-  "date": "2026-11-29T23:53:15.330Z",
+  "version": "4.4.0",
+  "date": "2026-11-30T14:28:43.032Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "c4e4fd43c25e547d1a09ec0836b5ebdde65b6c06",
+  "ref": "0a84a877812a7f3d6f00f67d7614013364591ee6",
   "notes": {
-    "ar": "الإصدار 4.3.0: تسجيل الدخول وإنشاء الحسابات رسمياً عبر حساب Microsoft (مثل Microsoft Edge!) مباشرة داخل Kovano بدون أي رفض أو متصفح خارجي — قراءة وحفظ اسم وبريد حساب Microsoft تلقائياً في ملفك الشخصي — إظهار شريط المساعدة فوراً (بدعم SPA) عند ظهور صفحة رفض Google.",
-    "en": "Version 4.3.0: Official Microsoft Account Sign-In & Add Profile natively inside Kovano (just like Microsoft Edge!) with automatic profile name & email sync — Instant SPA-aware helper bar on Google sign-in rejection."
+    "ar": "الإصدار 4.4.0: وميض كاميرا + بطاقة معاينة 3D عائمة فورية عند أخذ أي لقطة شاشة (بالزر الأيمن أو الاختصار أو القائمة) مع صورة مصغّرة وزرَي فتح الصورة والمجلد ونسخ تلقائي للحافظة — زر ترجمة فورية ظاهر مباشرة في الشريط العلوي (🌐) لترجمة أي صفحة بنقرة واحدة — إضافة أزرار «ترجمة الصفحة»، «الترجمة المزدوجة»، و«لقطة الشاشة» داخل قائمة الأدوات (⊞).",
+    "en": "Version 4.4.0: Instant camera flash + floating 3D Glass screenshot preview card with thumbnail, Open/Folder actions, and automatic clipboard copy — Visible 1-click Translate button (🌐) right in the top toolbar — Added Translate Page, Bilingual Reading, and Screenshot buttons inside Tools Hub (⊞)."
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "5a6abc095203cb7d9fe9ca6a9ecbc8dfd76d7162307ccbc1a0f46430cfb6a7ac",
+      "sha256": "87bb02e5d60aab33a2d060b5a482a49069e954fea1370c32c7c37062687837de",
       "size": 1653
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "path": "src/features/appicon.js",
-      "sha256": "da04c1cb99b5d3de946ae8201707cdfa588acc6a7985dd33b7d5ea8b36a4de9e",
-      "size": 8429
+      "sha256": "14e2c03a42044ae68874b44e380598cf10d6dd2da8690ccb6965be96d65f3e71",
+      "size": 8512
     },
     {
       "path": "src/features/apps.js",
@@ -136,8 +136,8 @@
     },
     {
       "path": "src/features/glassui.js",
-      "sha256": "55e3c4a241e977782383eb70dd5d83c06cc8c4af9d37e36f3a0b1c2c5da971f9",
-      "size": 16644
+      "sha256": "3a76e868667938cf8e8c1ae38fed0b4dbe1a503904c003da75219a584db89a9a",
+      "size": 19379
     },
     {
       "path": "src/features/glogin.js",
@@ -190,6 +190,11 @@
       "size": 3164
     },
     {
+      "path": "src/features/shotfx.js",
+      "sha256": "d61c5efee6bad56bffc5b9869a9de6059a983994807f252424e3f0b44375bc10",
+      "size": 6935
+    },
+    {
       "path": "src/features/smartselect.js",
       "sha256": "611fd3180dba0f4ebdd65ec3f584b4f7f1f51b18a46a511e7b11308402f18217",
       "size": 6007
@@ -226,8 +231,8 @@
     },
     {
       "path": "src/features/translate.js",
-      "sha256": "00748e3b7b6af6e22a80a77bb8e441c48781415b5f6953a0ef9de4e720779c62",
-      "size": 5146
+      "sha256": "36ac1a0357b5604a44bad60a7e61fb2391bbc76f56b8bd88b0ba41005f5dbb41",
+      "size": 5283
     },
     {
       "path": "src/features/turbodl.js",
@@ -271,8 +276,8 @@
     },
     {
       "path": "src/preload.js",
-      "sha256": "9563ae99e414224625a55c467c79c6bf6faa307ed2a85c65449c1e9f1896c932",
-      "size": 7183
+      "sha256": "be94c9bb8e6697da3c1be54b7c3149ba5feace2ecc9bbd22d091fc72ccd5a481",
+      "size": 7367
     },
     {
       "path": "src/ui/backup.html",
