@@ -3,14 +3,21 @@
 // - يصغّر زر المساعد الذكي (#aiBtn) إلى كرة زجاجية مضيئة 34×34 (✨) بدون نص طويل يزاحم الشريط
 // - يجمع جميع أيقونات الأدوات الثانوية (11 أيقونة) داخل قائمة 3D زجاجية عائمة بضغطة زر واحدة (#mbxToolsBtn)
 const L = {
-  ar: { tools: 'أدوات المتصفح', toolsHint: 'جميع المزايا في مكان واحد', turboDl: 'التنزيل التوربو', trPage: 'ترجمة الصفحة', trBi: 'ترجمة مزدوجة', shot: 'لقطة شاشة' },
-  en: { tools: 'Browser Tools', toolsHint: 'All features in one place', turboDl: 'Turbo Downloads', trPage: 'Translate Page', trBi: 'Bilingual Reading', shot: 'Screenshot' },
-  de: { tools: 'Browser-Werkzeuge', toolsHint: 'Alle Funktionen an einem Ort', turboDl: 'Turbo-Downloads', trPage: 'Seite übersetzen', trBi: 'Zweisprachig lesen', shot: 'Screenshot' },
-  fr: { tools: 'Outils du navigateur', toolsHint: 'Toutes les fonctions réunies', turboDl: 'Téléchargements Turbo', trPage: 'Traduire la page', trBi: 'Lecture bilingue', shot: 'Capture d\'écran' },
-  es: { tools: 'Herramientas', toolsHint: 'Todas las funciones en un lugar', turboDl: 'Descargas Turbo', trPage: 'Traducir página', trBi: 'Lectura bilingüe', shot: 'Captura' },
-  it: { tools: 'Strumenti browser', toolsHint: 'Tutte le funzioni in un posto', turboDl: 'Download Turbo', trPage: 'Traduci pagina', trBi: 'Lettura bilingue', shot: 'Screenshot' },
-  tr: { tools: 'Tarayıcı Araçları', toolsHint: 'Tüm özellikler tek yerde', turboDl: 'Turbo İndirmeler', trPage: 'Sayfayı çevir', trBi: 'Çift dilli okuma', shot: 'Ekran görüntüsü' }
+  ar: { tools: 'أدوات المتصفح', toolsHint: 'جميع المزايا في مكان واحد', turboDl: 'التنزيل التوربو', trPage: 'ترجمة الصفحة', trBi: 'ترجمة مزدوجة', shot: 'لقطة شاشة', trTitle: 'الترجمة الفورية', trTo: 'ترجم إلى:', trFull: 'ترجمة الصفحة بالكامل', trRevert: 'إظهار النص الأصلي', trSel: 'ترجمة النص المحدد', trNoSel: 'حدّد أي نص في الصفحة أولاً ثم اضغط هنا', trAutoSite: 'ترجمة هذا الموقع تلقائياً', trAutoAll: 'ترجمة جميع الصفحات تلقائياً' },
+  en: { tools: 'Browser Tools', toolsHint: 'All features in one place', turboDl: 'Turbo Downloads', trPage: 'Translate Page', trBi: 'Bilingual Reading', shot: 'Screenshot', trTitle: 'Instant Translate', trTo: 'Translate to:', trFull: 'Translate Full Page', trRevert: 'Show Original Text', trSel: 'Translate Selection', trNoSel: 'Highlight any text on the page first', trAutoSite: 'Always translate this site', trAutoAll: 'Auto-translate all pages' },
+  de: { tools: 'Browser-Werkzeuge', toolsHint: 'Alle Funktionen an einem Ort', turboDl: 'Turbo-Downloads', trPage: 'Seite übersetzen', trBi: 'Zweisprachig lesen', shot: 'Screenshot', trTitle: 'Sofort-Übersetzer', trTo: 'Übersetzen in:', trFull: 'Ganze Seite übersetzen', trRevert: 'Originaltext anzeigen', trSel: 'Auswahl übersetzen', trNoSel: 'Markiere zuerst Text auf der Seite', trAutoSite: 'Diese Website immer übersetzen', trAutoAll: 'Alle Seiten automatisch übersetzen' },
+  fr: { tools: 'Outils du navigateur', toolsHint: 'Toutes les fonctions réunies', turboDl: 'Téléchargements Turbo', trPage: 'Traduire la page', trBi: 'Lecture bilingue', shot: 'Capture d\'écran', trTitle: 'Traduction instantanée', trTo: 'Traduire en :', trFull: 'Traduire toute la page', trRevert: 'Afficher l\'original', trSel: 'Traduire la sélection', trNoSel: 'Sélectionnez d\'abord un texte', trAutoSite: 'Toujours traduire ce site', trAutoAll: 'Traduire toutes les pages automatiquement' },
+  es: { tools: 'Herramientas', toolsHint: 'Todas las funciones en un lugar', turboDl: 'Descargas Turbo', trPage: 'Traducir página', trBi: 'Lectura bilingüe', shot: 'Captura', trTitle: 'Traductor instantáneo', trTo: 'Traducir a:', trFull: 'Traducir página completa', trRevert: 'Mostrar original', trSel: 'Traducir selección', trNoSel: 'Selecciona texto en la página primero', trAutoSite: 'Traducir siempre este sitio', trAutoAll: 'Traducir todas las páginas automáticamente' },
+  it: { tools: 'Strumenti browser', toolsHint: 'Tutte le funzioni in un posto', turboDl: 'Download Turbo', trPage: 'Traduci pagina', trBi: 'Lettura bilingue', shot: 'Screenshot', trTitle: 'Traduzione istantanea', trTo: 'Traduci in:', trFull: 'Traduci tutta la pagina', trRevert: 'Mostra originale', trSel: 'Traduci selezione', trNoSel: 'Seleziona prima del testo nella pagina', trAutoSite: 'Traduci sempre questo sito', trAutoAll: 'Traduci tutte le pagine automaticamente' },
+  tr: { tools: 'Tarayıcı Araçları', toolsHint: 'Tüm özellikler tek yerde', turboDl: 'Turbo İndirmeler', trPage: 'Sayfayı çevir', trBi: 'Çift dilli okuma', shot: 'Ekran görüntüsü', trTitle: 'Anlık Çeviri', trTo: 'Hedef dil:', trFull: 'Tüm sayfayı çevir', trRevert: 'Orijinali göster', trSel: 'Seçimi çevir', trNoSel: 'Önce sayfada metin seçin', trAutoSite: 'Bu siteyi her zaman çevir', trAutoAll: 'Tüm sayfaları otomatik çevir' }
 };
+
+const TR_LANGS = [
+  ['ar', 'العربية (Arabic)'], ['en', 'English'], ['de', 'Deutsch (German)'], ['fr', 'Français (French)'],
+  ['it', 'Italiano (Italian)'], ['es', 'Español (Spanish)'], ['tr', 'Türkçe (Turkish)'], ['ru', 'Русский (Russian)'],
+  ['pt', 'Português'], ['nl', 'Nederlands'], ['pl', 'Polski'], ['zh-CN', '中文 (Chinese)'],
+  ['ja', '日本語 (Japanese)'], ['ko', '한국어 (Korean)'], ['hi', 'हिन्दी (Hindi)']
+];
 
 const CSS = `
   /* إخفاء الدائرة الزائدة على يسار التبويبات */
@@ -201,11 +208,50 @@ const CSS = `
     border-color: rgba(46, 230, 214, .65);
     background: linear-gradient(180deg, rgba(46,230,214,.22), rgba(79,140,255,.12));
   }
+
+  /* ===== 3. قائمة الترجمة الفورية 3D الزجاجية (#mbxTrPop) ===== */
+  #mbxTrPop {
+    position: fixed; top: 86px; inset-inline-end: 54px; z-index: 9996;
+    width: 316px; max-width: calc(100vw - 24px); padding: 15px; border-radius: 20px;
+    background: radial-gradient(120% 90% at 50% 0%, rgba(46,230,214,.20) 0%, rgba(14,17,34,.96) 62%);
+    border: 1px solid rgba(255, 255, 255, .18);
+    box-shadow: 0 26px 60px rgba(0,0,0,.68), inset 0 1.5px 0 rgba(255,255,255,.24);
+    backdrop-filter: blur(28px) saturate(170%); color: #EEF0FF;
+    animation: mbxPopIn .16s cubic-bezier(.2,.9,.3,1);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  #mbxTrPop[hidden] { display: none !important; }
+  .mbx-tr-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #C2C8E6; }
+  #mbxTrLang {
+    flex: 1; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(18,22,46,.95); color: #fff; padding: 0 10px; font: 600 12.5px/1 inherit; outline: none; cursor: pointer;
+  }
+  #mbxTrLang:focus { border-color: #2EE6D6; }
+  .mbx-tr-pri {
+    width: 100%; height: 36px; border-radius: 11px; border: 1px solid rgba(255,255,255,.32); cursor: pointer;
+    background: linear-gradient(135deg, #8B7CFF, #4F8CFF 58%, #2EE6D6); color: #070916; font: 800 13px/1 inherit;
+    box-shadow: 0 6px 18px rgba(79,140,255,.38); transition: transform .12s, filter .15s;
+  }
+  .mbx-tr-pri:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .mbx-tr-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .mbx-tr-sec {
+    height: 33px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); cursor: pointer;
+    background: rgba(255,255,255,.07); color: #EEF0FF; font: 600 11.5px/1 inherit;
+    transition: border-color .14s, background .14s;
+  }
+  .mbx-tr-sec:hover { border-color: #8B7CFF; background: rgba(139,124,255,.22); }
+  .mbx-tr-chk { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #D4DAFA; cursor: pointer; padding: 3px 2px; }
+  .mbx-tr-chk input { width: 15px; height: 15px; accent-color: #2EE6D6; cursor: pointer; }
+  #mbxTrOut {
+    padding: 9px 11px; border-radius: 11px; background: rgba(255,255,255,.06); border: 1px solid rgba(46,230,214,.36);
+    font-size: 12.5px; line-height: 1.5; color: #F2F4FF; max-height: 120px; overflow-y: auto; user-select: text;
+  }
 `;
 
 function injectGlassScript(lbl) {
   return `(() => {
     const T = ${JSON.stringify(lbl)};
+    const LANGS = ${JSON.stringify(TR_LANGS)};
     if (!document.getElementById('mbxGlassCss')) {
       const s = document.createElement('style');
       s.id = 'mbxGlassCss';
@@ -243,20 +289,6 @@ function injectGlassScript(lbl) {
 
       const anchor = document.getElementById('mbxTopMicBtn') || document.getElementById('aiBtn') || document.getElementById('profileBtn');
 
-      // زر ترجمة الصفحة الفوري الظاهر مباشرة على الشريط العلوي (🌐 — بنقرة واحدة!)
-      if (!document.getElementById('mbxTrBtn')) {
-        const trBtn = document.createElement('button');
-        trBtn.id = 'mbxTrBtn';
-        trBtn.type = 'button';
-        trBtn.title = T.trPage + ' (Ctrl+Shift+Y)';
-        trBtn.setAttribute('aria-label', T.trPage);
-        trBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
-        trBtn.onclick = () => { if (window.mbExtras && window.mbExtras.translatePage) window.mbExtras.translatePage(); };
-        navbar.insertBefore(trBtn, anchor || null);
-      }
-
-      navbar.insertBefore(hubBtn, anchor || null);
-
       const backdrop = document.createElement('div');
       backdrop.id = 'mbxToolsBackdrop';
       backdrop.hidden = true;
@@ -264,15 +296,118 @@ function injectGlassScript(lbl) {
       const pop = document.createElement('div');
       pop.id = 'mbxToolsPop';
       pop.hidden = true;
-      document.body.append(backdrop, pop);
 
-      const closeHub = () => {
-        if (pop.hidden) return;
+      const trPop = document.createElement('div');
+      trPop.id = 'mbxTrPop';
+      trPop.hidden = true;
+      document.body.append(backdrop, pop, trPop);
+
+      const closeAllPops = () => {
+        if (pop.hidden && trPop.hidden) return;
         pop.hidden = true;
+        trPop.hidden = true;
         backdrop.hidden = true;
         hubBtn.classList.remove('open');
+        const tb = document.getElementById('mbxTrBtn');
+        if (tb) tb.classList.remove('open');
         if (window.browser && window.browser.setOverlay) window.browser.setOverlay(false);
       };
+      const closeHub = closeAllPops;
+
+      async function openTrPop() {
+        if (!trPop.hidden) { closeAllPops(); return; }
+        pop.hidden = true; hubBtn.classList.remove('open');
+        const B = window.mbExtras || {};
+        const st = B.translateState ? await B.translateState() : { lang: 'ar', host: '', isTranslated: false, autoSite: false, autoAll: false };
+
+        trPop.innerHTML = '';
+        const head = document.createElement('div');
+        head.className = 'mbx-th-head';
+        head.innerHTML = '<b>🌐 ' + T.trTitle + '</b><small>' + (st.host || '') + '</small>';
+
+        const row = document.createElement('div');
+        row.className = 'mbx-tr-row';
+        const lbl = document.createElement('span'); lbl.textContent = T.trTo;
+        const sel = document.createElement('select'); sel.id = 'mbxTrLang';
+        for (const [code, name] of LANGS) {
+          const opt = document.createElement('option'); opt.value = code; opt.textContent = name;
+          if (code === st.lang) opt.selected = true;
+          sel.append(opt);
+        }
+        row.append(lbl, sel);
+
+        const pri = document.createElement('button');
+        pri.type = 'button'; pri.className = 'mbx-tr-pri';
+        pri.textContent = st.isTranslated ? ('↩ ' + T.trRevert) : ('🌐 ' + T.trFull);
+
+        const duo = document.createElement('div'); duo.className = 'mbx-tr-duo';
+        const biBtn = document.createElement('button'); biBtn.type = 'button'; biBtn.className = 'mbx-tr-sec'; biBtn.textContent = '📖 ' + T.trBi;
+        const selBtn = document.createElement('button'); selBtn.type = 'button'; selBtn.className = 'mbx-tr-sec'; selBtn.textContent = '📝 ' + T.trSel;
+        duo.append(biBtn, selBtn);
+
+        const outBox = document.createElement('div'); outBox.id = 'mbxTrOut'; outBox.hidden = true;
+
+        const chkSite = document.createElement('label'); chkSite.className = 'mbx-tr-chk';
+        const c1 = document.createElement('input'); c1.type = 'checkbox'; c1.checked = !!st.autoSite;
+        const s1 = document.createElement('span'); s1.textContent = T.trAutoSite + (st.host ? ' (' + st.host + ')' : '');
+        chkSite.append(c1, s1);
+        if (!st.host) chkSite.style.display = 'none';
+
+        const chkAll = document.createElement('label'); chkAll.className = 'mbx-tr-chk';
+        const c2 = document.createElement('input'); c2.type = 'checkbox'; c2.checked = !!st.autoAll;
+        const s2 = document.createElement('span'); s2.textContent = T.trAutoAll;
+        chkAll.append(c2, s2);
+
+        sel.onchange = async () => {
+          if (B.translateSetOpts) await B.translateSetOpts({ lang: sel.value });
+          if (st.isTranslated && B.translatePage) { closeAllPops(); B.translatePage({ lang: sel.value, force: true }); }
+        };
+        pri.onclick = async () => {
+          if (B.translateSetOpts) await B.translateSetOpts({ lang: sel.value });
+          closeAllPops();
+          if (B.translatePage) B.translatePage({ lang: sel.value, force: false });
+        };
+        biBtn.onclick = async () => {
+          if (B.translateSetOpts) await B.translateSetOpts({ lang: sel.value });
+          closeAllPops();
+          if (B.bilingualToggle) B.bilingualToggle();
+        };
+        selBtn.onclick = async () => {
+          if (B.translateSetOpts) await B.translateSetOpts({ lang: sel.value });
+          outBox.hidden = false; outBox.textContent = '⏳ …';
+          const r = B.translateSelection ? await B.translateSelection(sel.value) : null;
+          outBox.textContent = (r && r.ok && r.translated) ? r.translated : T.trNoSel;
+        };
+        c1.onchange = async () => {
+          if (B.translateSetOpts) await B.translateSetOpts({ autoSite: c1.checked, lang: sel.value });
+          if (c1.checked && !st.isTranslated && B.translatePage) B.translatePage({ lang: sel.value, force: true });
+        };
+        c2.onchange = async () => {
+          if (B.translateSetOpts) await B.translateSetOpts({ autoAll: c2.checked, lang: sel.value });
+          if (c2.checked && !st.isTranslated && B.translatePage) B.translatePage({ lang: sel.value, force: true });
+        };
+
+        trPop.append(head, row, pri, duo, outBox, chkSite, chkAll);
+        if (window.browser && window.browser.setOverlay) window.browser.setOverlay(true);
+        backdrop.hidden = false;
+        trPop.hidden = false;
+        const tb = document.getElementById('mbxTrBtn');
+        if (tb) tb.classList.add('open');
+      }
+
+      // زر ترجمة الصفحة الفوري الظاهر مباشرة على الشريط العلوي (🌐 — يفتح قائمة اختيار اللغة والترجمة التلقائية!)
+      if (!document.getElementById('mbxTrBtn')) {
+        const trBtn = document.createElement('button');
+        trBtn.id = 'mbxTrBtn';
+        trBtn.type = 'button';
+        trBtn.title = T.trTitle + ' (Ctrl+Shift+Y)';
+        trBtn.setAttribute('aria-label', T.trTitle);
+        trBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+        trBtn.onclick = openTrPop;
+        navbar.insertBefore(trBtn, anchor || null);
+      }
+
+      navbar.insertBefore(hubBtn, anchor || null);
 
       const renderItems = () => {
         pop.innerHTML = '';

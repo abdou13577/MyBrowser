@@ -99,9 +99,9 @@ module.exports = (ctx) => {
       const items = (res && res.items) || [];
       if (!items.length) { ctx.toast(`🌐 ${tr().none}`, w); return { ok: false }; }
       ctx.toast(`🌐 ${tr().working}`, w);
-      const target = (ctx.lang() || 'ar').slice(0, 2);
+      const target = (ctx.settings && ctx.settings.translateTargetLang) || (ctx.lang() || 'ar').slice(0, 2);
       const map = await translateBatch(items, target);
-      const n = await wc.executeJavaScript(applyScript(JSON.stringify(map), ctx.isRTL())).catch(() => 0);
+      const n = await wc.executeJavaScript(applyScript(JSON.stringify(map), /^ar|he|fa|ur/i.test(target))).catch(() => 0);
       ctx.toast(`🌐 ${tr().on(n)}`, w);
       return { ok: true, active: true, count: n };
     } catch { return { ok: false }; }

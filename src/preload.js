@@ -140,7 +140,10 @@ contextBridge.exposeInMainWorld('mbExtras', {
   omniSuggest: (q) => ipcRenderer.invoke('omni:suggest', q),
   omniState: (open) => ipcRenderer.invoke('omni:state', open),
   sharePage: () => ipcRenderer.invoke('webshare:current'),
-  translatePage: () => ipcRenderer.invoke('translate:page'),
+  translatePage: (opts) => ipcRenderer.invoke('translate:page', opts),
+  translateState: () => ipcRenderer.invoke('translate:state'),
+  translateSetOpts: (opts) => ipcRenderer.invoke('translate:setOpts', opts),
+  translateSelection: (lang) => ipcRenderer.invoke('translate:selection', lang),
   bilingualToggle: () => ipcRenderer.invoke('bilingual:toggle'),
   takeScreenshot: () => ipcRenderer.invoke('screenshot')
 });
