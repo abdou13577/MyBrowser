@@ -145,5 +145,11 @@ contextBridge.exposeInMainWorld('mbExtras', {
   translateSetOpts: (opts) => ipcRenderer.invoke('translate:setOpts', opts),
   translateSelection: (lang) => ipcRenderer.invoke('translate:selection', lang),
   bilingualToggle: () => ipcRenderer.invoke('bilingual:toggle'),
-  takeScreenshot: () => ipcRenderer.invoke('screenshot')
+  takeScreenshot: () => ipcRenderer.invoke('screenshot'),
+  printPage: () => ipcRenderer.invoke('ess:print'),
+  savePdf: () => ipcRenderer.invoke('ess:pdf'),
+  savePage: () => ipcRenderer.invoke('ess:savePage'),
+  showQr: () => ipcRenderer.invoke('ess:qr'),
+  tabContextMenu: (idx) => ipcRenderer.invoke('ess:tabMenu', idx),
+  closeTabIndex: (idx) => ipcRenderer.invoke('ess:closeTabIndex', idx)
 });

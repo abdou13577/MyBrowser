@@ -70,6 +70,7 @@ module.exports = (ctx) => {
   try { require('./pagewatch')(ctx); } catch (e) { ctx.logLine('pagewatch failed', e); }
   try { require('./glassui')(ctx); } catch (e) { ctx.logLine('glassui failed', e); }
   try { require('./shotfx')(ctx); } catch (e) { ctx.logLine('shotfx failed', e); }
+  try { require('./essentials')(ctx); } catch (e) { ctx.logLine('essentials failed', e); }
   try { require('./storemode')(ctx); } catch (e) { ctx.logLine('storemode failed', e); }
   let icon = null, icoReady = '';
   const icoPath = path.join(path.dirname(process.execPath), 'icon.ico');
