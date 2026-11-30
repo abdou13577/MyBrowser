@@ -1,17 +1,17 @@
 {
-  "version": "4.5.0",
-  "date": "2026-11-30T14:36:37.870Z",
+  "version": "4.6.0",
+  "date": "2026-11-30T23:56:39.392Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "dcef195b1c254ebc80eea623c24ce6958bc0c9db",
+  "ref": "f37cc90a27b8bffddc57ae476d3d27932fed1553",
   "notes": {
-    "ar": "الإصدار 4.5.0: لوحة الترجمة الفورية 3D الزجاجية الكاملة (🌐) — اختيار أي لغة للترجمة من بين 15 لغة عالمية — خيار الترجمة التلقائية لهذا الموقع أو لجميع الصفحات تلقائياً — ترجمة الصفحة بالكامل أو الترجمة المزدوجة أو ترجمة النص المحدد فقط داخل الصفحة مع إظهار النتيجة فوراً.",
-    "en": "Version 4.5.0: Full 3D Glass Instant Translate Popover (🌐) — Choose any target language from 15 languages — Auto-translate this site or auto-translate all pages — Translate Full Page, Bilingual Reading, or Selected Text Only with instant preview."
+    "ar": "الإصدار 4.6.0: اكتمال جميع ميزات المتصفحات العالمية (Chrome/Edge/Firefox) — الطباعة الفورية (Ctrl+P) — الحفظ كـ PDF بضغطة واحدة — حفظ الصفحة كاملة (Ctrl+S) — ملء الشاشة (F11) — التنقل بين التبويبات بالأرقام (Ctrl+1 إلى 9) — إعادة التحميل العميق (Ctrl+Shift+R) — عرض مصدر الصفحة (Ctrl+U) — قائمة كليك يمين احترافية للتبويبات (تكرار، كتم الصوت، إغلاق التبويبات الأخرى أو التي على اليمين) — إغلاق التبويب بالزر الأوسط للفأرة — فتح تبويب جديد بالنقر المزدوج على شريط التبويبات — ومشاركة الصفحة فوراً عبر رمز QR!",
+    "en": "Version 4.6.0: Complete Chrome/Edge/Firefox Essentials — Instant Print (Ctrl+P), Save as PDF, Save Complete Page (Ctrl+S), Fullscreen (F11), Tab Switching (Ctrl+1–9), Hard Reload (Ctrl+Shift+R), View Page Source (Ctrl+U), Rich Tab Context Menu (Duplicate, Mute/Unmute, Close Others/Right), Middle-Click Close Tab, Double-Click Tab Bar for New Tab, Zoom Toast, and Instant QR Code Sharing!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "91f70c6c598e57863a0b96fc6c986d7d60d81f6da8d73fd85f03ac8692631716",
+      "sha256": "238ff324d0cee61599bebb46e4033f282253d854942bf8bf467ab77527b96ac2",
       "size": 1653
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "path": "src/features/appicon.js",
-      "sha256": "14e2c03a42044ae68874b44e380598cf10d6dd2da8690ccb6965be96d65f3e71",
-      "size": 8512
+      "sha256": "da6bc8b67e0e2e32fabeae69efd1c20188f969bea99eda164e6977d97ce09718",
+      "size": 8603
     },
     {
       "path": "src/features/apps.js",
@@ -100,6 +100,11 @@
       "size": 11147
     },
     {
+      "path": "src/features/essentials.js",
+      "sha256": "85eb2e3d818b7de834bc3d1cbe105c1376a54692ca50209d9b8b22e6889b894c",
+      "size": 16004
+    },
+    {
       "path": "src/features/extras.js",
       "sha256": "c7ce6f5465a1f54e0bb62c1c173ed976c4997e6faf0b90bd1002d76797aa702a",
       "size": 16287
@@ -136,8 +141,8 @@
     },
     {
       "path": "src/features/glassui.js",
-      "sha256": "9665c75651e91c7d49a711068da1bff06653642cea617a031a310a8b3f111541",
-      "size": 29174
+      "sha256": "3d8dc04c9bce5516fd8bd4115cb41870dbbfd723ea0ef6e5bb4a6fdeea5a1449",
+      "size": 30639
     },
     {
       "path": "src/features/glogin.js",
@@ -276,8 +281,8 @@
     },
     {
       "path": "src/preload.js",
-      "sha256": "1e2afde2504149a26ea9e12a49f57591d2a5ad41d8c3732c07828e0b44f390b8",
-      "size": 7598
+      "sha256": "27af5d72d4cee680c495241d2e7d1b5a01da227bf78c975711b6cb9f38ea9ff1",
+      "size": 7937
     },
     {
       "path": "src/ui/backup.html",
