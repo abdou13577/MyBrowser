@@ -64,9 +64,9 @@ const FAST_PAGE_JS = `(() => {
     }, 60);
   }, { passive: true });
 
-  // 2) تسريع تهيئة الفيديوهات المرئية (YouTube / Facebook / Instagram / TikTok)
+  // 2) تسريع تهيئة الفيديوهات المرئية (YouTube / Instagram / TikTok / X — بدون MutationObserver على فيسبوك لحماية React Feed)
   const h = location.hostname;
-  if (/(youtube\.com|facebook\.com|fb\.watch|instagram\.com|tiktok\.com|x\.com|twitter\.com)$/i.test(h)) {
+  if (/(youtube\.com|instagram\.com|tiktok\.com|x\.com|twitter\.com)$/i.test(h)) {
     const boostVideos = () => {
       try {
         const vids = document.querySelectorAll('video');
