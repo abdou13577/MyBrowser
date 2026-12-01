@@ -236,10 +236,16 @@ module.exports = (ctx) => {
 
   ctx.addNativeProfile = addNativeProfile;
 
-  // 1) زر «تسجيل الدخول» -> يفتح تسجيل الدخول الرسمي عبر حساب Microsoft مباشرة داخل Kovano
+  // 1) زر «تسجيل الدخول»:
+  // - إذا اختار المستخدم Google -> يفتح تدفق Google OAuth 2.0 الرسمي (بدلاً من تحويله إلى Microsoft!)
+  // - إذا اختار Microsoft أو Facebook أو Instagram -> يفتح صفحتها الرسمية داخل Kovano
   try { ipcMain.removeHandler('firefox:add-account'); } catch {}
   ipcMain.handle('firefox:add-account', (e, site) => {
     const w = ctx.W ? ctx.W(e) : ([...ctx.windows][0] || null);
+    if (site === 'google' && typeof ctx.startGoogleSignIn === 'function') {
+      ctx.startGoogleSignIn(w);
+      return { ok: true, oauth: true };
+    }
     openLoginTabIn(w, site || 'microsoft');
     return { ok: true, native: true };
   });
