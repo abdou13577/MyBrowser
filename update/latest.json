@@ -1,17 +1,17 @@
 {
-  "version": "4.9.1",
-  "date": "2026-12-01T01:14:39.228Z",
+  "version": "4.9.2",
+  "date": "2026-12-01T01:25:15.375Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "67f3e76dc4cd4f1d8286342bc8e35db042bcb1a7",
+  "ref": "3ddef855f3c112a17b4231be2b7ef8a5f1d8bff3",
   "notes": {
-    "ar": "الإصدار 4.9.1: إصلاح جذري وتسريع فائق لنقل الصور والفيديوهات في Kovano Drop — ظهور ملفات الكمبيوتر فوراً في أعلى شاشة الهاتف خلال 0ms مع معاينات مصغّرة فائقة الخفة (~2 KB) وبث مباشر سريع (256KB Streaming) للصور والفيديوهات الكبيرة مع عرض سرعة الرفع MB/s!",
-    "en": "Version 4.9.1: Ultra-fast Kovano Drop v2 fix — PC files now appear at the very top of the phone screen in 0ms with lightweight ~2 KB JPEG thumbnails, high-speed 256 KB streaming for large photos & videos, and live MB/s upload speed!"
+    "ar": "الإصدار 4.9.2: ترقية نفق Kovano Drop إلى سحابة Cloudflare الرسمية الموثوقة (trycloudflare.com) — صفر تحذيرات أمان من جوجل أو كروم على الهاتف، وسرعة نقل فائقة (أقل من ثانية لكل 1.5 ميجابايت) عبر 4G و5G وأي Wi-Fi!",
+    "en": "Version 4.9.2: Upgraded Kovano Drop to official trusted Cloudflare HTTPS Tunnels (trycloudflare.com) — zero Google Safe Browsing warnings on mobile and blazing-fast transfers (<1s per 1.5MB) over 4G, 5G, or any Wi-Fi!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "c5d0166f6504330bcef15919ba11b07dfae1d42fc42a2cbf60a18b5db9fd6c8c",
+      "sha256": "0ded9343df387399f5ce589583735ad41cb9b0f01a0510ac1b8359a385210368",
       "size": 1653
     },
     {
@@ -161,8 +161,8 @@
     },
     {
       "path": "src/features/kovanodrop.js",
-      "sha256": "706caa049c1a7639b75847dba55bf8de5f11fe298769f80dff0e11878016a014",
-      "size": 26733
+      "sha256": "f2a5d5259d8880dfd29d28ad78e4d6552052bb1282c72451f0b4d28d80f502c6",
+      "size": 27969
     },
     {
       "path": "src/features/notes.js",
