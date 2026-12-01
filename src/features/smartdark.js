@@ -1,11 +1,14 @@
-// الوضع الليلي الذكي لكل موقع (Smart OLED Dark Mode — Alt+Shift+D)
-// يحوّل أي موقع أبيض ساطع إلى وضع ليلي مريح للعين مع الحفاظ على الألوان الطبيعية للصور والفيديوهات، ويتذكر اختيارك لكل موقع
+// الوضع الليلي الذكي الاحترافي لكل موقع (Native Chromium Blink Auto Dark Mode — Alt+Shift+D)
+// يستخدم محرك الوضع الداكن الحقيقي المدمج في Chromium/Blink (نفس محرك Chrome/Edge Force Dark)
+// بدلاً من فلتر CSS الضبابي — نصوص حادة 100% بدون أي ضبابية، ألوان زاهية وطبيعية للصور والأيقونات والأزرار،
+// مع احترام المواقع التي تملك وضعاً داكناً أصلياً وتذكّر اختيارك لكل موقع!
 const { app, ipcMain } = require('electron');
 
-const DARK_CSS = `
+// احتياطي CSS عالي التباين يُستخدم فقط إذا كانت أدوات المطور DevTools مفتوحة على نفس التبويب
+const FALLBACK_CSS = `
   html {
-    filter: invert(0.92) hue-rotate(180deg) !important;
-    background: #10131e !important;
+    filter: invert(1) hue-rotate(180deg) contrast(1.05) saturate(1.12) !important;
+    background: #0B0D14 !important;
   }
   img, video, picture, canvas, iframe, svg image, [style*="background-image"] {
     filter: invert(1) hue-rotate(180deg) !important;
@@ -13,17 +16,18 @@ const DARK_CSS = `
 `;
 
 const L = {
-  ar: { on: '🌙 تم تفعيل الوضع الليلي لهذا الموقع', off: '☀️ تم إيقاف الوضع الليلي لهذا الموقع' },
-  en: { on: '🌙 Smart Dark Mode enabled for this site', off: '☀️ Smart Dark Mode disabled for this site' },
-  de: { on: '🌙 Smart Dark Mode für diese Seite aktiv', off: '☀️ Smart Dark Mode für diese Seite deaktiviert' },
-  fr: { on: '🌙 Mode sombre activé pour ce site', off: '☀️ Mode sombre désactivé pour ce site' },
-  es: { on: '🌙 Modo oscuro activado para este sitio', off: '☀️ Modo oscuro desactivado para este sitio' },
-  it: { on: '🌙 Modalità scura attivata per questo sito', off: '☀️ Modalità scura disattivata per questo sito' },
-  tr: { on: '🌙 Bu site için Akıllı Karanlık Mod açıldı', off: '☀️ Bu site için Akıllı Karanlık Mod kapatıldı' }
+  ar: { on: '🌙 تم تفعيل الوضع الداكن الفائق لهذا الموقع', off: '☀️ تم إيقاف الوضع الداكن لهذا الموقع' },
+  en: { on: '🌙 Pro Dark Mode enabled for this site', off: '☀️ Pro Dark Mode disabled for this site' },
+  de: { on: '🌙 Pro Dark Mode für diese Seite aktiv', off: '☀️ Pro Dark Mode für diese Seite deaktiviert' },
+  fr: { on: '🌙 Mode sombre Pro activé pour ce site', off: '☀️ Mode sombre Pro désactivé pour ce site' },
+  es: { on: '🌙 Modo oscuro Pro activado para este sitio', off: '☀️ Modo oscuro Pro desactivado para este sitio' },
+  it: { on: '🌙 Modalità scura Pro attivata per questo sito', off: '☀️ Modalità scura Pro disattivata per questo sito' },
+  tr: { on: '🌙 Bu site için Pro Karanlık Mod açıldı', off: '☀️ Bu site için Pro Karanlık Mod kapatıldı' }
 };
 
 module.exports = (ctx) => {
-  const keysByWc = new WeakMap();
+  const fallbackKeys = new WeakMap();
+  const cdpAttached = new WeakSet();
   const tr = () => L[(ctx.lang() || 'ar').slice(0, 2)] || L.en;
 
   function hostOf(u) {
@@ -37,18 +41,45 @@ module.exports = (ctx) => {
     return ctx.settings.smartDarkSites;
   }
 
+  async function applyNativeCdp(wc, enable) {
+    try {
+      if (!wc.debugger.isAttached()) {
+        wc.debugger.attach('1.3');
+        cdpAttached.add(wc);
+      }
+      await wc.debugger.sendCommand('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-color-scheme', value: enable ? 'dark' : '' }]
+      });
+      await wc.debugger.sendCommand('Emulation.setAutoDarkModeOverride', { enabled: !!enable });
+      if (!enable && cdpAttached.has(wc)) {
+        cdpAttached.delete(wc);
+        try { wc.debugger.detach(); } catch {}
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function applyToWc(wc, enable) {
     if (!wc || wc.isDestroyed()) return;
-    const prevKey = keysByWc.get(wc);
-    if (enable) {
-      if (prevKey) return;
-      try {
-        const key = await wc.insertCSS(DARK_CSS, { cssOrigin: 'user' });
-        keysByWc.set(wc, key);
-      } catch {}
-    } else if (prevKey) {
-      keysByWc.delete(wc);
+    // إزالة أي فلتر CSS احتياطي قديم أولاً
+    const prevKey = fallbackKeys.get(wc);
+    if (prevKey) {
+      fallbackKeys.delete(wc);
       try { await wc.removeInsertedCSS(prevKey); } catch {}
+    }
+
+    // 1) المحرك الأصلي لـ Chromium Blink (صفر ضبابية، نصوص ClearType حادة وألوان متوازنة 100%)
+    const okNative = await applyNativeCdp(wc, enable);
+    if (okNative) return;
+
+    // 2) احتياطي فقط في حال كانت أدوات المطور تستخدم الـ debugger
+    if (enable) {
+      try {
+        const key = await wc.insertCSS(FALLBACK_CSS, { cssOrigin: 'user' });
+        fallbackKeys.set(wc, key);
+      } catch {}
     }
   }
 
@@ -71,14 +102,17 @@ module.exports = (ctx) => {
   ipcMain.handle('smartdark:toggle', (e) => toggleSmartDark(ctx.W(e)));
 
   app.on('web-contents-created', (_e, wc) => {
-    wc.on('dom-ready', () => {
+    const sync = () => {
       try {
         if (wc.isDestroyed()) return;
         const h = hostOf(wc.getURL());
-        keysByWc.delete(wc);
+        fallbackKeys.delete(wc);
         if (h && map()[h]) applyToWc(wc, true);
+        else if (cdpAttached.has(wc)) applyToWc(wc, false);
       } catch {}
-    });
+    };
+    wc.on('dom-ready', sync);
+    wc.on('did-navigate', sync);
     wc.on('before-input-event', (ev, input) => {
       if (input.type === 'keyDown' && input.alt && input.shift && !input.control && !input.meta && (input.key || '').toLowerCase() === 'd') {
         const id = ctx.idByWc(wc.id);
