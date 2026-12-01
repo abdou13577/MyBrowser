@@ -1,17 +1,17 @@
 {
-  "version": "4.8.0",
-  "date": "2026-12-01T00:31:03.411Z",
+  "version": "4.9.0",
+  "date": "2026-12-01T00:59:13.011Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "65ed5ab3b4bc8421d07b811c1ba4b3aa696fea5b",
+  "ref": "307dd7f56ef41c2d64875d9aa6573237627e93b5",
   "notes": {
-    "ar": "الإصدار 4.8.0: 7 ميزات حصرية غير موجودة في Chrome وEdge وFirefox — Kovano Drop لنقل الصور والملفات والنصوص بين الهاتف والكمبيوتر عبر Wi-Fi بمسح QR بدون تطبيق — شريط VideoPro الذكي لكل الفيديوهات (تضخيم الصوت حتى 400%، سرعة حتى 4×، تكرار A-B، لقطة HD من الفيديو) — ملخّص يوتيوب والمقالات الذكي بضغطة واحدة — الوضع الليلي الذكي لكل موقع (Alt+Shift+D) — نسخ النص من الصور والفيديوهات (OCR) — التنظيف الجراحي للموقع الحالي — وترقية حاجب نوافذ الكوكيز الأوروبية!",
-    "en": "Version 4.8.0: 7 Exclusive Superpowers — Kovano Drop (Wi-Fi Phone ↔ PC file & text transfer via QR, no app needed), VideoPro (400% Volume Booster, 4× Speed, A-B Loop, HD Frame Capture on YouTube/FB/IG/TikTok), 1-Click YouTube & Page AI Summary, Smart Per-Site Dark Mode (Alt+Shift+D), Instant Screen OCR in Tools Hub, 1-Click Surgical Site Data Clean, and upgraded European Cookie-Banner Killer!"
+    "ar": "الإصدار 4.9.0: ترقية Kovano Drop للعمل عبر أي شبكة في العالم (4G / 5G / أي Wi-Fi — بدون الحاجة لنفس شبكة الواي فاي!) عبر نفق HTTPS مشفّر تلقائي برمز QR — عرض معاينة مصغّرة فورية للصور والملفات المختارة على الكمبيوتر والواردة من الهاتف — وإضافة زر الكاميرا المباشر على الهاتف لالتقاط وإرسال الصور والفيديوهات فوراً إلى الكمبيوتر!",
+    "en": "Version 4.9.0: Kovano Drop Anywhere — works over 4G, 5G, or ANY Wi-Fi worldwide via automatic encrypted HTTPS tunnel (no same Wi-Fi needed!) — Live image thumbnails & list for PC files ready for phone + received phone files — Direct Camera capture button on phone to snap & send photos/videos straight to PC!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "44b80820e202c2a75a382663384c81af7bf9e50639293948fccab6561ee81969",
+      "sha256": "0bf47a4c9052fabb955172b80d8f18d0c41c23cf9bc12ef8b9d221109b0c4221",
       "size": 1653
     },
     {
@@ -161,8 +161,8 @@
     },
     {
       "path": "src/features/kovanodrop.js",
-      "sha256": "5a42037db95a2670dd19dc4a05459aaa7b115ab2a916571082e763c48d66642e",
-      "size": 19561
+      "sha256": "5d1dc7f39c763d555f7dc7d915296b3d2b9a90b6387e8be7fbd48eecfb5ba468",
+      "size": 23290
     },
     {
       "path": "src/features/notes.js",
@@ -306,8 +306,8 @@
     },
     {
       "path": "src/preload.js",
-      "sha256": "30db5648cc8cfe1b0cd5273169a5f4c0473cbad47a4d15bb9baca0a05cc974ed",
-      "size": 8760
+      "sha256": "59377dc363bd4d4598639f59782a7ba6b8a1c1eb8afea1cc65e1a631bc146969",
+      "size": 8833
     },
     {
       "path": "src/ui/backup.html",
@@ -331,8 +331,8 @@
     },
     {
       "path": "src/ui/drop.html",
-      "sha256": "efb7746d7586c82635729f9fd3face3d6c869540816f9ded5667df80ac5adf3e",
-      "size": 15807
+      "sha256": "8465b646bde9f262e4b2c0be196124488c8fad45fae8c7da6d8737c9c6b1f61c",
+      "size": 20991
     },
     {
       "path": "src/ui/find.html",
