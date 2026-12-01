@@ -2,9 +2,10 @@
 // - نفس الطريقة الرسمية المعتمدة في VS Code وFigma وDiscord وNotion (بدون أي منع من جوجل!)
 // - يفتح صفحة تسجيل الدخول الرسمية لجوجل في المتصفح المعتمد على النظام، ثم يستقبل الاسم والبريد والصورة الشخصية مباشرة داخل Kovano
 // - يحفظ مفاتيح OAuth محلياً في settings.json فقط (لا تُرفع أبداً إلى GitHub)
-const { app, ipcMain, shell, BrowserWindow } = require('electron');
+const { app, ipcMain, shell, dialog, BrowserWindow } = require('electron');
 const http = require('http');
 const crypto = require('crypto');
+const fs = require('fs');
 const path = require('path');
 
 const L = {
@@ -129,10 +130,20 @@ module.exports = (ctx) => {
 
   function getConfig() {
     const cfg = (ctx.settings && ctx.settings.googleOAuth) || {};
-    return {
-      clientId: String(cfg.clientId || '').trim(),
-      clientSecret: String(cfg.clientSecret || '').trim()
-    };
+    let clientId = String(cfg.clientId || '').trim();
+    let clientSecret = String(cfg.clientSecret || '').trim();
+    if (!clientId || !clientSecret) {
+      try {
+        const localPath = path.join(__dirname, '..', 'config', 'oauth.local.json');
+        if (fs.existsSync(localPath)) {
+          const j = JSON.parse(fs.readFileSync(localPath, 'utf8'));
+          const inst = j.installed || j.web || j;
+          if (!clientId) clientId = String(inst.clientId || inst.client_id || '').trim();
+          if (!clientSecret) clientSecret = String(inst.clientSecret || inst.client_secret || '').trim();
+        }
+      } catch {}
+    }
+    return { clientId, clientSecret };
   }
 
   function openSetupWindow(w) {
