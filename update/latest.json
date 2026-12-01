@@ -1,17 +1,17 @@
 {
-  "version": "5.0.2",
-  "date": "2026-12-01T11:39:20.191Z",
+  "version": "5.0.3",
+  "date": "2026-12-01T11:54:22.264Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "75bbee3f44e7fbd65af8366d1e334f7eccb85f67",
+  "ref": "d98204433cd8bb45910e73f7b60dd0c5868a1212",
   "notes": {
-    "ar": "الإصدار 5.0.2: دعم ملف إعداد Google OAuth المحلي المدمج (oauth.local.json) لتسجيل الدخول بضغطة واحدة دون إظهار أي نافذة إعداد في حزم متجر مايكروسوفت، مع حماية كاملة للمفاتيح السرية بعيداً عن GitHub!",
-    "en": "Version 5.0.2: Added support for bundled local Google OAuth config (oauth.local.json) for 1-click Google Sign-In in Microsoft Store builds while keeping all secrets safely out of public GitHub!"
+    "ar": "الإصدار 5.0.3: إصلاح تجمّد شاشة اختيار الحساب (Scegli un account) عند النقر على الإيميلات أو زر إضافة حساب، وإخفاء أي حساب فارغ مؤقت مثل Kovano 3 نهائياً من شاشة اختيار الحساب!",
+    "en": "Version 5.0.3: Fixed Account Chooser freeze when clicking accounts or Add Account, and permanently hid abandoned/pending empty profiles (like Kovano 3) from the Account Chooser!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "f5d6795724c7da36c9b0362f8d14cdecd066d914e4b569984e761d5516dfc4cf",
+      "sha256": "9e750472135445d84a4ea78e60f117f4d5dc7cf9795569e586b8fa0e4989a693",
       "size": 1653
     },
     {
@@ -66,8 +66,8 @@
     },
     {
       "path": "src/features/chooser.js",
-      "sha256": "b8af6044b315a5dd9afe7ead444ea29d3fb8d8bb1f912c2b4178afc279799ac2",
-      "size": 4151
+      "sha256": "008dbc775334bc99b6985b17a3c8aaee690d9476c5d1ad86fba4cb101375b1f8",
+      "size": 4365
     },
     {
       "path": "src/features/cleanlink.js",
@@ -146,8 +146,8 @@
     },
     {
       "path": "src/features/glogin.js",
-      "sha256": "dccd1a0748737098af2ac260bab2f1c1af9ff4ce28e19eb743d08b69b8f2acaf",
-      "size": 15324
+      "sha256": "2aa70247f48ba9ac0e74a5bc60e0ddab18e7cb91917576173a6d92e4323ad281",
+      "size": 15365
     },
     {
       "path": "src/features/googleoauth.js",
@@ -326,8 +326,8 @@
     },
     {
       "path": "src/ui/chooser.js",
-      "sha256": "3de96ac1cc555265872888a777cff0ae2288994994633e88a815650667411dd4",
-      "size": 3821
+      "sha256": "75187ccec45d90c32ac79356940416534ec3a992cb64a600185b41b16dbe047e",
+      "size": 4037
     },
     {
       "path": "src/ui/downloads.html",
