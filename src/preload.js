@@ -170,5 +170,7 @@ contextBridge.exposeInMainWorld('mbExtras', {
   googleSignIn: () => ipcRenderer.invoke('google:signin'),
   googleGetConfig: () => ipcRenderer.invoke('google:getConfig'),
   googleSaveConfig: (d) => ipcRenderer.invoke('google:saveConfig', d),
-  googleOpenConsole: () => ipcRenderer.invoke('google:openConsole')
+  googleOpenConsole: () => ipcRenderer.invoke('google:openConsole'),
+  addAccountChoice: (p) => ipcRenderer.invoke('accounts:addChoice', p),
+  finishOnboarding: (d) => ipcRenderer.invoke('onboard:finish', d)
 });

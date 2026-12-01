@@ -1,0 +1,290 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Welcome to Kovano</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI Variable", "Segoe UI", "Noto Sans Arabic", system-ui, sans-serif; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(110% 60% at 50% 0%, rgba(139,124,255,.28) 0%, rgba(14,17,34,0) 58%),
+                radial-gradient(60% 45% at 85% 95%, rgba(46,230,214,.16) 0%, transparent 65%), #0D1020;
+    color: #F4F6FF; user-select: none;
+  }
+  .wrap { display: flex; flex-direction: column; height: 100%; padding: 26px 30px 22px; gap: 16px; }
+  .dots { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .dot { width: 26px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.15); transition: background .2s, width .2s; }
+  .dot.on { width: 42px; background: linear-gradient(90deg, #8B7CFF, #2EE6D6); }
+  .step { display: none; flex: 1; flex-direction: column; gap: 14px; animation: fade .2s ease; }
+  .step.on { display: flex; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-bottom: 4px; }
+  .logo {
+    width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #8B7CFF, #4F8CFF, #2EE6D6); color: #070916; font-size: 30px; font-weight: 900;
+    box-shadow: 0 12px 32px rgba(79,140,255,.45);
+  }
+  h1 { font-size: 22px; font-weight: 800; color: #fff; }
+  .sub { font-size: 13px; color: #A4ADC9; max-width: 440px; line-height: 1.5; }
+  .list { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
+  .card {
+    display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 15px; cursor: pointer;
+    background: #141933; border: 1.5px solid rgba(255,255,255,.13); color: #F5F7FF; text-align: start;
+    transition: transform .12s, border-color .15s, background .15s;
+  }
+  .card:hover { border-color: rgba(139,124,255,.65); background: #192042; transform: translateY(-1px); }
+  .card.sel { border-color: #2EE6D6; background: linear-gradient(135deg, rgba(46,230,214,.14), rgba(139,124,255,.14)); }
+  .ic {
+    width: 38px; height: 38px; border-radius: 11px; flex: none; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.08); font-size: 19px;
+  }
+  .ic.w { background: #fff; }
+  .meta { flex: 1; min-width: 0; }
+  .meta b { display: block; font-size: 14px; color: #fff; }
+  .meta small { display: block; font-size: 11.5px; color: #9DA6C8; margin-top: 2px; }
+  .tag { padding: 3px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 700; background: rgba(46,230,214,.18); color: #7CEEE4; border: 1px solid rgba(46,230,214,.4); }
+  .tog { width: 19px; height: 19px; accent-color: #2EE6D6; cursor: pointer; flex: none; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.1); }
+  .btn {
+    height: 40px; padding: 0 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.07); color: #E8ECFF; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn:hover { background: rgba(255,255,255,.15); }
+  .btn.pri {
+    border: 0; background: linear-gradient(135deg, #8B7CFF, #4F8CFF, #2EE6D6); color: #070916; font-weight: 800;
+    box-shadow: 0 8px 22px rgba(79,140,255,.35); min-width: 150px;
+  }
+  .btn.pri:hover { filter: brightness(1.06); }
+  .btn[hidden] { visibility: hidden; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="dots">
+      <i class="dot on" id="d0"></i>
+      <i class="dot" id="d1"></i>
+      <i class="dot" id="d2"></i>
+    </div>
+
+    <!-- Step 1: Welcome & Account Choice -->
+    <section class="step on" id="s0">
+      <div class="hero">
+        <div class="logo">K</div>
+        <h1 id="t1Title">Welcome to Kovano</h1>
+        <div class="sub" id="t1Sub">Fast, ad-free, AI-powered browsing. Sign in or continue without an account.</div>
+      </div>
+      <div class="list">
+        <button class="card" id="optGoogle">
+          <span class="ic w"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.3 0 10.1 0 12s.6 3.7 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5L1.6 16.1C3.5 19.9 7.4 23 12 23z"/></svg></span>
+          <span class="meta"><b id="gT">Sign in with Google</b><small id="gS">Official Google account sign-in</small></span>
+        </button>
+        <button class="card" id="optMs">
+          <span class="ic w"><svg width="19" height="19" viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg></span>
+          <span class="meta"><b id="mT">Sign in with Microsoft</b><small id="mS">Outlook, Hotmail, Live or Windows account</small></span>
+        </button>
+        <button class="card sel" id="optSkip">
+          <span class="ic">🚀</span>
+          <span class="meta"><b id="nT">Continue without an account</b><small id="nS">Private local profile — you can sign in anytime later</small></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 2: Default Search Engine -->
+    <section class="step" id="s1">
+      <div class="hero">
+        <div class="logo">🔍</div>
+        <h1 id="t2Title">Choose your search engine</h1>
+        <div class="sub" id="t2Sub">Pick the default search engine for your address bar</div>
+      </div>
+      <div class="list">
+        <button class="card sel" data-eng="google">
+          <span class="ic">G</span>
+          <span class="meta"><b>Google</b><small id="eG">Fastest & most comprehensive web results</small></span>
+          <span class="tag" id="eRec">Recommended</span>
+        </button>
+        <button class="card" data-eng="duckduckgo">
+          <span class="ic">🦆</span>
+          <span class="meta"><b>DuckDuckGo</b><small id="eD">Private search that never tracks you</small></span>
+        </button>
+        <button class="card" data-eng="bing">
+          <span class="ic">B</span>
+          <span class="meta"><b>Microsoft Bing</b><small id="eB">AI-powered search by Microsoft</small></span>
+        </button>
+        <button class="card" data-eng="brave">
+          <span class="ic">🦁</span>
+          <span class="meta"><b>Brave Search</b><small id="eBr">Independent privacy-first search engine</small></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 3: Privacy & Smart Features -->
+    <section class="step" id="s2">
+      <div class="hero">
+        <div class="logo">🛡️</div>
+        <h1 id="t3Title">Customize your experience</h1>
+        <div class="sub" id="t3Sub">All features are ultra-lightweight and can be changed anytime</div>
+      </div>
+      <div class="list">
+        <label class="card sel">
+          <span class="ic">🛡️</span>
+          <span class="meta"><b id="pAdT">Ad & Tracker Blocker</b><small id="pAdS">Blocks YouTube ads, web trackers & annoying cookie banners</small></span>
+          <input class="tog" type="checkbox" id="chkAd" checked>
+        </label>
+        <label class="card">
+          <span class="ic">🌐</span>
+          <span class="meta"><b id="pTrT">Auto-Translate Foreign Pages</b><small id="pTrS">Automatically translate pages in other languages to your language</small></span>
+          <input class="tog" type="checkbox" id="chkTr">
+        </label>
+        <label class="card sel">
+          <span class="ic">⚡</span>
+          <span class="meta"><b id="pSpT">SpeedBoost & VideoPro</b><small id="pSpS">GPU 4K video acceleration, 400% volume booster & smart RAM saver</small></span>
+          <input class="tog" type="checkbox" id="chkSp" checked>
+        </label>
+      </div>
+    </section>
+
+    <div class="foot">
+      <button class="btn" id="btnBack" hidden>Back</button>
+      <button class="btn pri" id="btnNext">Next →</button>
+    </div>
+  </div>
+<script>
+const p = new URLSearchParams(location.search);
+const lang = (p.get('lang') || 'ar').slice(0, 2);
+document.documentElement.lang = lang;
+document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+const TXT = {
+  ar: {
+    t1T: 'مرحباً بك في Kovano', t1S: 'متصفح فائق السرعة بدون إعلانات مع ذكاء اصطناعي مدمج. اختر طريقة البدء:',
+    gT: 'تسجيل الدخول بحساب Google', gS: 'تسجيل رسمي وآمن بحساب جوجل',
+    mT: 'تسجيل الدخول بحساب Microsoft', mS: 'حساب Outlook أو Hotmail أو Windows',
+    nT: 'المتابعة بدون حساب', nS: 'تصفح فوري وخاص — يمكنك تسجيل الدخول لاحقاً في أي وقت',
+    t2T: 'اختر محرك البحث الافتراضي', t2S: 'أي محرك بحث تفضّل استخدامه في شريط العنوان؟',
+    rec: 'موصى به', eG: 'أسرع وأدق نتائج بحث على الويب', eD: 'بحث خاص بالكامل بدون تتبع', eB: 'محرك بحث مايكروسوفت الذكي', eBr: 'محرك بحث مستقل يحترم الخصوصية',
+    t3T: 'خصّص تجربتك في Kovano', t3S: 'يمكنك تعديل هذه الخيارات لاحقاً في أي وقت',
+    adT: 'حاجب الإعلانات والمتتبعين', adS: 'يحجب إعلانات يوتيوب والمواقع ولافتات الكوكيز المزعجة',
+    trT: 'الترجمة التلقائية للصفحات الأجنبية', trS: 'ترجمة أي موقع بلغة أخرى إلى لغتك تلقائياً',
+    spT: 'محرك السرعة الفائق SpeedBoost', spS: 'تسريع فيديوهات 4K بكرت الشاشة وتوفير الذاكرة RAM',
+    back: 'رجوع', next: 'التالي ←', done: '🚀 ابدأ التصفح الآن'
+  },
+  en: {
+    t1T: 'Welcome to Kovano', t1S: 'Fast, ad-free, AI-powered browsing. Choose how you want to start:',
+    gT: 'Sign in with Google', gS: 'Official secure Google sign-in',
+    mT: 'Sign in with Microsoft', mS: 'Outlook, Hotmail, Live or Windows account',
+    nT: 'Continue without an account', nS: 'Private local profile — sign in anytime later',
+    t2T: 'Choose your search engine', t2S: 'Pick the default search engine for your address bar',
+    rec: 'Recommended', eG: 'Fastest & most comprehensive web results', eD: 'Private search that never tracks you', eB: 'AI-powered search by Microsoft', eBr: 'Independent privacy-first search engine',
+    t3T: 'Customize your experience', t3S: 'You can change any of these settings later',
+    adT: 'Ad & Tracker Blocker', adS: 'Blocks YouTube ads, trackers & annoying cookie banners',
+    trT: 'Auto-Translate Foreign Pages', trS: 'Automatically translate foreign websites to your language',
+    spT: 'SpeedBoost & VideoPro', spS: 'GPU 4K video acceleration & smart RAM saver',
+    back: 'Back', next: 'Next →', done: '🚀 Start Browsing'
+  },
+  de: {
+    t1T: 'Willkommen bei Kovano', t1S: 'Schnell, werbefrei und mit KI. Wähle, wie du starten möchtest:',
+    gT: 'Mit Google anmelden', gS: 'Offizielle sichere Google-Anmeldung',
+    mT: 'Mit Microsoft anmelden', mS: 'Outlook-, Hotmail- oder Windows-Konto',
+    nT: 'Ohne Konto fortfahren', nS: 'Privates lokales Profil — jederzeit später anmelden',
+    t2T: 'Suchmaschine wählen', t2S: 'Wähle deine Standard-Suchmaschine für die Adressleiste',
+    rec: 'Empfohlen', eG: 'Schnellste und umfassendste Suchergebnisse', eD: 'Private Suche ohne Tracking', eB: 'KI-Suche von Microsoft', eBr: 'Unabhängige datenschutzfreundliche Suche',
+    t3T: 'Erlebnis anpassen', t3S: 'Alle Einstellungen lassen sich jederzeit ändern',
+    adT: 'Werbe- & Tracker-Blocker', adS: 'Blockiert YouTube-Werbung, Tracker & Cookie-Banner',
+    trT: 'Fremdsprachige Seiten automatisch übersetzen', trS: 'Übersetzt fremde Websites automatisch in deine Sprache',
+    spT: 'SpeedBoost & VideoPro', spS: 'GPU-4K-Videobeschleunigung & intelligenter RAM-Sparer',
+    back: 'Zurück', next: 'Weiter →', done: '🚀 Jetzt surfen'
+  },
+  it: {
+    t1T: 'Benvenuto in Kovano', t1S: 'Veloce, senza pubblicità e con IA. Scegli come iniziare:',
+    gT: 'Accedi con Google', gS: 'Accesso ufficiale e sicuro con Google',
+    mT: 'Accedi con Microsoft', mS: 'Account Outlook, Hotmail o Windows',
+    nT: 'Continua senza account', nS: 'Profilo locale privato — puoi accedere in qualsiasi momento',
+    t2T: 'Scegli il motore di ricerca', t2S: 'Seleziona il motore di ricerca predefinito',
+    rec: 'Consigliato', eG: 'Risultati web più veloci e completi', eD: 'Ricerca privata senza tracciamento', eB: 'Ricerca IA di Microsoft', eBr: 'Motore indipendente incentrato sulla privacy',
+    t3T: 'Personalizza la tua esperienza', t3S: 'Puoi modificare queste impostazioni in qualsiasi momento',
+    adT: 'Blocco pubblicità e tracker', adS: 'Blocca pubblicità su YouTube, tracker e banner cookie',
+    trT: 'Traduci automaticamente le pagine straniere', trS: 'Traduci automaticamente i siti nella tua lingua',
+    spT: 'SpeedBoost e VideoPro', spS: 'Accelerazione video 4K GPU e risparmio RAM intelligente',
+    back: 'Indietro', next: 'Avanti →', done: '🚀 Inizia a navigare'
+  }
+}[lang] || {
+  t1T: 'Welcome to Kovano', t1S: 'Fast, ad-free, AI-powered browsing.',
+  gT: 'Sign in with Google', gS: 'Official Google sign-in', mT: 'Sign in with Microsoft', mS: 'Microsoft account',
+  nT: 'Continue without an account', nS: 'Private local profile',
+  t2T: 'Choose your search engine', t2S: 'Pick default search engine', rec: 'Recommended',
+  eG: 'Google Search', eD: 'DuckDuckGo Privacy', eB: 'Microsoft Bing', eBr: 'Brave Search',
+  t3T: 'Customize your experience', t3S: 'Change anytime',
+  adT: 'Ad & Tracker Blocker', adS: 'Blocks ads & trackers', trT: 'Auto-Translate', trS: 'Translate foreign pages', spT: 'SpeedBoost', spS: 'GPU video & RAM saver',
+  back: 'Back', next: 'Next →', done: '🚀 Start Browsing'
+};
+
+document.getElementById('t1Title').textContent = TXT.t1T;
+document.getElementById('t1Sub').textContent = TXT.t1S;
+document.getElementById('gT').textContent = TXT.gT;
+document.getElementById('gS').textContent = TXT.gS;
+document.getElementById('mT').textContent = TXT.mT;
+document.getElementById('mS').textContent = TXT.mS;
+document.getElementById('nT').textContent = TXT.nT;
+document.getElementById('nS').textContent = TXT.nS;
+document.getElementById('t2Title').textContent = TXT.t2T;
+document.getElementById('t2Sub').textContent = TXT.t2S;
+document.getElementById('eRec').textContent = TXT.rec;
+document.getElementById('eG').textContent = TXT.eG;
+document.getElementById('eD').textContent = TXT.eD;
+document.getElementById('eB').textContent = TXT.eB;
+document.getElementById('eBr').textContent = TXT.eBr;
+document.getElementById('t3Title').textContent = TXT.t3T;
+document.getElementById('t3Sub').textContent = TXT.t3S;
+document.getElementById('pAdT').textContent = TXT.adT;
+document.getElementById('pAdS').textContent = TXT.adS;
+document.getElementById('pTrT').textContent = TXT.trT;
+document.getElementById('pTrS').textContent = TXT.trS;
+document.getElementById('pSpT').textContent = TXT.spT;
+document.getElementById('pSpS').textContent = TXT.spS;
+document.getElementById('btnBack').textContent = TXT.back;
+
+let step = 0;
+let accountChoice = 'none';
+let engine = 'google';
+
+function showStep(n) {
+  step = n;
+  for (let i = 0; i < 3; i++) {
+    document.getElementById('s' + i).classList.toggle('on', i === step);
+    document.getElementById('d' + i).classList.toggle('on', i === step);
+  }
+  document.getElementById('btnBack').hidden = step === 0;
+  document.getElementById('btnNext').textContent = step === 2 ? TXT.done : TXT.next;
+}
+
+const accBtns = { google: document.getElementById('optGoogle'), microsoft: document.getElementById('optMs'), none: document.getElementById('optSkip') };
+for (const [k, btn] of Object.entries(accBtns)) {
+  btn.onclick = () => {
+    accountChoice = k;
+    for (const [k2, b2] of Object.entries(accBtns)) b2.classList.toggle('sel', k2 === k);
+  };
+}
+
+const engBtns = [...document.querySelectorAll('[data-eng]')];
+for (const b of engBtns) {
+  b.onclick = () => {
+    engine = b.dataset.eng;
+    for (const x of engBtns) x.classList.toggle('sel', x === b);
+  };
+}
+
+document.getElementById('btnBack').onclick = () => { if (step > 0) showStep(step - 1); };
+document.getElementById('btnNext').onclick = async () => {
+  if (step < 2) { showStep(step + 1); return; }
+  await window.mbExtras.finishOnboarding({
+    accountChoice,
+    search: engine,
+    adblock: document.getElementById('chkAd').checked,
+    autoTranslate: document.getElementById('chkTr').checked
+  });
+  window.close();
+};
+showStep(0);
+</script>
+</body>
+</html>

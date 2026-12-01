@@ -1,0 +1,120 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Kovano — Add Account</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI Variable", "Segoe UI", "Noto Sans Arabic", system-ui, sans-serif; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(120% 65% at 50% 0%, rgba(139,124,255,.26) 0%, rgba(14,17,34,0) 60%), #0E1122;
+    color: #F4F6FF; user-select: none;
+  }
+  .wrap { display: flex; flex-direction: column; height: 100%; padding: 24px 24px 20px; gap: 16px; text-align: center; }
+  .top { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .logo {
+    width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #8B7CFF, #4F8CFF, #2EE6D6); color: #070916; font-size: 26px; font-weight: 900;
+    box-shadow: 0 10px 28px rgba(79,140,255,.42);
+  }
+  h1 { font-size: 19px; font-weight: 800; color: #fff; }
+  .sub { font-size: 12.5px; color: #A2ABC9; line-height: 1.5; max-width: 340px; }
+  .choices { display: flex; flex-direction: column; gap: 11px; margin-top: 4px; }
+  .provider {
+    width: 100%; height: 54px; padding: 0 18px; border-radius: 15px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.16); background: #141933; color: #F5F7FF;
+    display: flex; align-items: center; gap: 14px; text-align: start;
+    transition: transform .13s, border-color .15s, background .15s, box-shadow .15s;
+  }
+  .provider:hover {
+    transform: translateY(-1.5px); border-color: rgba(139,124,255,.65);
+    background: linear-gradient(135deg, rgba(139,124,255,.22), rgba(46,230,214,.12));
+    box-shadow: 0 10px 26px rgba(0,0,0,.42);
+  }
+  .provider:active { transform: scale(.985); }
+  .p-ic {
+    width: 34px; height: 34px; border-radius: 10px; background: #fff; flex: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .p-txt { flex: 1; min-width: 0; }
+  .p-txt b { display: block; font-size: 14px; color: #fff; }
+  .p-txt small { display: block; font-size: 11.5px; color: #9DA6C8; margin-top: 1px; }
+  .arr { font-size: 18px; color: #8F99BC; }
+  .foot { margin-top: auto; display: flex; gap: 8px; }
+  .ghost {
+    flex: 1; height: 38px; border-radius: 11px; border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.05); color: #C7CEE8; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .ghost:hover { background: rgba(255,255,255,.12); color: #fff; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">K</div>
+      <h1 id="tTitle">Add a Kovano Account</h1>
+      <div class="sub" id="tSub">Choose how you want to sign in to your new Kovano profile</div>
+    </div>
+    <div class="choices">
+      <button class="provider" id="btnGoogle">
+        <span class="p-ic">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.3 0 10.1 0 12s.6 3.7 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5L1.6 16.1C3.5 19.9 7.4 23 12 23z"/></svg>
+        </span>
+        <span class="p-txt">
+          <b id="gTitle">Continue with Google</b>
+          <small id="gSub">Official Google OAuth 2.0 sign-in</small>
+        </span>
+        <span class="arr">›</span>
+      </button>
+      <button class="provider" id="btnMs">
+        <span class="p-ic">
+          <svg width="19" height="19" viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
+        </span>
+        <span class="p-txt">
+          <b id="mTitle">Continue with Microsoft</b>
+          <small id="mSub">Outlook, Hotmail, Live or Windows account</small>
+        </span>
+        <span class="arr">›</span>
+      </button>
+    </div>
+    <div class="foot">
+      <button class="ghost" id="btnCancel">Cancel</button>
+    </div>
+  </div>
+<script>
+const p = new URLSearchParams(location.search);
+const lang = (p.get('lang') || 'ar').slice(0, 2);
+document.documentElement.lang = lang;
+document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+const TXT = {
+  ar: { title: 'إضافة حساب جديد في Kovano', sub: 'اختر طريقة تسجيل الدخول لحسابك الجديد', gT: 'تسجيل الدخول بحساب Google', gS: 'تسجيل رسمي وآمن عبر Google', mT: 'تسجيل الدخول بحساب Microsoft', mS: 'حساب Outlook أو Hotmail أو Windows', cancel: 'إلغاء' },
+  en: { title: 'Add a Kovano Account', sub: 'Choose how you want to sign in to your new profile', gT: 'Continue with Google', gS: 'Official secure Google sign-in', mT: 'Continue with Microsoft', mS: 'Outlook, Hotmail, Live or Windows account', cancel: 'Cancel' },
+  de: { title: 'Neues Kovano-Konto hinzufügen', sub: 'Wähle, wie du dich anmelden möchtest', gT: 'Mit Google fortfahren', gS: 'Offizielle sichere Google-Anmeldung', mT: 'Mit Microsoft fortfahren', mS: 'Outlook, Hotmail oder Windows-Konto', cancel: 'Abbrechen' },
+  fr: { title: 'Ajouter un compte Kovano', sub: 'Choisissez votre mode de connexion', gT: 'Continuer avec Google', gS: 'Connexion officielle Google', mT: 'Continuer avec Microsoft', mS: 'Compte Outlook, Hotmail ou Windows', cancel: 'Annuler' },
+  es: { title: 'Añadir cuenta en Kovano', sub: 'Elige cómo deseas iniciar sesión', gT: 'Continuar con Google', gS: 'Inicio de sesión oficial de Google', mT: 'Continuar con Microsoft', mS: 'Cuenta de Outlook, Hotmail o Windows', cancel: 'Cancelar' },
+  it: { title: 'Aggiungi account Kovano', sub: 'Scegli come accedere al tuo nuovo profilo', gT: 'Continua con Google', gS: 'Accesso ufficiale e sicuro con Google', mT: 'Continua con Microsoft', mS: 'Account Outlook, Hotmail o Windows', cancel: 'Annulla' },
+  tr: { title: 'Yeni Kovano Hesabı Ekle', sub: 'Yeni profiliniz için giriş yöntemini seçin', gT: 'Google ile devam et', gS: 'Resmi güvenli Google girişi', mT: 'Microsoft ile devam et', mS: 'Outlook, Hotmail veya Windows hesabı', cancel: 'İptal' }
+}[lang] || { title: 'Add Account', sub: 'Choose sign-in provider', gT: 'Continue with Google', gS: 'Official Google sign-in', mT: 'Continue with Microsoft', mS: 'Microsoft account', cancel: 'Cancel' };
+
+document.getElementById('tTitle').textContent = TXT.title;
+document.getElementById('tSub').textContent = TXT.sub;
+document.getElementById('gTitle').textContent = TXT.gT;
+document.getElementById('gSub').textContent = TXT.gS;
+document.getElementById('mTitle').textContent = TXT.mT;
+document.getElementById('mSub').textContent = TXT.mS;
+document.getElementById('btnCancel').textContent = TXT.cancel;
+
+document.getElementById('btnGoogle').onclick = async () => {
+  await window.mbExtras.addAccountChoice('google');
+  window.close();
+};
+document.getElementById('btnMs').onclick = async () => {
+  await window.mbExtras.addAccountChoice('microsoft');
+  window.close();
+};
+document.getElementById('btnCancel').onclick = () => window.close();
+window.addEventListener('keydown', e => { if (e.key === 'Escape') window.close(); });
+</script>
+</body>
+</html>

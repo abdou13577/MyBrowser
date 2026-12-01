@@ -1,6 +1,6 @@
 {
   "name": "my-browser",
-  "version": "5.0.3",
+  "version": "5.1.0",
   "description": "Kovano — متصفح سريع بدون إعلانات مع ذكاء اصطناعي وتنزيل توربو وتصميم 3D زجاجي",
   "main": "src/main.js",
   "scripts": {

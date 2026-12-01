@@ -2,7 +2,8 @@
 // - عند الضغط على «تسجيل الدخول» أو «إضافة حساب جديد» يفتح تسجيل الدخول الرسمي عبر حساب Microsoft (Outlook / Hotmail / Live)
 // - يقرأ تلقائياً اسم وبريد حساب Microsoft بعد تسجيل الدخول ويحفظه في ملفك داخل Kovano بدون الحاجة لأي متصفح خارجي!
 // - تنظيف تلقائي لأي حساب فارغ أو مسجَّل خروجه + شريط مساعدة فوري (يدعم SPA) عند ظهور رفض Google
-const { app, ipcMain, session, shell } = require('electron');
+const { app, ipcMain, session, shell, BrowserWindow } = require('electron');
+const path = require('path');
 
 const GOOGLE_AUTH_RE = /^https:\/\/(accounts|apis|myaccount|oauth2)\.google\.com\//i;
 const patchedSessions = new WeakSet();
@@ -189,15 +190,7 @@ module.exports = (ctx) => {
     }
   }
 
-  function addNativeProfile(parentWin) {
-    if (parentWin && parentWin.ui && !parentWin.ui.webContents.isDestroyed()) {
-      parentWin.ui.webContents.executeJavaScript(`(() => {
-        const pm = document.getElementById('profileMenu'), bd = document.getElementById('backdrop');
-        if (pm) pm.hidden = true; if (bd) bd.hidden = true;
-        if (window.browser && window.browser.setOverlay) window.browser.setOverlay(false);
-      })()`).catch(() => {});
-    }
-
+  function createNewProfileAndSignIn(provider) {
     const profiles = ctx.settings && Array.isArray(ctx.settings.profiles) ? ctx.settings.profiles : [];
     const id = 'p' + Date.now().toString(36);
     const num = profiles.length + 1;
@@ -223,7 +216,11 @@ module.exports = (ctx) => {
       const openNow = () => {
         try {
           if (nw.win && !nw.win.isDestroyed()) { nw.win.show(); nw.win.focus(); }
-          openLoginTabIn(nw, 'microsoft');
+          if (provider === 'google' && typeof ctx.startGoogleSignIn === 'function') {
+            ctx.startGoogleSignIn(nw);
+          } else {
+            openLoginTabIn(nw, 'microsoft');
+          }
         } catch {}
       };
       if (nw.ui && nw.ui.webContents && nw.ui.webContents.isLoading()) {
@@ -235,6 +232,65 @@ module.exports = (ctx) => {
     return nw;
   }
 
+  let addModal = null;
+  function addNativeProfile(parentWin) {
+    if (parentWin && parentWin.ui && !parentWin.ui.webContents.isDestroyed()) {
+      parentWin.ui.webContents.executeJavaScript(`(() => {
+        const pm = document.getElementById('profileMenu'), bd = document.getElementById('backdrop');
+        if (pm) pm.hidden = true; if (bd) bd.hidden = true;
+        if (window.browser && window.browser.setOverlay) window.browser.setOverlay(false);
+      })()`).catch(() => {});
+    }
+    try { if (addModal && !addModal.isDestroyed()) { addModal.focus(); return null; } } catch {}
+    const lang = (ctx.lang() || 'ar').slice(0, 2);
+    const parent = parentWin && parentWin.win && !parentWin.win.isDestroyed() ? parentWin.win : undefined;
+    addModal = new BrowserWindow({
+      width: 440,
+      height: 390,
+      parent,
+      title: 'Kovano — Add Account',
+      backgroundColor: '#0E1122',
+      autoHideMenuBar: true,
+      resizable: false,
+      show: false,
+      webPreferences: {
+        contextIsolation: true,
+        nodeIntegration: false,
+        preload: path.join(__dirname, '..', 'preload.js')
+      }
+    });
+    addModal.setMenuBarVisibility(false);
+    addModal.loadFile(path.join(__dirname, '..', 'ui', 'add-account.html'), { query: { lang } });
+    const showNow = () => {
+      try {
+        if (!addModal || addModal.isDestroyed() || addModal.isVisible()) return;
+        if (parent && !parent.isDestroyed()) {
+          const b = parent.getBounds();
+          addModal.setPosition(Math.round(b.x + (b.width - 440) / 2), Math.round(b.y + (b.height - 390) / 2));
+        }
+        addModal.show();
+      } catch {}
+    };
+    addModal.once('ready-to-show', showNow);
+    setTimeout(showNow, 250);
+    addModal.on('closed', () => {
+      addModal = null;
+      setTimeout(() => {
+        if (!ctx.windows || ctx.windows.size === 0) {
+          try { ctx.openProfileWindow && ctx.openProfileWindow(ctx.settings.activeProfile); } catch {}
+        }
+      }, 200);
+    });
+    return null;
+  }
+
+  try { ipcMain.removeHandler('accounts:addChoice'); } catch {}
+  ipcMain.handle('accounts:addChoice', (_e, provider) => {
+    createNewProfileAndSignIn(provider === 'google' ? 'google' : 'microsoft');
+    return { ok: true };
+  });
+
+  ctx.openMicrosoftLogin = (w) => openLoginTabIn(w, 'microsoft');
   ctx.addNativeProfile = addNativeProfile;
 
   // 1) زر «تسجيل الدخول»:
