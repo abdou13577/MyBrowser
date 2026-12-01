@@ -1,0 +1,258 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Kovano Drop — Phone ↔ PC</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI Variable", "Segoe UI", "Noto Sans Arabic", system-ui, sans-serif; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(110% 55% at 50% 0%, rgba(139,124,255,.22) 0%, rgba(14,17,34,0) 60%), #0E1122;
+    color: #F4F6FF; user-select: none;
+  }
+  .layout { display: grid; grid-template-columns: 270px 1fr; height: 100%; }
+  .left {
+    padding: 20px 18px; border-inline-end: 1px solid rgba(255,255,255,.11);
+    display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+    background: rgba(255,255,255,.02);
+  }
+  .badge {
+    width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #8B7CFF, #4F8CFF, #2EE6D6); color: #070916; font-size: 22px; font-weight: 900;
+    box-shadow: 0 8px 22px rgba(79,140,255,.4);
+  }
+  h1 { font-size: 16px; font-weight: 800; color: #fff; }
+  .sub { font-size: 12px; color: #A2ABC9; line-height: 1.45; }
+  .qr-wrap { background: #fff; padding: 10px; border-radius: 16px; box-shadow: 0 12px 28px rgba(0,0,0,.5); }
+  canvas { width: 184px; height: 184px; display: block; image-rendering: pixelated; }
+  .addr {
+    width: 100%; padding: 7px 10px; border-radius: 10px; background: #141933; border: 1px solid rgba(255,255,255,.14);
+    font-size: 11px; color: #9BC4FF; direction: ltr; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: text;
+  }
+  .hint { font-size: 11px; color: #8A93B6; line-height: 1.4; }
+  .right { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  .sec { background: #131830; border: 1px solid rgba(255,255,255,.11); border-radius: 16px; padding: 13px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .sec.grow { flex: 1; min-height: 0; }
+  .sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sec-h b { font-size: 13.5px; color: #fff; }
+  .row { display: flex; gap: 8px; }
+  input[type=text] {
+    flex: 1; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16);
+    background: #0B0F22; color: #fff; padding: 0 12px; font-size: 12.5px; outline: none; user-select: text;
+  }
+  input[type=text]:focus { border-color: #2EE6D6; }
+  .btn {
+    height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15);
+    background: rgba(255,255,255,.08); color: #F2F5FF; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { background: rgba(255,255,255,.16); }
+  .btn.pri { border: 0; background: linear-gradient(135deg, #8B7CFF, #4F8CFF, #2EE6D6); color: #070916; }
+  .btn.pri:hover { filter: brightness(1.06); }
+  .list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-inline-end: 2px; }
+  .item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 11px; border-radius: 11px; background: #0C1023; border: 1px solid rgba(255,255,255,.08);
+  }
+  .item span { font-size: 12.5px; color: #E8ECFF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .item small { font-size: 11px; color: #8B94B8; flex: none; }
+  .sm {
+    height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(139,124,255,.45);
+    background: rgba(139,124,255,.2); color: #E4E8FF; font-size: 11.5px; font-weight: 700; cursor: pointer; flex: none;
+  }
+  .empty { font-size: 12.5px; color: #8790B4; text-align: center; margin: auto; padding: 12px; }
+</style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="left">
+      <div class="badge">⚡</div>
+      <h1 id="tTitle">Kovano Drop</h1>
+      <div class="sub" id="tSub">Scan QR on your phone to transfer files & text over Wi-Fi</div>
+      <div class="qr-wrap"><canvas id="cv" width="200" height="200"></canvas></div>
+      <div class="addr" id="addrBox"></div>
+      <div class="hint" id="tHint">Make sure phone & PC are on the same Wi-Fi. No app needed!</div>
+    </aside>
+    <main class="right">
+      <section class="sec">
+        <div class="sec-h">
+          <b id="tSend">📤 Send from PC to Phone</b>
+          <button class="btn pri" id="btnPick">📁 Pick Files</button>
+        </div>
+        <div class="row">
+          <input id="txtOut" type="text" placeholder="Type text or link to send to phone...">
+          <button class="btn" id="btnSendTxt">Send</button>
+        </div>
+      </section>
+      <section class="sec grow">
+        <div class="sec-h"><b id="tRecv">📥 Received from Phone (Downloads/KovanoDrop)</b></div>
+        <div class="list" id="recvList"><div class="empty" id="tEmpty">Waiting for files or text from your phone...</div></div>
+      </section>
+    </main>
+  </div>
+<script>
+const QRGen = (() => {
+  const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+  const gfMul = (a, b) => (a && b) ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0;
+  function rsEncode(data, ecLen) {
+    let p = [1];
+    for (let i = 0; i < ecLen; i++) {
+      const next = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) { next[j] ^= p[j]; next[j + 1] ^= gfMul(p[j], GF_EXP[i]); }
+      p = next;
+    }
+    const out = new Uint8Array(data.length + ecLen); out.set(data);
+    for (let i = 0; i < data.length; i++) {
+      const f = out[i]; if (!f) continue;
+      for (let j = 0; j < p.length; j++) out[i + j] ^= gfMul(p[j], f);
+    }
+    return out.slice(data.length);
+  }
+  const VERS = [null, [1,26,7,[[1,19]],[]], [2,44,10,[[1,34]],[6,18]], [3,70,15,[[1,55]],[6,22]], [4,100,20,[[1,80]],[6,26]], [5,134,26,[[1,108]],[6,30]]];
+  return {
+    encode(text) {
+      const bytes = new TextEncoder().encode(text);
+      let ver = 0, cap = 0;
+      for (let v = 1; v < VERS.length; v++) {
+        const dc = VERS[v][3].reduce((s, b) => s + b[0] * b[1], 0);
+        if (bytes.length <= dc - 2) { ver = v; cap = dc; break; }
+      }
+      if (!ver) return null;
+      const bits = [], push = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+      push(4, 4); push(bytes.length, 8); for (const b of bytes) push(b, 8);
+      for (let i = 0; i < 4 && bits.length < cap * 8; i++) bits.push(0);
+      while (bits.length % 8) bits.push(0);
+      const cw = [];
+      for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; cw.push(b); }
+      let pad = 0; while (cw.length < cap) cw.push(pad++ % 2 === 0 ? 0xEC : 0x11);
+      const finalCw = cw.concat(Array.from(rsEncode(cw, VERS[ver][2])));
+      const size = ver * 4 + 17;
+      const mod = Array.from({ length: size }, () => new Int8Array(size));
+      const res = Array.from({ length: size }, () => new Uint8Array(size));
+      const setF = (r, c, d) => { if (r >= 0 && r < size && c >= 0 && c < size) { mod[r][c] = d ? 1 : -1; res[r][c] = 1; } };
+      const finder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+          const ins = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          setF(r0 + r, c0 + c, ins && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)));
+        }
+      };
+      finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+      for (let i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+      for (const r0 of VERS[ver][4]) for (const c0 of VERS[ver][4]) {
+        if (res[r0][c0]) continue;
+        for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) setF(r0 + r, c0 + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+      }
+      setF(4 * ver + 9, 8, true);
+      for (let i = 0; i < 9; i++) { if (!res[8][i]) res[8][i] = 1; if (!res[i][8]) res[i][8] = 1; }
+      for (let i = 0; i < 8; i++) { res[8][size - 1 - i] = 1; res[size - 1 - i][8] = 1; }
+      const bs = []; for (const w of finalCw) for (let i = 7; i >= 0; i--) bs.push((w >>> i) & 1);
+      let bi = 0, up = true;
+      for (let c = size - 1; c > 0; c -= 2) {
+        if (c === 6) c--;
+        for (let i = 0; i < size; i++) {
+          const r = up ? size - 1 - i : i;
+          for (let dx = 0; dx < 2; dx++) {
+            const cc = c - dx; if (res[r][cc]) continue;
+            const b = bi < bs.length ? bs[bi++] : 0;
+            mod[r][cc] = (((r + cc) % 2 === 0) ? (b ^ 1) : b) ? 1 : -1;
+          }
+        }
+        up = !up;
+      }
+      const fmt = 0x77C4;
+      for (let i = 0; i <= 5; i++) setF(8, i, ((fmt >>> (14 - i)) & 1) === 1);
+      setF(8, 7, ((fmt >>> 8) & 1) === 1); setF(8, 8, ((fmt >>> 7) & 1) === 1); setF(7, 8, ((fmt >>> 6) & 1) === 1);
+      for (let i = 0; i < 6; i++) setF(5 - i, 8, ((fmt >>> (5 - i)) & 1) === 1);
+      for (let i = 0; i < 7; i++) setF(size - 1 - i, 8, ((fmt >>> (14 - i)) & 1) === 1);
+      for (let i = 0; i < 8; i++) setF(8, size - 8 + i, ((fmt >>> (7 - i)) & 1) === 1);
+      return { size, mod };
+    }
+  };
+})();
+
+const p = new URLSearchParams(location.search);
+const url = p.get('url') || '';
+const lang = (p.get('lang') || 'ar').slice(0, 2);
+document.documentElement.lang = lang;
+document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+const TXT = {
+  ar: { title: 'Kovano Drop', sub: 'امسح الرمز بهاتفك لنقل الصور والملفات والنصوص عبر Wi-Fi فوراً', hint: 'تأكد أن الهاتف والكمبيوتر على نفس شبكة Wi-Fi — بدون تطبيق وبدون كابل!', send: '📤 إرسال من الكمبيوتر إلى الهاتف', pick: '📁 اختر ملفات', ph: 'اكتب نصاً أو الصق رابطاً للهاتف...', sendBtn: 'إرسال', recv: '📥 الوارد من الهاتف (Downloads/KovanoDrop)', empty: 'بانتظار الملفات أو النصوص من هاتفك...', open: 'فتح المجلد', copy: 'نسخ' },
+  en: { title: 'Kovano Drop', sub: 'Scan QR on your phone to transfer files & text over Wi-Fi instantly', hint: 'Ensure phone & PC are on the same Wi-Fi — no app, no cable!', send: '📤 Send from PC to Phone', pick: '📁 Pick Files', ph: 'Type text or link to send to phone...', sendBtn: 'Send', recv: '📥 Received from Phone (Downloads/KovanoDrop)', empty: 'Waiting for files or text from your phone...', open: 'Show Folder', copy: 'Copy' },
+  de: { title: 'Kovano Drop', sub: 'QR-Code mit dem Handy scannen für WLAN-Übertragung', hint: 'Handy & PC im selben WLAN — ohne App, ohne Kabel!', send: '📤 Vom PC ans Handy senden', pick: '📁 Dateien wählen', ph: 'Text oder Link eingeben...', sendBtn: 'Senden', recv: '📥 Vom Handy empfangen (Downloads/KovanoDrop)', empty: 'Warte auf Dateien oder Text vom Handy...', open: 'Ordner öffnen', copy: 'Kopieren' },
+  fr: { title: 'Kovano Drop', sub: 'Scannez le QR sur mobile pour transférer via Wi-Fi', hint: 'Même réseau Wi-Fi — sans appli ni câble !', send: '📤 Envoyer du PC au mobile', pick: '📁 Choisir fichiers', ph: 'Texte ou lien...', sendBtn: 'Envoyer', recv: '📥 Reçu du mobile (Downloads/KovanoDrop)', empty: 'En attente de fichiers ou texte...', open: 'Ouvrir dossier', copy: 'Copier' },
+  es: { title: 'Kovano Drop', sub: 'Escanea el QR con tu móvil para transferir por Wi-Fi', hint: 'Misma red Wi-Fi — ¡sin app ni cable!', send: '📤 Enviar del PC al móvil', pick: '📁 Elegir archivos', ph: 'Texto o enlace...', sendBtn: 'Enviar', recv: '📥 Recibido del móvil (Downloads/KovanoDrop)', empty: 'Esperando archivos o texto...', open: 'Abrir carpeta', copy: 'Copiar' },
+  it: { title: 'Kovano Drop', sub: 'Scansiona il QR col telefono per trasferire via Wi-Fi', hint: 'Stesso Wi-Fi — nessuna app, nessun cavo!', send: '📤 Invia dal PC al telefono', pick: '📁 Scegli file', ph: 'Testo o link...', sendBtn: 'Invia', recv: '📥 Ricevuti dal telefono (Downloads/KovanoDrop)', empty: 'In attesa di file o testo...', open: 'Apri cartella', copy: 'Copia' },
+  tr: { title: 'Kovano Drop', sub: 'Wi-Fi üzerinden aktarım için telefonla QR kodu tara', hint: 'Aynı Wi-Fi ağı — uygulama yok, kablo yok!', send: '📤 PC’den Telefona Gönder', pick: '📁 Dosya Seç', ph: 'Metin veya bağlantı...', sendBtn: 'Gönder', recv: '📥 Telefondan Gelenler (Downloads/KovanoDrop)', empty: 'Telefonunuzdan dosya veya metin bekleniyor...', open: 'Klasörü Aç', copy: 'Kopyala' }
+}[lang] || { title: 'Kovano Drop', sub: 'Scan QR on phone', hint: 'Same Wi-Fi', send: '📤 Send to Phone', pick: '📁 Pick Files', ph: 'Text or link...', sendBtn: 'Send', recv: '📥 Received from Phone', empty: 'Waiting...', open: 'Show Folder', copy: 'Copy' };
+
+document.getElementById('tTitle').textContent = TXT.title;
+document.getElementById('tSub').textContent = TXT.sub;
+document.getElementById('tHint').textContent = TXT.hint;
+document.getElementById('tSend').textContent = TXT.send;
+document.getElementById('btnPick').textContent = TXT.pick;
+document.getElementById('txtOut').placeholder = TXT.ph;
+document.getElementById('btnSendTxt').textContent = TXT.sendBtn;
+document.getElementById('tRecv').textContent = TXT.recv;
+document.getElementById('tEmpty').textContent = TXT.empty;
+document.getElementById('addrBox').textContent = url;
+
+const cv = document.getElementById('cv'), c = cv.getContext('2d');
+const qr = QRGen.encode(url || 'http://127.0.0.1');
+if (qr) {
+  const q = 3, tot = qr.size + q * 2, sc = Math.max(4, Math.floor(200 / tot)), dim = tot * sc;
+  cv.width = dim; cv.height = dim;
+  c.fillStyle = '#fff'; c.fillRect(0, 0, dim, dim);
+  c.fillStyle = '#090C1A';
+  for (let r = 0; r < qr.size; r++) for (let col = 0; col < qr.size; col++) if (qr.mod[r][col] === 1) c.fillRect((col + q) * sc, (r + q) * sc, sc, sc);
+}
+
+function fmtSize(b) {
+  if (!b) return '';
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+  return (b / 1048576).toFixed(1) + ' MB';
+}
+
+function render(state) {
+  const box = document.getElementById('recvList');
+  const items = (state && state.phoneItems) || [];
+  if (!items.length) { box.innerHTML = `<div class="empty">${TXT.empty}</div>`; return; }
+  box.innerHTML = '';
+  for (const it of items) {
+    const row = document.createElement('div'); row.className = 'item';
+    const sp = document.createElement('span');
+    sp.textContent = it.type === 'file' ? ('📄 ' + it.name) : ('💬 ' + it.text);
+    row.append(sp);
+    if (it.size) { const sm = document.createElement('small'); sm.textContent = fmtSize(it.size); row.append(sm); }
+    const b = document.createElement('button'); b.className = 'sm';
+    if (it.type === 'file') {
+      b.textContent = TXT.open;
+      b.onclick = () => window.mbExtras.dropShowFile(it.filePath);
+    } else {
+      b.textContent = TXT.copy;
+      b.onclick = () => { window.mbExtras.dropCopyText(it.text); b.textContent = '✓'; };
+    }
+    row.append(b);
+    box.append(row);
+  }
+}
+
+document.getElementById('btnPick').onclick = () => window.mbExtras.dropPickFiles();
+document.getElementById('btnSendTxt').onclick = async () => {
+  const inp = document.getElementById('txtOut');
+  const v = inp.value.trim();
+  if (!v) return;
+  await window.mbExtras.dropShareText(v);
+  inp.value = '';
+};
+document.getElementById('txtOut').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('btnSendTxt').click(); });
+
+window.mbExtras.dropState().then(render).catch(() => {});
+window.mbExtras.onDropUpdate(render);
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.close(); });
+</script>
+</body>
+</html>

@@ -71,6 +71,11 @@ module.exports = (ctx) => {
   try { require('./glassui')(ctx); } catch (e) { ctx.logLine('glassui failed', e); }
   try { require('./shotfx')(ctx); } catch (e) { ctx.logLine('shotfx failed', e); }
   try { require('./essentials')(ctx); } catch (e) { ctx.logLine('essentials failed', e); }
+  try { require('./kovanodrop')(ctx); } catch (e) { ctx.logLine('kovanodrop failed', e); }
+  try { require('./videopro')(ctx); } catch (e) { ctx.logLine('videopro failed', e); }
+  try { require('./smartdark')(ctx); } catch (e) { ctx.logLine('smartdark failed', e); }
+  try { require('./siteclean')(ctx); } catch (e) { ctx.logLine('siteclean failed', e); }
+  try { require('./ytsummary')(ctx); } catch (e) { ctx.logLine('ytsummary failed', e); }
   try { require('./storemode')(ctx); } catch (e) { ctx.logLine('storemode failed', e); }
   let icon = null, icoReady = '';
   const icoPath = path.join(path.dirname(process.execPath), 'icon.ico');

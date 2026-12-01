@@ -11,7 +11,13 @@ const CSS = `
   #cookie-law-info-bar, .cli-modal-backdrop,
   #truste-consent-track, .truste_box_overlay,
   .cc-window, .cc-banner, #cookieConsent, #cookie-banner, .cookie-banner, .cookie-notice,
-  [id*="sp_message_container"], .sp_message_container {
+  [id*="sp_message_container"], .sp_message_container,
+  #iubenda-cs-banner, .iubenda-cs-overlay,
+  #BorlabsCookieBox, .BorlabsCookie,
+  .cmplz-cookiebanner, #cmplz-cookiebanner-container,
+  #cmpbox, #cmpbox2, .cmpboxBG, #cmpwrapper,
+  .klaro .cookie-modal, .klaro .cookie-notice,
+  .osano-cm-window, .cf-root-container {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;

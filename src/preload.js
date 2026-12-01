@@ -154,5 +154,16 @@ contextBridge.exposeInMainWorld('mbExtras', {
   savePage: () => ipcRenderer.invoke('ess:savePage'),
   showQr: () => ipcRenderer.invoke('ess:qr'),
   tabContextMenu: (idx) => ipcRenderer.invoke('ess:tabMenu', idx),
-  closeTabIndex: (idx) => ipcRenderer.invoke('ess:closeTabIndex', idx)
+  closeTabIndex: (idx) => ipcRenderer.invoke('ess:closeTabIndex', idx),
+  dropOpen: () => ipcRenderer.invoke('drop:open'),
+  dropState: () => ipcRenderer.invoke('drop:state'),
+  dropPickFiles: () => ipcRenderer.invoke('drop:pickFiles'),
+  dropShareText: (t) => ipcRenderer.invoke('drop:shareText', t),
+  dropShowFile: (fp) => ipcRenderer.invoke('drop:showFile', fp),
+  dropCopyText: (t) => ipcRenderer.invoke('drop:copyText', t),
+  onDropUpdate: on('drop:update'),
+  smartDarkToggle: () => ipcRenderer.invoke('smartdark:toggle'),
+  siteClean: () => ipcRenderer.invoke('site:clean'),
+  ytSummary: () => ipcRenderer.invoke('yt:summary'),
+  snapOcr: () => ipcRenderer.invoke('ocr:snap')
 });
