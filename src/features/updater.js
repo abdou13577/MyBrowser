@@ -146,10 +146,10 @@ module.exports = (ctx) => {
         *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
         html,body{width:100%;height:100%;background:transparent;overflow:hidden;display:flex;align-items:center;justify-content:center}
         .card{
-          width:420px;max-width:94vw;border-radius:20px;padding:22px 22px 18px;
-          background:radial-gradient(120% 90% at 50% 0%, rgba(124,108,255,.22) 0%, rgba(16,19,35,.97) 58%);
-          border:1px solid rgba(139,124,255,.36);color:#F1F3FF;
-          box-shadow:0 22px 54px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.09);
+          width:430px;max-width:94vw;border-radius:20px;padding:22px 22px 18px;
+          background:radial-gradient(120% 85% at 50% 0%, rgba(124,108,255,.28) 0%, rgba(14,17,34,0) 62%), #0E1122;
+          border:1px solid rgba(155,142,255,.42);color:#F5F7FF;
+          box-shadow:0 24px 64px rgba(0,0,0,.82), inset 0 1px 0 rgba(255,255,255,.14);
           animation:pop .22s cubic-bezier(.2,.9,.3,1);
         }
         @keyframes pop{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}

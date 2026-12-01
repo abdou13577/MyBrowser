@@ -1,0 +1,328 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Kovano — QR Code</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI Variable", "Segoe UI", "Noto Sans Arabic", system-ui, sans-serif; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(120% 85% at 50% 0%, rgba(139,124,255,.26) 0%, rgba(14,17,34,0) 62%), #0E1122;
+    color: #F4F6FF; user-select: none;
+  }
+  .wrap { display: flex; flex-direction: column; height: 100%; padding: 18px 20px 16px; gap: 12px; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; -webkit-app-region: drag; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .badge {
+    width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #8B7CFF, #4F8CFF, #2EE6D6); color: #070916; font-size: 18px; font-weight: 800;
+    box-shadow: 0 6px 18px rgba(124,108,255,.4);
+  }
+  h1 { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.25; }
+  .sub { font-size: 11.5px; color: #9DA6C8; }
+  .x {
+    -webkit-app-region: no-drag; width: 30px; height: 30px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06);
+    color: #C4CBE6; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .x:hover { background: rgba(255,90,110,.25); color: #fff; border-color: rgba(255,90,110,.5); }
+  .stage {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 14px;
+  }
+  .qr-box {
+    background: #fff; padding: 12px; border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center;
+  }
+  canvas { width: 204px; height: 204px; display: block; image-rendering: pixelated; }
+  .inp-row { display: flex; gap: 8px; }
+  input {
+    flex: 1; height: 36px; border-radius: 11px; border: 1px solid rgba(255,255,255,.18);
+    background: #141933; color: #EEF2FF; padding: 0 12px; font-size: 12.5px; direction: ltr; outline: none; user-select: text;
+  }
+  input:focus { border-color: #2EE6D6; box-shadow: 0 0 0 2px rgba(46,230,214,.22); }
+  .actions { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; height: 36px; border-radius: 11px; border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.08); color: #F2F5FF; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: transform .12s, background .15s;
+  }
+  .btn:hover { background: rgba(255,255,255,.16); }
+  .btn:active { transform: scale(.98); }
+  .btn.pri {
+    border: 0; background: linear-gradient(135deg, #8B7CFF, #4F8CFF, #2EE6D6); color: #070916;
+    box-shadow: 0 6px 18px rgba(79,140,255,.35);
+  }
+  .btn.pri:hover { filter: brightness(1.06); }
+  .err { font-size: 11.5px; color: #FFB4B4; text-align: center; min-height: 14px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div class="brand">
+        <div class="badge">QR</div>
+        <div>
+          <h1 id="tTitle">Kovano QR</h1>
+          <div class="sub" id="tSub">Scan with your phone camera</div>
+        </div>
+      </div>
+      <button class="x" id="btnClose" aria-label="Close">×</button>
+    </div>
+    <div class="stage">
+      <div class="qr-box"><canvas id="cv" width="240" height="240"></canvas></div>
+    </div>
+    <div class="inp-row">
+      <input id="urlIn" type="text" placeholder="https://..." spellcheck="false">
+    </div>
+    <div class="err" id="errMsg"></div>
+    <div class="actions">
+      <button class="btn" id="btnCopy">Copy Link</button>
+      <button class="btn pri" id="btnSave">Download PNG</button>
+    </div>
+  </div>
+<script>
+// Compact ISO/IEC 18004 QR Code Generator (Byte mode, ECC Level L, Versions 1..14, up to 450 UTF-8 bytes)
+const QRGen = (() => {
+  const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+  const gfMul = (a, b) => (a && b) ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0;
+
+  function rsGenPoly(deg) {
+    let p = [1];
+    for (let i = 0; i < deg; i++) {
+      const next = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) {
+        next[j] ^= p[j];
+        next[j + 1] ^= gfMul(p[j], GF_EXP[i]);
+      }
+      p = next;
+    }
+    return p;
+  }
+
+  function rsEncode(data, ecLen) {
+    const gen = rsGenPoly(ecLen);
+    const out = new Uint8Array(data.length + ecLen);
+    out.set(data);
+    for (let i = 0; i < data.length; i++) {
+      const factor = out[i];
+      if (!factor) continue;
+      for (let j = 0; j < gen.length; j++) out[i + j] ^= gfMul(gen[j], factor);
+    }
+    return out.slice(data.length);
+  }
+
+  // Level L table: [version, totalCodewords, ecPerBlock, [[numBlocks, dataCwPerBlock], ...], alignPositions]
+  const VERS = [
+    null,
+    [1,  26,  7, [[1, 19]], []],
+    [2,  44, 10, [[1, 34]], [6, 18]],
+    [3,  70, 15, [[1, 55]], [6, 22]],
+    [4, 100, 20, [[1, 80]], [6, 26]],
+    [5, 134, 26, [[1, 108]], [6, 30]],
+    [6, 172, 18, [[2, 68]], [6, 34]],
+    [7, 196, 20, [[2, 78]], [6, 22, 38]],
+    [8, 242, 24, [[2, 97]], [6, 24, 42]],
+    [9, 292, 30, [[2, 116]], [6, 26, 46]],
+    [10, 346, 18, [[2, 68], [2, 69]], [6, 28, 50]],
+    [11, 404, 20, [[4, 81]], [6, 30, 54]],
+    [12, 466, 24, [[2, 92], [2, 93]], [6, 32, 58]],
+    [13, 532, 26, [[4, 107]], [6, 34, 62]],
+    [14, 581, 30, [[3, 115], [1, 116]], [6, 26, 46, 66]]
+  ];
+
+  function encode(text) {
+    const bytes = new TextEncoder().encode(text || 'https://kovano.app');
+    let ver = 0, cap = 0;
+    for (let v = 1; v < VERS.length; v++) {
+      const dataCw = VERS[v][3].reduce((s, b) => s + b[0] * b[1], 0);
+      const overhead = v < 10 ? 2 : 3; // 4-bit mode + 8/16-bit len + 4-bit term
+      if (bytes.length <= dataCw - overhead) { ver = v; cap = dataCw; break; }
+    }
+    if (!ver) return null;
+
+    const bits = [];
+    const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    pushBits(0b0100, 4); // Byte mode
+    pushBits(bytes.length, ver < 10 ? 8 : 16);
+    for (const b of bytes) pushBits(b, 8);
+    const maxBits = cap * 8;
+    for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const dataCw = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let byte = 0;
+      for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+      dataCw.push(byte);
+    }
+    let pad = 0;
+    while (dataCw.length < cap) dataCw.push(pad++ % 2 === 0 ? 0xEC : 0x11);
+
+    const ecPerBlock = VERS[ver][2];
+    const blocks = [];
+    let off = 0;
+    for (const [cnt, sz] of VERS[ver][3]) {
+      for (let i = 0; i < cnt; i++) {
+        const d = dataCw.slice(off, off + sz);
+        off += sz;
+        blocks.push({ d, e: Array.from(rsEncode(d, ecPerBlock)) });
+      }
+    }
+    const finalCw = [];
+    const maxD = Math.max(...blocks.map(b => b.d.length));
+    for (let i = 0; i < maxD; i++) for (const b of blocks) if (i < b.d.length) finalCw.push(b.d[i]);
+    for (let i = 0; i < ecPerBlock; i++) for (const b of blocks) finalCw.push(b.e[i]);
+
+    const size = ver * 4 + 17;
+    const mod = Array.from({ length: size }, () => new Int8Array(size)); // 0=empty, 1=dark, -1=light
+    const res = Array.from({ length: size }, () => new Uint8Array(size));
+
+    const setF = (r, c, dark) => {
+      if (r >= 0 && r < size && c >= 0 && c < size) { mod[r][c] = dark ? 1 : -1; res[r][c] = 1; }
+    };
+    const finder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+        const inside = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+        const border = r === 0 || r === 6 || c === 0 || c === 6;
+        const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+        setF(r0 + r, c0 + c, inside && (border || center));
+      }
+    };
+    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+
+    // Timing patterns
+    for (let i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+    // Alignment patterns
+    const pos = VERS[ver][4];
+    for (const r0 of pos) for (const c0 of pos) {
+      if (res[r0][c0]) continue;
+      for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) {
+        setF(r0 + r, c0 + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+      }
+    }
+    // Dark module & reserve format areas
+    setF(4 * ver + 9, 8, true);
+    for (let i = 0; i < 9; i++) { if (!res[8][i]) res[8][i] = 1; if (!res[i][8]) res[i][8] = 1; }
+    for (let i = 0; i < 8; i++) { res[8][size - 1 - i] = 1; res[size - 1 - i][8] = 1; }
+    // Version info for ver >= 7
+    if (ver >= 7) {
+      let rem = ver;
+      for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+      const vBits = (ver << 12) | rem;
+      for (let i = 0; i < 18; i++) {
+        const b = ((vBits >>> i) & 1) === 1;
+        setF(Math.floor(i / 3), size - 11 + (i % 3), b);
+        setF(size - 11 + (i % 3), Math.floor(i / 3), b);
+      }
+    }
+
+    // Place data bits with mask 0 ((r + c) % 2 === 0)
+    const bitStream = [];
+    for (const cw of finalCw) for (let i = 7; i >= 0; i--) bitStream.push((cw >>> i) & 1);
+    let bi = 0, up = true;
+    for (let c = size - 1; c > 0; c -= 2) {
+      if (c === 6) c--;
+      for (let i = 0; i < size; i++) {
+        const r = up ? size - 1 - i : i;
+        for (let dx = 0; dx < 2; dx++) {
+          const cc = c - dx;
+          if (res[r][cc]) continue;
+          const bit = bi < bitStream.length ? bitStream[bi++] : 0;
+          const masked = ((r + cc) % 2 === 0) ? (bit ^ 1) : bit;
+          mod[r][cc] = masked ? 1 : -1;
+        }
+      }
+      up = !up;
+    }
+
+    // Format info for ECC L (01) + Mask 0 (000) => data = 0b01000 = 8, BCH + XOR 0x5412 = 0x77C4
+    const fmt = 0x77C4;
+    for (let i = 0; i <= 5; i++) setF(8, i, ((fmt >>> (14 - i)) & 1) === 1);
+    setF(8, 7, ((fmt >>> 8) & 1) === 1);
+    setF(8, 8, ((fmt >>> 7) & 1) === 1);
+    setF(7, 8, ((fmt >>> 6) & 1) === 1);
+    for (let i = 0; i < 6; i++) setF(5 - i, 8, ((fmt >>> (5 - i)) & 1) === 1);
+    for (let i = 0; i < 7; i++) setF(size - 1 - i, 8, ((fmt >>> (14 - i)) & 1) === 1);
+    for (let i = 0; i < 8; i++) setF(8, size - 8 + i, ((fmt >>> (7 - i)) & 1) === 1);
+
+    return { size, mod };
+  }
+  return { encode };
+})();
+
+const p = new URLSearchParams(location.search);
+const lang = (p.get('lang') || 'ar').slice(0, 2);
+document.documentElement.lang = lang;
+document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+const TXT = {
+  ar: { title: 'افتح على هاتفك (QR)', sub: 'امسح الرمز بكاميرا هاتفك أو عدّل الرابط', copy: 'نسخ الرابط', copied: '✓ تم النسخ', save: 'حفظ صورة PNG', tooLong: 'الرابط طويل جداً لرمز QR' },
+  en: { title: 'Open on Phone (QR)', sub: 'Scan with phone camera or edit link', copy: 'Copy Link', copied: '✓ Copied', save: 'Download PNG', tooLong: 'URL is too long for QR code' },
+  de: { title: 'Auf Handy öffnen (QR)', sub: 'Mit Handykamera scannen oder Link bearbeiten', copy: 'Link kopieren', copied: '✓ Kopiert', save: 'Als PNG speichern', tooLong: 'URL zu lang für QR-Code' },
+  fr: { title: 'Ouvrir sur mobile (QR)', sub: 'Scannez ou modifiez le lien', copy: 'Copier le lien', copied: '✓ Copié', save: 'Télécharger PNG', tooLong: 'URL trop longue' },
+  es: { title: 'Abrir en móvil (QR)', sub: 'Escanea o edita el enlace', copy: 'Copiar enlace', copied: '✓ Copiado', save: 'Descargar PNG', tooLong: 'URL demasiado larga' },
+  it: { title: 'Apri sul telefono (QR)', sub: 'Scansiona o modifica il link', copy: 'Copia link', copied: '✓ Copiato', save: 'Scarica PNG', tooLong: 'URL troppo lungo' },
+  tr: { title: 'Telefonda Aç (QR)', sub: 'Kamerayla tara veya bağlantıyı düzenle', copy: 'Bağlantıyı Kopyala', copied: '✓ Kopyalandı', save: 'PNG İndir', tooLong: 'URL çok uzun' }
+}[lang] || { title: 'Kovano QR', sub: 'Scan with phone camera', copy: 'Copy Link', copied: '✓ Copied', save: 'Download PNG', tooLong: 'URL too long' };
+
+document.getElementById('tTitle').textContent = TXT.title;
+document.getElementById('tSub').textContent = TXT.sub;
+document.getElementById('btnCopy').textContent = TXT.copy;
+document.getElementById('btnSave').textContent = TXT.save;
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const urlIn = document.getElementById('urlIn');
+const errMsg = document.getElementById('errMsg');
+
+function renderQR(val) {
+  const s = (val || '').trim() || 'https://kovano.app';
+  const qr = QRGen.encode(s);
+  if (!qr) {
+    errMsg.textContent = TXT.tooLong;
+    return;
+  }
+  errMsg.textContent = '';
+  const quiet = 3;
+  const total = qr.size + quiet * 2;
+  const scale = Math.max(4, Math.floor(240 / total));
+  const dim = total * scale;
+  cv.width = dim; cv.height = dim;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, dim, dim);
+  ctx.fillStyle = '#090C1A';
+  for (let r = 0; r < qr.size; r++) {
+    for (let c = 0; c < qr.size; c++) {
+      if (qr.mod[r][c] === 1) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+    }
+  }
+}
+
+urlIn.value = p.get('url') || 'https://kovano.app';
+renderQR(urlIn.value);
+urlIn.addEventListener('input', () => renderQR(urlIn.value));
+
+document.getElementById('btnCopy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(urlIn.value.trim());
+    const b = document.getElementById('btnCopy');
+    b.textContent = TXT.copied;
+    setTimeout(() => { b.textContent = TXT.copy; }, 1400);
+  } catch {}
+};
+
+document.getElementById('btnSave').onclick = () => {
+  const a = document.createElement('a');
+  a.download = 'kovano-qr.png';
+  a.href = cv.toDataURL('image/png');
+  a.click();
+};
+
+document.getElementById('btnClose').onclick = () => window.close();
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.close(); });
+</script>
+</body>
+</html>

@@ -97,15 +97,53 @@ module.exports = (ctx) => {
     return null;
   }
 
-  // 1) طباعة الصفحة (Ctrl+P)
+  const printJobs = new Map();
+  let jobSeq = 1;
+
+  // 1) استوديو الطباعة المباشرة والمعاينة الحية باسم Kovano (بديل نافذة MyBrowser القديمة)
   function printPage(w) {
     const wc = w && ctx.activeWc(w);
     if (!wc || wc.isDestroyed()) return;
-    try { wc.print({ silent: false, printBackground: true }); } catch {}
+    const jobId = String(jobSeq++);
+    const lang = (ctx.lang() || 'ar').slice(0, 2);
+    printJobs.set(jobId, { wc, w, lastPdf: null });
+
+    const parent = w && w.win && !w.win.isDestroyed() ? w.win : undefined;
+    const pWin = new BrowserWindow({
+      width: 980,
+      height: 680,
+      minWidth: 740,
+      minHeight: 500,
+      parent,
+      title: lang === 'ar' ? 'Kovano — طباعة' : 'Kovano — Print',
+      backgroundColor: '#0E1122',
+      autoHideMenuBar: true,
+      show: false,
+      webPreferences: {
+        contextIsolation: true,
+        nodeIntegration: false,
+        preload: path.join(__dirname, '..', 'preload.js')
+      }
+    });
+    pWin.setMenuBarVisibility(false);
+    pWin.loadFile(path.join(__dirname, '..', 'ui', 'print.html'), { query: { job: jobId, lang } });
+    const showNow = () => {
+      try {
+        if (pWin.isDestroyed() || pWin.isVisible()) return;
+        if (parent && !parent.isDestroyed()) {
+          const b = parent.getBounds();
+          pWin.setPosition(Math.round(b.x + (b.width - 980) / 2), Math.round(b.y + (b.height - 680) / 2));
+        }
+        pWin.show();
+      } catch {}
+    };
+    pWin.once('ready-to-show', showNow);
+    setTimeout(showNow, 350);
+    pWin.on('closed', () => { printJobs.delete(jobId); });
   }
 
   // 2) حفظ الصفحة كملف PDF
-  async function savePdf(w) {
+  async function savePdf(w, customBuf) {
     const wc = w && ctx.activeWc(w);
     if (!wc || wc.isDestroyed()) return { ok: false };
     const safeTitle = (wc.getTitle() || 'page').replace(/[<>:"/\\|?*]+/g, '_').slice(0, 60);
@@ -115,7 +153,7 @@ module.exports = (ctx) => {
     });
     if (canceled || !filePath) return { ok: false };
     try {
-      const data = await wc.printToPDF({ printBackground: true, preferCSSPageSize: true });
+      const data = customBuf || await wc.printToPDF({ printBackground: true, preferCSSPageSize: true });
       fs.writeFileSync(filePath, data);
       ctx.toast('📄 ' + tr().pdfSaved, w);
       shell.showItemInFolder(filePath);
@@ -144,49 +182,40 @@ module.exports = (ctx) => {
     }
   }
 
-  // 4) رمز QR فوري لأي صفحة لفتحها على الهاتف
+  // 4) استوديو رمز QR الفوري (يعمل بدون إنترنت وبسرعة فائقة على أي صفحة)
+  let qrWin = null;
   function showQrCode(w) {
+    try { if (qrWin && !qrWin.isDestroyed()) qrWin.close(); } catch {}
     const wc = w && ctx.activeWc(w);
-    const u = wc && !wc.isDestroyed() ? wc.getURL() : '';
-    if (!/^https?:\/\//i.test(u)) return;
-    const t = tr();
-    const rtl = (ctx.lang() || 'ar').slice(0, 2) === 'ar';
-    const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=' + encodeURIComponent(u);
-    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const html = `<!doctype html><html dir="${rtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><style>
-      *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI Variable","Segoe UI","Noto Sans Arabic",sans-serif}
-      html,body{width:100%;height:100%;background:transparent;display:flex;align-items:center;justify-content:center}
-      .card{width:330px;padding:20px;border-radius:22px;text-align:center;color:#F2F4FF;
-        background:radial-gradient(120% 90% at 50% 0%,rgba(139,124,255,.24),rgba(13,16,34,.97) 62%);
-        border:1px solid rgba(255,255,255,.2);box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 1.5px 0 rgba(255,255,255,.26)}
-      h2{font-size:15.5px;margin-bottom:6px}
-      p{font-size:12px;color:#A6AFCE;margin-bottom:14px}
-      .qr{background:#fff;padding:10px;border-radius:16px;display:inline-block;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-      .qr img{width:210px;height:210px;display:block}
-      .url{font-size:11px;color:#9BC4FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:14px;direction:ltr}
-      button{width:100%;height:36px;border-radius:11px;border:0;background:linear-gradient(135deg,#8B7CFF,#4F8CFF,#2EE6D6);color:#070916;font-weight:800;cursor:pointer}
-    </style></head><body><div class="card">
-      <h2>📱 ${esc(t.qrTitle)}</h2><p>${esc(t.qrHint)}</p>
-      <div class="qr"><img src="${qrSrc}" alt="QR"></div>
-      <div class="url">${esc(u)}</div>
-      <button onclick="window.close()">OK</button>
-    </div><script>window.addEventListener('keydown',e=>{if(e.key==='Escape')window.close()});</script></body></html>`;
-
+    const raw = wc && !wc.isDestroyed() ? (wc.getURL() || '') : '';
+    const url = /^https?:\/\//i.test(raw) ? raw : 'https://kovano.app';
+    const lang = (ctx.lang() || 'ar').slice(0, 2);
     const parent = w && w.win && !w.win.isDestroyed() ? w.win : undefined;
-    const win = new BrowserWindow({
-      width: 360, height: 420, parent, frame: false, transparent: true, resizable: false, skipTaskbar: true, show: false,
+    qrWin = new BrowserWindow({
+      width: 376,
+      height: 468,
+      parent,
+      title: 'Kovano — QR Code',
+      frame: false,
+      backgroundColor: '#0E1122',
+      resizable: false,
+      skipTaskbar: true,
+      show: false,
       webPreferences: { contextIsolation: true, nodeIntegration: false }
     });
-    win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
-    win.once('ready-to-show', () => {
+    qrWin.loadFile(path.join(__dirname, '..', 'ui', 'qr.html'), { query: { url, lang } });
+    const showNow = () => {
       try {
+        if (!qrWin || qrWin.isDestroyed() || qrWin.isVisible()) return;
         if (parent && !parent.isDestroyed()) {
           const b = parent.getBounds();
-          win.setPosition(Math.round(b.x + (b.width - 360) / 2), Math.round(b.y + (b.height - 420) / 2));
+          qrWin.setPosition(Math.round(b.x + (b.width - 376) / 2), Math.round(b.y + (b.height - 468) / 2));
         }
-        win.show();
+        qrWin.show();
       } catch {}
-    });
+    };
+    qrWin.once('ready-to-show', showNow);
+    setTimeout(showNow, 250);
   }
 
   ctx.printPage = printPage;
@@ -197,6 +226,67 @@ module.exports = (ctx) => {
   // IPC Handlers
   try { ipcMain.removeHandler('ess:print'); } catch {}
   ipcMain.handle('ess:print', (e) => { printPage(ctx.W(e)); return true; });
+
+  try { ipcMain.removeHandler('ess:printInit'); } catch {}
+  ipcMain.handle('ess:printInit', async (_e, jobId) => {
+    const job = printJobs.get(String(jobId));
+    if (!job || !job.wc || job.wc.isDestroyed()) return { title: '', printers: [] };
+    let printers = [];
+    try { printers = await job.wc.getPrintersAsync(); } catch {}
+    return {
+      title: job.wc.getTitle() || job.wc.getURL() || 'Page',
+      printers: printers.map(p => ({ name: p.name, displayName: p.displayName || p.name, isDefault: !!p.isDefault }))
+    };
+  });
+
+  try { ipcMain.removeHandler('ess:printPreview'); } catch {}
+  ipcMain.handle('ess:printPreview', async (_e, opts) => {
+    const job = printJobs.get(String(opts && opts.jobId));
+    if (!job || !job.wc || job.wc.isDestroyed()) return { ok: false };
+    try {
+      const mType = opts.marginsType || 'default';
+      const margins = mType === 'none'
+        ? { marginType: 'none' }
+        : mType === 'minimum'
+          ? { marginType: 'custom', top: 0.2, bottom: 0.2, left: 0.2, right: 0.2 }
+          : { marginType: 'default' };
+      const buf = await job.wc.printToPDF({
+        landscape: !!opts.landscape,
+        printBackground: opts.printBackground !== false,
+        preferCSSPageSize: false,
+        margins
+      });
+      job.lastPdf = buf;
+      return { ok: true, base64: buf.toString('base64') };
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
+  });
+
+  try { ipcMain.removeHandler('ess:printCommit'); } catch {}
+  ipcMain.handle('ess:printCommit', async (_e, opts) => {
+    const job = printJobs.get(String(opts && opts.jobId));
+    if (!job || !job.wc || job.wc.isDestroyed()) return { ok: false };
+    if (opts.deviceName === '__KOVANO_PDF__') {
+      return savePdf(job.w, job.lastPdf);
+    }
+    return new Promise((resolve) => {
+      try {
+        job.wc.print({
+          silent: true,
+          deviceName: opts.deviceName || '',
+          printBackground: opts.printBackground !== false,
+          landscape: !!opts.landscape,
+          copies: Math.max(1, Math.min(99, parseInt(opts.copies, 10) || 1))
+        }, (success, failureReason) => {
+          if (success) ctx.toast('🖨️ ' + ((ctx.lang() || 'ar').slice(0, 2) === 'ar' ? 'تم إرسال الصفحة للطابعة!' : 'Sent to printer!'), job.w);
+          resolve({ ok: !!success, error: failureReason });
+        });
+      } catch (e) {
+        resolve({ ok: false, error: e.message });
+      }
+    });
+  });
   try { ipcMain.removeHandler('ess:pdf'); } catch {}
   ipcMain.handle('ess:pdf', (e) => savePdf(ctx.W(e)));
   try { ipcMain.removeHandler('ess:savePage'); } catch {}

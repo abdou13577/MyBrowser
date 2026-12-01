@@ -51,9 +51,9 @@ module.exports = (ctx) => {
         html,body{width:100%;height:100%;background:transparent;overflow:hidden;user-select:none}
         .card{
           width:336px;margin:8px auto;padding:12px;border-radius:18px;display:flex;gap:12px;align-items:center;color:#F2F4FF;
-          background:radial-gradient(120% 90% at 50% 0%,rgba(46,230,214,.22),rgba(13,16,34,.96) 62%);
-          border:1px solid rgba(255,255,255,.2);
-          box-shadow:0 20px 48px rgba(0,0,0,.66), inset 0 1.5px 0 rgba(255,255,255,.28);
+          background:radial-gradient(120% 85% at 50% 0%,rgba(46,230,214,.24) 0%,rgba(14,17,34,0) 62%), #0E1122;
+          border:1px solid rgba(255,255,255,.22);
+          box-shadow:0 20px 48px rgba(0,0,0,.78), inset 0 1.5px 0 rgba(255,255,255,.28);
           animation:in .22s cubic-bezier(.2,.9,.3,1);
         }
         @keyframes in{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}

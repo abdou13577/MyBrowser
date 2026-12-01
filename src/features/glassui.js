@@ -173,10 +173,10 @@ const CSS = `
     position: fixed; top: 86px; inset-inline-end: 14px; z-index: 9995;
     width: 318px; max-width: calc(100vw - 24px); padding: 14px;
     border-radius: 20px;
-    background: radial-gradient(120% 90% at 50% 0%, rgba(139,124,255,.20) 0%, rgba(14,17,34,.95) 62%);
-    border: 1px solid rgba(255, 255, 255, .18);
+    background: radial-gradient(120% 85% at 50% 0%, rgba(139,124,255,.22) 0%, rgba(14,17,34,0) 62%), #0E1122;
+    border: 1px solid rgba(255, 255, 255, .20);
     box-shadow:
-      0 26px 60px rgba(0, 0, 0, .68),
+      0 26px 60px rgba(0, 0, 0, .78),
       inset 0 1.5px 0 rgba(255, 255, 255, .24),
       inset 0 -1px 0 rgba(0, 0, 0, .45);
     backdrop-filter: blur(28px) saturate(170%);
@@ -213,9 +213,9 @@ const CSS = `
   #mbxTrPop {
     position: fixed; top: 86px; inset-inline-end: 54px; z-index: 9996;
     width: 316px; max-width: calc(100vw - 24px); padding: 15px; border-radius: 20px;
-    background: radial-gradient(120% 90% at 50% 0%, rgba(46,230,214,.20) 0%, rgba(14,17,34,.96) 62%);
-    border: 1px solid rgba(255, 255, 255, .18);
-    box-shadow: 0 26px 60px rgba(0,0,0,.68), inset 0 1.5px 0 rgba(255,255,255,.24);
+    background: radial-gradient(120% 85% at 50% 0%, rgba(46,230,214,.22) 0%, rgba(14,17,34,0) 62%), #0E1122;
+    border: 1px solid rgba(255, 255, 255, .20);
+    box-shadow: 0 26px 60px rgba(0,0,0,.78), inset 0 1.5px 0 rgba(255,255,255,.24);
     backdrop-filter: blur(28px) saturate(170%); color: #EEF0FF;
     animation: mbxPopIn .16s cubic-bezier(.2,.9,.3,1);
     display: flex; flex-direction: column; gap: 10px;

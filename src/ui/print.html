@@ -1,0 +1,224 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Kovano — Print</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI Variable", "Segoe UI", "Noto Sans Arabic", system-ui, sans-serif; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0B0E1D; color: #F2F5FF; user-select: none; }
+  .app { display: flex; width: 100%; height: 100%; }
+  .side {
+    width: 310px; flex: none; display: flex; flex-direction: column; padding: 18px 16px 16px; gap: 14px;
+    background: radial-gradient(130% 60% at 50% 0%, rgba(139,124,255,.22) 0%, rgba(14,17,34,0) 60%), #0E1122;
+    border-inline-end: 1px solid rgba(255,255,255,.12);
+  }
+  .head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .logo {
+    width: 34px; height: 34px; border-radius: 11px; flex: none; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #8B7CFF, #4F8CFF, #2EE6D6); color: #070916; font-size: 17px; font-weight: 900;
+  }
+  .head h1 { font-size: 15px; font-weight: 700; color: #fff; }
+  .head small { display: block; font-size: 11px; color: #9DA6C8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+  .fields { flex: 1; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding-inline-end: 2px; }
+  label.fld { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #BAC2E0; font-weight: 600; }
+  select, input[type=number] {
+    height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18);
+    background: #151A36; color: #F5F7FF; padding: 0 10px; font-size: 12.5px; outline: none;
+  }
+  select:focus, input[type=number]:focus { border-color: #2EE6D6; }
+  .chk {
+    display: flex; align-items: center; gap: 9px; padding: 10px 11px; border-radius: 11px; cursor: pointer;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); font-size: 12.5px; color: #E8ECFF;
+  }
+  .chk input { width: 16px; height: 16px; accent-color: #2EE6D6; cursor: pointer; }
+  .foot { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
+  .btn {
+    flex: 1; height: 38px; border-radius: 11px; border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.07); color: #EEF2FF; font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: transform .12s, filter .15s, background .15s;
+  }
+  .btn:hover { background: rgba(255,255,255,.15); }
+  .btn.pri {
+    border: 0; background: linear-gradient(135deg, #8B7CFF, #4F8CFF, #2EE6D6); color: #070916;
+    box-shadow: 0 8px 20px rgba(79,140,255,.35);
+  }
+  .btn.pri:hover { filter: brightness(1.06); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .stage { flex: 1; position: relative; background: #1A1F33; display: flex; align-items: center; justify-content: center; }
+  iframe#pdfView { width: 100%; height: 100%; border: 0; background: #222840; }
+  .loading {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: rgba(11,14,29,.86); color: #DCE3FF; font-size: 13.5px; font-weight: 600; z-index: 5;
+  }
+  .loading[hidden] { display: none; }
+  .spin { width: 32px; height: 32px; border-radius: 50%; border: 3px solid rgba(255,255,255,.16); border-top-color: #2EE6D6; animation: sp .75s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="head">
+        <div class="logo">🖨️</div>
+        <div style="min-width:0">
+          <h1 id="tTitle">Kovano — Print</h1>
+          <small id="tPage">Loading...</small>
+        </div>
+      </div>
+      <div class="fields">
+        <label class="fld"><span id="lPrinter">Printer</span>
+          <select id="selPrinter"></select>
+        </label>
+        <label class="fld"><span id="lOrient">Orientation</span>
+          <select id="selOrient">
+            <option value="0" id="oPort">Portrait</option>
+            <option value="1" id="oLand">Landscape</option>
+          </select>
+        </label>
+        <label class="fld"><span id="lMargin">Margins</span>
+          <select id="selMargin">
+            <option value="default" id="mDef">Default</option>
+            <option value="minimum" id="mMin">Minimal</option>
+            <option value="none" id="mNone">None</option>
+          </select>
+        </label>
+        <label class="fld" id="copiesWrap"><span id="lCopies">Copies</span>
+          <input type="number" id="inCopies" min="1" max="99" value="1">
+        </label>
+        <label class="chk">
+          <input type="checkbox" id="chkBg" checked>
+          <span id="lBg">Background graphics</span>
+        </label>
+      </div>
+      <div class="foot">
+        <button class="btn" id="btnCancel">Cancel</button>
+        <button class="btn pri" id="btnPrint">Print</button>
+      </div>
+    </aside>
+    <main class="stage">
+      <div class="loading" id="loader"><div class="spin"></div><span id="tLoad">Generating preview...</span></div>
+      <iframe id="pdfView" title="Print Preview"></iframe>
+    </main>
+  </div>
+<script>
+const p = new URLSearchParams(location.search);
+const jobId = p.get('job') || '';
+const lang = (p.get('lang') || 'ar').slice(0, 2);
+document.documentElement.lang = lang;
+document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+const TXT = {
+  ar: { title: 'Kovano — طباعة', printer: 'الطابعة', savePdf: '📄 حفظ كملف PDF (Kovano)', orient: 'الاتجاه', port: 'عمودي (Portrait)', land: 'أفقي (Landscape)', margin: 'الهوامش', mDef: 'افتراضي', mMin: 'صغيرة', mNone: 'بدون هوامش', copies: 'عدد النسخ', bg: 'طباعة الخلفيات والألوان', cancel: 'إلغاء', print: 'طباعة الآن', saveBtn: 'حفظ PDF', load: 'جاري تجهيز المعاينة الحية...' },
+  en: { title: 'Kovano — Print', printer: 'Destination', savePdf: '📄 Save as PDF (Kovano)', orient: 'Layout', port: 'Portrait', land: 'Landscape', margin: 'Margins', mDef: 'Default', mMin: 'Minimal', mNone: 'None', copies: 'Copies', bg: 'Background graphics', cancel: 'Cancel', print: 'Print', saveBtn: 'Save PDF', load: 'Generating live preview...' },
+  de: { title: 'Kovano — Drucken', printer: 'Drucker', savePdf: '📄 Als PDF speichern (Kovano)', orient: 'Ausrichtung', port: 'Hochformat', land: 'Querformat', margin: 'Ränder', mDef: 'Standard', mMin: 'Minimal', mNone: 'Keine', copies: 'Kopien', bg: 'Hintergrundgrafiken', cancel: 'Abbrechen', print: 'Drucken', saveBtn: 'PDF speichern', load: 'Seitenvorschau wird erstellt...' },
+  fr: { title: 'Kovano — Imprimer', printer: 'Imprimante', savePdf: '📄 Enregistrer en PDF (Kovano)', orient: 'Orientation', port: 'Portrait', land: 'Paysage', margin: 'Marges', mDef: 'Par défaut', mMin: 'Minimales', mNone: 'Aucune', copies: 'Copies', bg: 'Graphiques d’arrière-plan', cancel: 'Annuler', print: 'Imprimer', saveBtn: 'Enregistrer PDF', load: 'Aperçu en cours...' },
+  es: { title: 'Kovano — Imprimir', printer: 'Impresora', savePdf: '📄 Guardar como PDF (Kovano)', orient: 'Orientación', port: 'Vertical', land: 'Horizontal', margin: 'Márgenes', mDef: 'Predeterminado', mMin: 'Mínimos', mNone: 'Ninguno', copies: 'Copias', bg: 'Gráficos de fondo', cancel: 'Cancelar', print: 'Imprimir', saveBtn: 'Guardar PDF', load: 'Generando vista previa...' },
+  it: { title: 'Kovano — Stampa', printer: 'Stampante', savePdf: '📄 Salva come PDF (Kovano)', orient: 'Orientamento', port: 'Verticale', land: 'Orizzontale', margin: 'Margini', mDef: 'Predefiniti', mMin: 'Minimi', mNone: 'Nessuno', copies: 'Copie', bg: 'Grafica di sfondo', cancel: 'Annulla', print: 'Stampa', saveBtn: 'Salva PDF', load: 'Generazione anteprima...' },
+  tr: { title: 'Kovano — Yazdır', printer: 'Yazıcı', savePdf: '📄 PDF Olarak Kaydet (Kovano)', orient: 'Yön', port: 'Dikey', land: 'Yatay', margin: 'Kenar Boşlukları', mDef: 'Varsayılan', mMin: 'Minimum', mNone: 'Yok', copies: 'Kopya', bg: 'Arka plan grafikleri', cancel: 'İptal', print: 'Yazdır', saveBtn: 'PDF Kaydet', load: 'Önizleme hazırlanıyor...' }
+}[lang] || { title: 'Kovano — Print', printer: 'Destination', savePdf: '📄 Save as PDF (Kovano)', orient: 'Layout', port: 'Portrait', land: 'Landscape', margin: 'Margins', mDef: 'Default', mMin: 'Minimal', mNone: 'None', copies: 'Copies', bg: 'Background graphics', cancel: 'Cancel', print: 'Print', saveBtn: 'Save PDF', load: 'Generating preview...' };
+
+document.title = TXT.title;
+document.getElementById('tTitle').textContent = TXT.title;
+document.getElementById('lPrinter').textContent = TXT.printer;
+document.getElementById('lOrient').textContent = TXT.orient;
+document.getElementById('oPort').textContent = TXT.port;
+document.getElementById('oLand').textContent = TXT.land;
+document.getElementById('lMargin').textContent = TXT.margin;
+document.getElementById('mDef').textContent = TXT.mDef;
+document.getElementById('mMin').textContent = TXT.mMin;
+document.getElementById('mNone').textContent = TXT.mNone;
+document.getElementById('lCopies').textContent = TXT.copies;
+document.getElementById('lBg').textContent = TXT.bg;
+document.getElementById('btnCancel').textContent = TXT.cancel;
+document.getElementById('tLoad').textContent = TXT.load;
+
+const selPrinter = document.getElementById('selPrinter');
+const selOrient = document.getElementById('selOrient');
+const selMargin = document.getElementById('selMargin');
+const inCopies = document.getElementById('inCopies');
+const chkBg = document.getElementById('chkBg');
+const btnPrint = document.getElementById('btnPrint');
+const copiesWrap = document.getElementById('copiesWrap');
+const loader = document.getElementById('loader');
+const pdfView = document.getElementById('pdfView');
+let currentBlobUrl = null;
+
+function getOpts() {
+  return {
+    jobId,
+    deviceName: selPrinter.value,
+    landscape: selOrient.value === '1',
+    marginsType: selMargin.value,
+    printBackground: chkBg.checked,
+    copies: Math.max(1, Math.min(99, parseInt(inCopies.value, 10) || 1))
+  };
+}
+
+function syncBtn() {
+  const isPdf = selPrinter.value === '__KOVANO_PDF__';
+  btnPrint.textContent = isPdf ? TXT.saveBtn : TXT.print;
+  copiesWrap.style.display = isPdf ? 'none' : 'flex';
+}
+
+let reqSeq = 0;
+async function refreshPreview() {
+  const mySeq = ++reqSeq;
+  loader.hidden = false;
+  try {
+    const res = await window.mbExtras.printPreview(getOpts());
+    if (mySeq !== reqSeq) return;
+    if (res && res.ok && res.base64) {
+      const bin = atob(res.base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+      currentBlobUrl = URL.createObjectURL(blob);
+      pdfView.src = currentBlobUrl + '#toolbar=1&navpanes=0';
+    }
+  } catch {}
+  if (mySeq === reqSeq) loader.hidden = true;
+}
+
+(async () => {
+  try {
+    const info = await window.mbExtras.printInit(jobId);
+    if (info && info.title) document.getElementById('tPage').textContent = info.title;
+    const pdfOpt = document.createElement('option');
+    pdfOpt.value = '__KOVANO_PDF__';
+    pdfOpt.textContent = TXT.savePdf;
+    selPrinter.append(pdfOpt);
+    const printers = (info && info.printers) || [];
+    let defaultDev = '';
+    for (const pr of printers) {
+      const o = document.createElement('option');
+      o.value = pr.name;
+      o.textContent = pr.displayName || pr.name;
+      if (pr.isDefault) defaultDev = pr.name;
+      selPrinter.append(o);
+    }
+    if (defaultDev && !/pdf|onenote|xps|fax/i.test(defaultDev)) selPrinter.value = defaultDev;
+    else selPrinter.value = '__KOVANO_PDF__';
+  } catch {}
+  syncBtn();
+  refreshPreview();
+})();
+
+selPrinter.onchange = syncBtn;
+selOrient.onchange = refreshPreview;
+selMargin.onchange = refreshPreview;
+chkBg.onchange = refreshPreview;
+
+btnPrint.onclick = async () => {
+  btnPrint.disabled = true;
+  try {
+    const res = await window.mbExtras.printCommit(getOpts());
+    if (res && res.ok) window.close();
+  } catch {}
+  btnPrint.disabled = false;
+};
+document.getElementById('btnCancel').onclick = () => window.close();
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.close(); });
+</script>
+</body>
+</html>
