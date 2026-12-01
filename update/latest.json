@@ -1,17 +1,17 @@
 {
-  "version": "4.9.0",
-  "date": "2026-12-01T00:59:13.011Z",
+  "version": "4.9.1",
+  "date": "2026-12-01T01:14:39.228Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "307dd7f56ef41c2d64875d9aa6573237627e93b5",
+  "ref": "67f3e76dc4cd4f1d8286342bc8e35db042bcb1a7",
   "notes": {
-    "ar": "الإصدار 4.9.0: ترقية Kovano Drop للعمل عبر أي شبكة في العالم (4G / 5G / أي Wi-Fi — بدون الحاجة لنفس شبكة الواي فاي!) عبر نفق HTTPS مشفّر تلقائي برمز QR — عرض معاينة مصغّرة فورية للصور والملفات المختارة على الكمبيوتر والواردة من الهاتف — وإضافة زر الكاميرا المباشر على الهاتف لالتقاط وإرسال الصور والفيديوهات فوراً إلى الكمبيوتر!",
-    "en": "Version 4.9.0: Kovano Drop Anywhere — works over 4G, 5G, or ANY Wi-Fi worldwide via automatic encrypted HTTPS tunnel (no same Wi-Fi needed!) — Live image thumbnails & list for PC files ready for phone + received phone files — Direct Camera capture button on phone to snap & send photos/videos straight to PC!"
+    "ar": "الإصدار 4.9.1: إصلاح جذري وتسريع فائق لنقل الصور والفيديوهات في Kovano Drop — ظهور ملفات الكمبيوتر فوراً في أعلى شاشة الهاتف خلال 0ms مع معاينات مصغّرة فائقة الخفة (~2 KB) وبث مباشر سريع (256KB Streaming) للصور والفيديوهات الكبيرة مع عرض سرعة الرفع MB/s!",
+    "en": "Version 4.9.1: Ultra-fast Kovano Drop v2 fix — PC files now appear at the very top of the phone screen in 0ms with lightweight ~2 KB JPEG thumbnails, high-speed 256 KB streaming for large photos & videos, and live MB/s upload speed!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "0bf47a4c9052fabb955172b80d8f18d0c41c23cf9bc12ef8b9d221109b0c4221",
+      "sha256": "c5d0166f6504330bcef15919ba11b07dfae1d42fc42a2cbf60a18b5db9fd6c8c",
       "size": 1653
     },
     {
@@ -161,8 +161,8 @@
     },
     {
       "path": "src/features/kovanodrop.js",
-      "sha256": "5d1dc7f39c763d555f7dc7d915296b3d2b9a90b6387e8be7fbd48eecfb5ba468",
-      "size": 23290
+      "sha256": "706caa049c1a7639b75847dba55bf8de5f11fe298769f80dff0e11878016a014",
+      "size": 26733
     },
     {
       "path": "src/features/notes.js",
