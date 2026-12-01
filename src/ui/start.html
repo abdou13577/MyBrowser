@@ -58,26 +58,97 @@
   .wp-trigger:active { transform: translateY(0) scale(.96); }
   .wp-trigger svg { width: 16px; height: 16px; fill: none; stroke: #B8B2FF; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* بطاقة الطقس الحية 3D الزجاجية المتناسقة في الزاوية المقابلة لزر الخلفيات */
-  .wx-pill {
+  /* بطاقة الطقس الحية 3D الزجاجية التفاعلية (تفتح لوحة طقس العالم وتوقعات 5 أيام) */
+  .wx-card {
     position: fixed; top: 18px; inset-inline-start: 20px; z-index: 25;
-    height: 38px; padding: 0 14px; border-radius: 999px; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 8px; font: 600 12.5px/1 inherit; color: #EEF0FF;
-    border: 1px solid rgba(255, 255, 255, .18);
-    background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(14,17,36,.72));
-    box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 1.5px 0 rgba(255,255,255,.28);
-    backdrop-filter: blur(22px) saturate(160%);
-    transition: transform .16s cubic-bezier(.2,.9,.3,1), border-color .16s, background .16s, opacity .2s;
+    padding: 8px 14px 8px 12px; border-radius: 18px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 10px; color: #EEF0FF; text-align: start;
+    border: 1px solid rgba(255, 255, 255, .20);
+    background: linear-gradient(145deg, rgba(46,230,214,.18), rgba(14,17,36,.84) 55%);
+    box-shadow: 0 12px 30px rgba(0,0,0,.48), inset 0 1.5px 0 rgba(255,255,255,.28);
+    backdrop-filter: blur(24px) saturate(165%);
+    transition: transform .16s cubic-bezier(.2,.9,.3,1), border-color .16s, box-shadow .16s;
   }
-  .wx-pill:hover { transform: translateY(-2px); border-color: rgba(46,230,214,.62); background: linear-gradient(180deg, rgba(46,230,214,.24), rgba(16,20,44,.82)); }
-  .wx-pill:active { transform: translateY(0) scale(.97); }
-  .wx-pill[hidden] { display: none; }
-  .wx-ic { font-size: 16px; line-height: 1; }
-  .wx-temp { font-weight: 800; color: #fff; direction: ltr; }
-  .wx-sep { opacity: .35; }
-  .wx-city { color: #CBD3F2; max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wx-desc { color: #8CECE3; font-size: 11.5px; }
-  @media (max-width: 600px) { .wx-desc { display: none; } }
+  .wx-card:hover { transform: translateY(-2px); border-color: rgba(46,230,214,.68); box-shadow: 0 16px 36px rgba(0,0,0,.58), 0 0 22px rgba(46,230,214,.2); }
+  .wx-card:active { transform: translateY(0) scale(.97); }
+  .wx-card[hidden] { display: none; }
+  .wx-ic { font-size: 26px; line-height: 1; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+  .wx-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .wx-top { display: flex; align-items: baseline; gap: 7px; }
+  .wx-temp { font-size: 18px; font-weight: 800; color: #fff; direction: ltr; line-height: 1; }
+  .wx-city { font-size: 12.5px; font-weight: 700; color: #DDE3FF; max-width: 145px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wx-sub { font-size: 11px; color: #8CECE3; display: flex; align-items: center; gap: 6px; }
+  .wx-chev { font-size: 11px; color: #9DA6C8; margin-inline-start: 2px; }
+
+  /* لوحة طقس العالم التفاعلية (بحث عن أي مدينة + تفاصيل + توقعات 5 أيام) */
+  #wxBackdrop { position: fixed; inset: 0; z-index: 40; background: rgba(4, 6, 16, .52); backdrop-filter: blur(5px); }
+  #wxBackdrop[hidden], #wxPanel[hidden] { display: none; }
+  #wxPanel {
+    position: fixed; top: 76px; inset-inline-start: 20px; z-index: 46;
+    width: min(390px, calc(100vw - 32px)); max-height: calc(100vh - 96px); overflow-y: auto;
+    border-radius: 22px; padding: 18px;
+    background: radial-gradient(120% 65% at 50% 0%, rgba(46,230,214,.22) 0%, rgba(14,17,34,0) 60%), #0E1122;
+    border: 1px solid rgba(255,255,255,.20); color: #F4F6FF;
+    box-shadow: 0 28px 70px rgba(0,0,0,.82), inset 0 1.5px 0 rgba(255,255,255,.24);
+    display: flex; flex-direction: column; gap: 13px;
+    animation: wxIn .18s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes wxIn { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .wx-ph { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .wx-ph h3 { font-size: 15px; font-weight: 800; color: #fff; margin: 0; }
+  .wx-x { width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #C5CCE8; font-size: 17px; cursor: pointer; }
+  .wx-x:hover { background: rgba(255,255,255,.16); color: #fff; }
+  .wx-search { position: relative; display: flex; gap: 6px; }
+  .wx-search input {
+    flex: 1; height: 38px; border-radius: 11px; border: 1px solid rgba(255,255,255,.18);
+    background: #141933; color: #fff; padding: 0 12px; font: 500 13px/1 inherit; outline: none;
+  }
+  .wx-search input:focus { border-color: #2EE6D6; }
+  .wx-locbtn {
+    width: 38px; height: 38px; border-radius: 11px; border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.08); color: #fff; cursor: pointer; font-size: 15px; flex: none;
+  }
+  .wx-locbtn:hover { background: rgba(46,230,214,.24); border-color: #2EE6D6; }
+  .wx-res { display: flex; flex-direction: column; gap: 5px; max-height: 170px; overflow-y: auto; }
+  .wx-res[hidden] { display: none; }
+  .wx-rit {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px;
+    border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: #141933; color: #EEF2FF;
+    font: 600 12.5px/1.3 inherit; cursor: pointer; text-align: start;
+  }
+  .wx-rit:hover { border-color: #2EE6D6; background: #1A2244; }
+  .wx-rit small { color: #95A0C4; font-weight: 500; }
+  .wx-hero {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px; border-radius: 16px; background: #141933; border: 1px solid rgba(255,255,255,.11);
+  }
+  .wx-hero-l { display: flex; align-items: center; gap: 12px; }
+  .wx-hero-ic { font-size: 42px; line-height: 1; }
+  .wx-hero-t { font-size: 32px; font-weight: 800; color: #fff; direction: ltr; line-height: 1; }
+  .wx-hero-c { font-size: 13px; font-weight: 700; color: #DCE3FF; margin-top: 3px; }
+  .wx-hero-d { font-size: 11.5px; color: #8CECE3; margin-top: 2px; }
+  .wx-pin {
+    height: 30px; padding: 0 10px; border-radius: 9px; border: 1px solid rgba(46,230,214,.45);
+    background: rgba(46,230,214,.14); color: #8CECE3; font: 700 11.5px/1 inherit; cursor: pointer; white-space: nowrap;
+  }
+  .wx-pin:hover { background: rgba(46,230,214,.28); color: #fff; }
+  .wx-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .wx-st { padding: 9px 8px; border-radius: 12px; background: #131830; border: 1px solid rgba(255,255,255,.09); text-align: center; }
+  .wx-st small { display: block; font-size: 10.5px; color: #949EC2; margin-bottom: 3px; }
+  .wx-st b { font-size: 13px; color: #fff; direction: ltr; display: inline-block; }
+  .wx-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .wx-day { padding: 9px 4px; border-radius: 12px; background: #131830; border: 1px solid rgba(255,255,255,.09); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .wx-day span { font-size: 10.5px; color: #A2ABC9; font-weight: 700; }
+  .wx-day i { font-style: normal; font-size: 18px; }
+  .wx-day b { font-size: 11.5px; color: #fff; direction: ltr; }
+  .wx-day small { font-size: 10px; color: #8F99BC; direction: ltr; }
+  .wx-saved { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wx-chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 99px;
+    background: #141933; border: 1px solid rgba(255,255,255,.14); color: #DDE3FF; font: 600 11.5px/1 inherit; cursor: pointer;
+  }
+  .wx-chip.on { border-color: #2EE6D6; background: rgba(46,230,214,.18); color: #fff; }
+  .wx-chip b { color: #ff8c9a; font-weight: 800; padding: 0 2px; }
 
   /* لوحة استوديو الخلفيات الزجاجية 3D */
   #wpBackdrop { position: fixed; inset: 0; z-index: 40; background: rgba(4, 6, 16, .48); backdrop-filter: blur(4px); }
@@ -303,13 +374,45 @@
   <div id="wpBg"></div>
   <div id="wpDim"></div>
 
-  <button class="wx-pill" id="wxPill" type="button" hidden>
+  <button class="wx-card" id="wxCard" type="button" hidden>
     <span class="wx-ic" id="wxIc">⛅</span>
-    <span class="wx-temp" id="wxTemp">--°</span>
-    <span class="wx-sep">·</span>
-    <span class="wx-city" id="wxCity"></span>
-    <span class="wx-desc" id="wxDesc"></span>
+    <span class="wx-main">
+      <span class="wx-top"><span class="wx-temp" id="wxTemp">--°</span><span class="wx-city" id="wxCity"></span></span>
+      <span class="wx-sub"><span id="wxDesc"></span><span id="wxHiLo"></span></span>
+    </span>
+    <span class="wx-chev">▾</span>
   </button>
+
+  <div id="wxBackdrop" hidden></div>
+  <section id="wxPanel" hidden>
+    <div class="wx-ph">
+      <h3 id="wxPanelTitle">🌍 World Weather</h3>
+      <button class="wx-x" id="wxCloseBtn" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="wx-search">
+      <input id="wxSearchIn" type="text" autocomplete="off" placeholder="Search any city in the world...">
+      <button class="wx-locbtn" id="wxAutoBtn" type="button" title="Detect my location">📍</button>
+    </div>
+    <div class="wx-res" id="wxResults" hidden></div>
+    <div class="wx-hero">
+      <div class="wx-hero-l">
+        <div class="wx-hero-ic" id="wxHeroIc">⛅</div>
+        <div>
+          <div class="wx-hero-t" id="wxHeroTemp">--°C</div>
+          <div class="wx-hero-c" id="wxHeroCity">--</div>
+          <div class="wx-hero-d" id="wxHeroDesc">--</div>
+        </div>
+      </div>
+      <button class="wx-pin" id="wxPinBtn" type="button">★ Pin</button>
+    </div>
+    <div class="wx-stats">
+      <div class="wx-st"><small id="wxLblFeel">Feels like</small><b id="wxFeel">--°</b></div>
+      <div class="wx-st"><small id="wxLblHum">Humidity</small><b id="wxHum">--%</b></div>
+      <div class="wx-st"><small id="wxLblWind">Wind</small><b id="wxWind">--</b></div>
+    </div>
+    <div class="wx-days" id="wxDays"></div>
+    <div class="wx-saved" id="wxSaved"></div>
+  </section>
 
   <button class="wp-trigger" id="wpOpenBtn" type="button">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>

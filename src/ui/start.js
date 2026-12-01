@@ -25,79 +25,211 @@ const tick = () => {
 };
 tick(); setInterval(tick, 10000);
 
-// ===== بطاقة حالة الطقس الحية المتناسقة مع صفحة البداية (Open-Meteo بدون مفتاح + كاش 20 دقيقة) =====
+// ===== بطاقة الطقس الحية 3D ولوحة طقس العالم التفاعلية (بحث عن أي مدينة + توقعات 5 أيام + مدن محفوظة) =====
 (() => {
-  const WX_KEY = 'kovano.weather.v1';
-  const pill = document.getElementById('wxPill');
-  if (!pill) return;
-  const icEl = document.getElementById('wxIc');
-  const tmpEl = document.getElementById('wxTemp');
-  const cityEl = document.getElementById('wxCity');
-  const descEl = document.getElementById('wxDesc');
+  const WX_LOC_KEY = 'kovano.weather.loc.v2';
+  const WX_SAVED_KEY = 'kovano.weather.saved.v2';
+  const WX_CACHE_KEY = 'kovano.weather.cache.v2';
 
-  const WDESC = {
-    ar: { clear: 'صافٍ', partly: 'غائم جزئياً', cloudy: 'غائم', fog: 'ضباب', rain: 'ممطر', snow: 'ثلوج', storm: 'عاصفة' },
-    en: { clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Storm' },
-    de: { clear: 'Klar', partly: 'Teils bewölkt', cloudy: 'Bewölkt', fog: 'Nebel', rain: 'Regen', snow: 'Schnee', storm: 'Gewitter' },
-    fr: { clear: 'Clair', partly: 'Peu nuageux', cloudy: 'Nuageux', fog: 'Brouillard', rain: 'Pluie', snow: 'Neige', storm: 'Orage' },
-    es: { clear: 'Despejado', partly: 'Parcialmente nublado', cloudy: 'Nublado', fog: 'Niebla', rain: 'Lluvia', snow: 'Nieve', storm: 'Tormenta' },
-    it: { clear: 'Sereno', partly: 'Poco nuvoloso', cloudy: 'Nuvoloso', fog: 'Nebbia', rain: 'Pioggia', snow: 'Neve', storm: 'Temporale' },
-    tr: { clear: 'Açık', partly: 'Parçalı bulutlu', cloudy: 'Bulutlu', fog: 'Sisli', rain: 'Yağmurlu', snow: 'Karlı', storm: 'Fırtına' }
-  }[code] || { clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Storm' };
+  const card = document.getElementById('wxCard');
+  const panel = document.getElementById('wxPanel');
+  const backdrop = document.getElementById('wxBackdrop');
+  if (!card || !panel) return;
+
+  const UI = {
+    ar: { title: '🌍 طقس العالم', ph: 'ابحث عن أي مدينة أو قرية في العالم...', feel: 'الإحساس', hum: 'الرطوبة', wind: 'الرياح', pin: '★ حفظ المدينة', pinned: '✓ محفوظة', auto: 'تحديد موقعي تلقائياً', clear: 'صافٍ', partly: 'غائم جزئياً', cloudy: 'غائم', fog: 'ضباب', rain: 'ممطر', snow: 'ثلوج', storm: 'عاصفة' },
+    en: { title: '🌍 World Weather', ph: 'Search any city in the world...', feel: 'Feels like', hum: 'Humidity', wind: 'Wind', pin: '★ Pin city', pinned: '✓ Pinned', auto: 'Auto-detect location', clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Storm' },
+    de: { title: '🌍 Weltwetter', ph: 'Beliebige Stadt weltweit suchen...', feel: 'Gefühlt', hum: 'Feuchte', wind: 'Wind', pin: '★ Merken', pinned: '✓ Gemerkt', auto: 'Standort erkennen', clear: 'Klar', partly: 'Teils bewölkt', cloudy: 'Bewölkt', fog: 'Nebel', rain: 'Regen', snow: 'Schnee', storm: 'Gewitter' },
+    fr: { title: '🌍 Météo mondiale', ph: 'Rechercher n’importe quelle ville...', feel: 'Ressenti', hum: 'Humidité', wind: 'Vent', pin: '★ Épingler', pinned: '✓ Épinglée', auto: 'Ma position', clear: 'Clair', partly: 'Peu nuageux', cloudy: 'Nuageux', fog: 'Brouillard', rain: 'Pluie', snow: 'Neige', storm: 'Orage' },
+    es: { title: '🌍 Clima mundial', ph: 'Buscar cualquier ciudad del mundo...', feel: 'Sensación', hum: 'Humedad', wind: 'Viento', pin: '★ Guardar', pinned: '✓ Guardada', auto: 'Detectar ubicación', clear: 'Despejado', partly: 'Parcialmente nublado', cloudy: 'Nublado', fog: 'Niebla', rain: 'Lluvia', snow: 'Nieve', storm: 'Tormenta' },
+    it: { title: '🌍 Meteo nel mondo', ph: 'Cerca qualsiasi città nel mondo...', feel: 'Percepita', hum: 'Umidità', wind: 'Vento', pin: '★ Salva città', pinned: '✓ Salvata', auto: 'Rileva posizione', clear: 'Sereno', partly: 'Poco nuvoloso', cloudy: 'Nuvoloso', fog: 'Nebbia', rain: 'Pioggia', snow: 'Neve', storm: 'Temporale' },
+    tr: { title: '🌍 Dünya Hava Durumu', ph: 'Dünyada herhangi bir şehir ara...', feel: 'Hissedilen', hum: 'Nem', wind: 'Rüzgar', pin: '★ Kaydet', pinned: '✓ Kayıtlı', auto: 'Konumumu bul', clear: 'Açık', partly: 'Parçalı bulutlu', cloudy: 'Bulutlu', fog: 'Sisli', rain: 'Yağmurlu', snow: 'Karlı', storm: 'Fırtına' }
+  }[code] || { title: '🌍 World Weather', ph: 'Search any city...', feel: 'Feels like', hum: 'Humidity', wind: 'Wind', pin: '★ Pin', pinned: '✓ Pinned', auto: 'Auto-detect', clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Storm' };
+
+  document.getElementById('wxPanelTitle').textContent = UI.title;
+  document.getElementById('wxSearchIn').placeholder = UI.ph;
+  document.getElementById('wxLblFeel').textContent = UI.feel;
+  document.getElementById('wxLblHum').textContent = UI.hum;
+  document.getElementById('wxLblWind').textContent = UI.wind;
+  document.getElementById('wxAutoBtn').title = UI.auto;
 
   function mapWmo(wmo, isDay) {
-    if (wmo === 0) return [isDay ? '☀️' : '🌙', WDESC.clear];
-    if (wmo <= 2) return [isDay ? '⛅' : '☁️', WDESC.partly];
-    if (wmo === 3) return ['☁️', WDESC.cloudy];
-    if (wmo === 45 || wmo === 48) return ['🌫️', WDESC.fog];
-    if ((wmo >= 51 && wmo <= 67) || (wmo >= 80 && wmo <= 82)) return ['🌧️', WDESC.rain];
-    if ((wmo >= 71 && wmo <= 77) || (wmo >= 85 && wmo <= 86)) return ['❄️', WDESC.snow];
-    if (wmo >= 95) return ['⛈️', WDESC.storm];
-    return ['⛅', WDESC.partly];
+    if (wmo === 0) return [isDay ? '☀️' : '🌙', UI.clear];
+    if (wmo <= 2) return [isDay ? '⛅' : '☁️', UI.partly];
+    if (wmo === 3) return ['☁️', UI.cloudy];
+    if (wmo === 45 || wmo === 48) return ['🌫️', UI.fog];
+    if ((wmo >= 51 && wmo <= 67) || (wmo >= 80 && wmo <= 82)) return ['🌧️', UI.rain];
+    if ((wmo >= 71 && wmo <= 77) || (wmo >= 85 && wmo <= 86)) return ['❄️', UI.snow];
+    if (wmo >= 95) return ['⛈️', UI.storm];
+    return ['⛅', UI.partly];
   }
 
-  function showWx(d) {
+  let curLoc = null;
+  const loadSaved = () => { try { const a = JSON.parse(localStorage.getItem(WX_SAVED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+  const saveSaved = (a) => { try { localStorage.setItem(WX_SAVED_KEY, JSON.stringify(a.slice(0, 8))); } catch {} };
+
+  function renderSaved() {
+    const box = document.getElementById('wxSaved');
+    const list = loadSaved();
+    box.innerHTML = '';
+    const isPinned = curLoc && list.some(x => x.name === curLoc.name && Math.abs(x.lat - curLoc.lat) < 0.05);
+    document.getElementById('wxPinBtn').textContent = isPinned ? UI.pinned : UI.pin;
+    for (const c of list) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'wx-chip' + (curLoc && c.name === curLoc.name ? ' on' : '');
+      const sp = document.createElement('span'); sp.textContent = c.name;
+      const x = document.createElement('b'); x.textContent = '×';
+      x.onclick = (e) => {
+        e.stopPropagation();
+        saveSaved(loadSaved().filter(it => !(it.name === c.name && Math.abs(it.lat - c.lat) < 0.05)));
+        renderSaved();
+      };
+      chip.append(sp, x);
+      chip.onclick = () => selectCity(c);
+      box.append(chip);
+    }
+  }
+
+  function renderWeather(d) {
     if (!d || typeof d.temp !== 'number') return;
     const [ic, label] = mapWmo(d.wmo || 0, d.isDay !== 0);
-    icEl.textContent = ic;
-    tmpEl.textContent = Math.round(d.temp) + '°C';
-    cityEl.textContent = d.city || '';
-    descEl.textContent = label;
-    pill.title = (d.city ? d.city + ' · ' : '') + Math.round(d.temp) + '°C ' + label;
-    pill.hidden = false;
+    const hiLo = (d.days && d.days[0]) ? ` · ${Math.round(d.days[0].max)}°/${Math.round(d.days[0].min)}°` : '';
+    document.getElementById('wxIc').textContent = ic;
+    document.getElementById('wxTemp').textContent = Math.round(d.temp) + '°';
+    document.getElementById('wxCity').textContent = d.city || '';
+    document.getElementById('wxDesc').textContent = label;
+    document.getElementById('wxHiLo').textContent = hiLo;
+    card.hidden = false;
+
+    document.getElementById('wxHeroIc').textContent = ic;
+    document.getElementById('wxHeroTemp').textContent = Math.round(d.temp) + '°C';
+    document.getElementById('wxHeroCity').textContent = d.city + (d.country ? ', ' + d.country : '');
+    document.getElementById('wxHeroDesc').textContent = label;
+    document.getElementById('wxFeel').textContent = (typeof d.feel === 'number' ? Math.round(d.feel) : Math.round(d.temp)) + '°C';
+    document.getElementById('wxHum').textContent = (d.hum != null ? Math.round(d.hum) : '--') + '%';
+    document.getElementById('wxWind').textContent = (d.wind != null ? Math.round(d.wind) + ' km/h' : '--');
+
+    const daysBox = document.getElementById('wxDays');
+    daysBox.innerHTML = '';
+    for (const day of (d.days || []).slice(0, 5)) {
+      const el = document.createElement('div'); el.className = 'wx-day';
+      const dt = new Date(day.date + 'T12:00:00');
+      const dn = dt.toLocaleDateString(code, { weekday: 'short' });
+      const [dic] = mapWmo(day.wmo || 0, true);
+      el.innerHTML = `<span>${dn}</span><i>${dic}</i><b>${Math.round(day.max)}°</b><small>${Math.round(day.min)}°</small>`;
+      daysBox.append(el);
+    }
+    renderSaved();
   }
 
-  async function fetchWx(force) {
-    try {
-      if (!force) {
-        const cached = JSON.parse(localStorage.getItem(WX_KEY) || 'null');
-        if (cached && Date.now() - cached.ts < 20 * 60 * 1000) {
-          showWx(cached);
-          return;
-        }
-        if (cached) showWx(cached);
-      }
-      let lat = null, lon = null, city = '';
+  async function loadForecast(loc, force) {
+    if (!loc || loc.lat == null || loc.lon == null) return;
+    curLoc = loc;
+    try { localStorage.setItem(WX_LOC_KEY, JSON.stringify(loc)); } catch {}
+    if (!force) {
       try {
-        const g1 = await fetch('https://ipwho.is/?fields=latitude,longitude,city', { cache: 'no-store' }).then(r => r.json());
-        if (g1 && g1.latitude != null) { lat = g1.latitude; lon = g1.longitude; city = g1.city || ''; }
+        const c = JSON.parse(localStorage.getItem(WX_CACHE_KEY) || 'null');
+        if (c && c.city === loc.name && Date.now() - c.ts < 15 * 60 * 1000) { renderWeather(c); return; }
       } catch {}
-      if (lat == null) {
-        const g2 = await fetch('https://ipapi.co/json/', { cache: 'no-store' }).then(r => r.json());
-        if (g2 && g2.latitude != null) { lat = g2.latitude; lon = g2.longitude; city = g2.city || ''; }
-      }
-      if (lat == null || lon == null) return;
-      const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day`, { cache: 'no-store' }).then(r => r.json());
-      const cur = wRes && wRes.current;
+    }
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`;
+      const j = await fetch(url, { cache: 'no-store' }).then(r => r.json());
+      const cur = j && j.current;
       if (!cur || typeof cur.temperature_2m !== 'number') return;
-      const data = { temp: cur.temperature_2m, wmo: cur.weather_code, isDay: cur.is_day, city, ts: Date.now() };
-      try { localStorage.setItem(WX_KEY, JSON.stringify(data)); } catch {}
-      showWx(data);
+      const days = [];
+      if (j.daily && Array.isArray(j.daily.time)) {
+        for (let i = 0; i < j.daily.time.length; i++) {
+          days.push({ date: j.daily.time[i], wmo: j.daily.weather_code[i], max: j.daily.temperature_2m_max[i], min: j.daily.temperature_2m_min[i] });
+        }
+      }
+      const data = {
+        city: loc.name || '', country: loc.country || '',
+        temp: cur.temperature_2m, feel: cur.apparent_temperature,
+        hum: cur.relative_humidity_2m, wind: cur.wind_speed_10m,
+        wmo: cur.weather_code, isDay: cur.is_day, days, ts: Date.now()
+      };
+      try { localStorage.setItem(WX_CACHE_KEY, JSON.stringify(data)); } catch {}
+      renderWeather(data);
     } catch {}
   }
 
-  pill.onclick = () => fetchWx(true);
-  fetchWx(false);
+  function selectCity(loc) {
+    document.getElementById('wxResults').hidden = true;
+    document.getElementById('wxSearchIn').value = '';
+    loadForecast(loc, true);
+  }
+
+  async function detectLocation() {
+    try {
+      const g1 = await fetch('https://ipwho.is/?fields=latitude,longitude,city,country', { cache: 'no-store' }).then(r => r.json());
+      if (g1 && g1.latitude != null) return { lat: g1.latitude, lon: g1.longitude, name: g1.city || '', country: g1.country || '' };
+    } catch {}
+    try {
+      const g2 = await fetch('https://ipapi.co/json/', { cache: 'no-store' }).then(r => r.json());
+      if (g2 && g2.latitude != null) return { lat: g2.latitude, lon: g2.longitude, name: g2.city || '', country: g2.country_name || '' };
+    } catch {}
+    return null;
+  }
+
+  // البحث المباشر عن أي مدينة أو قرية في العالم (يدعم العربية وكل اللغات)
+  let sTimer = null;
+  const searchIn = document.getElementById('wxSearchIn');
+  const resBox = document.getElementById('wxResults');
+  searchIn.addEventListener('input', () => {
+    clearTimeout(sTimer);
+    const q = searchIn.value.trim();
+    if (q.length < 2) { resBox.hidden = true; return; }
+    sTimer = setTimeout(async () => {
+      try {
+        const j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=${encodeURIComponent(code)}&format=json`).then(r => r.json());
+        const list = (j && j.results) || [];
+        resBox.innerHTML = '';
+        if (!list.length) { resBox.hidden = true; return; }
+        for (const r of list) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'wx-rit';
+          const sub = [r.admin1, r.country].filter(Boolean).join(', ');
+          b.innerHTML = `<span>${r.name}</span><small>${sub}</small>`;
+          b.onclick = () => selectCity({ lat: r.latitude, lon: r.longitude, name: r.name, country: r.country || '' });
+          resBox.append(b);
+        }
+        resBox.hidden = false;
+      } catch {}
+    }, 260);
+  });
+
+  document.getElementById('wxPinBtn').onclick = () => {
+    if (!curLoc) return;
+    const list = loadSaved();
+    const exists = list.findIndex(x => x.name === curLoc.name && Math.abs(x.lat - curLoc.lat) < 0.05);
+    if (exists >= 0) list.splice(exists, 1);
+    else list.unshift({ lat: curLoc.lat, lon: curLoc.lon, name: curLoc.name, country: curLoc.country || '' });
+    saveSaved(list);
+    renderSaved();
+  };
+
+  document.getElementById('wxAutoBtn').onclick = async () => {
+    const loc = await detectLocation();
+    if (loc) selectCity(loc);
+  };
+
+  const openPanel = () => { panel.hidden = false; backdrop.hidden = false; renderSaved(); searchIn.focus(); };
+  const closePanel = () => { panel.hidden = true; backdrop.hidden = true; resBox.hidden = true; };
+  card.onclick = openPanel;
+  backdrop.onclick = closePanel;
+  document.getElementById('wxCloseBtn').onclick = closePanel;
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) closePanel(); });
+
+  (async () => {
+    try {
+      const savedLoc = JSON.parse(localStorage.getItem(WX_LOC_KEY) || 'null');
+      if (savedLoc && savedLoc.lat != null) { loadForecast(savedLoc, false); return; }
+    } catch {}
+    const loc = await detectLocation();
+    if (loc) loadForecast(loc, false);
+  })();
 })();
 
 const KEY = 'zaki.tiles.v1';
