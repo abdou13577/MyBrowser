@@ -166,5 +166,9 @@ contextBridge.exposeInMainWorld('mbExtras', {
   smartDarkToggle: () => ipcRenderer.invoke('smartdark:toggle'),
   siteClean: () => ipcRenderer.invoke('site:clean'),
   ytSummary: () => ipcRenderer.invoke('yt:summary'),
-  snapOcr: () => ipcRenderer.invoke('ocr:snap')
+  snapOcr: () => ipcRenderer.invoke('ocr:snap'),
+  googleSignIn: () => ipcRenderer.invoke('google:signin'),
+  googleGetConfig: () => ipcRenderer.invoke('google:getConfig'),
+  googleSaveConfig: (d) => ipcRenderer.invoke('google:saveConfig', d),
+  googleOpenConsole: () => ipcRenderer.invoke('google:openConsole')
 });

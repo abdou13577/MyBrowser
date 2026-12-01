@@ -47,6 +47,7 @@ module.exports = (ctx) => {
   try { require('./translate')(ctx); } catch (e) { ctx.logLine('translate failed', e); }
   try { require('./fblogin')(ctx); } catch (e) { ctx.logLine('fblogin failed', e); }
   try { require('./glogin')(ctx); } catch (e) { ctx.logLine('glogin failed', e); }
+  try { require('./googleoauth')(ctx); } catch (e) { ctx.logLine('googleoauth failed', e); }
   try { require('./cleanlink')(ctx); } catch (e) { ctx.logLine('cleanlink failed', e); }
   try { require('./bosskey')(ctx); } catch (e) { ctx.logLine('bosskey failed', e); }
   try { require('./splitview')(ctx); } catch (e) { ctx.logLine('splitview failed', e); }
