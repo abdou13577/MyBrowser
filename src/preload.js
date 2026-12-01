@@ -158,6 +158,7 @@ contextBridge.exposeInMainWorld('mbExtras', {
   dropOpen: () => ipcRenderer.invoke('drop:open'),
   dropState: () => ipcRenderer.invoke('drop:state'),
   dropPickFiles: () => ipcRenderer.invoke('drop:pickFiles'),
+  dropRemovePcItem: (id) => ipcRenderer.invoke('drop:removePcItem', id),
   dropShareText: (t) => ipcRenderer.invoke('drop:shareText', t),
   dropShowFile: (fp) => ipcRenderer.invoke('drop:showFile', fp),
   dropCopyText: (t) => ipcRenderer.invoke('drop:copyText', t),

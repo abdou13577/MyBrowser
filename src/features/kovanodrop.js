@@ -1,11 +1,15 @@
-// Kovano Drop — نقل الملفات والصور والنصوص بين الهاتف والكمبيوتر عبر الواي فاي بمسح QR (بدون تطبيق وبدون كابل!)
-// يعمل بخادم HTTP محلي آمن داخل Kovano مع رمز جلسة عشوائي مؤقت، ويغلق الخادم تلقائياً فور إغلاق النافذة
+// Kovano Drop Anywhere — نقل الصور والفيديوهات والملفات والنصوص بين الهاتف والكمبيوتر عبر رمز QR فقط!
+// يعمل على أي شبكة (4G / 5G / أي Wi-Fi في العالم) عبر نفق HTTPS مشفّر مؤقت برمز جلسة آمن، مع احتياطي فوري على Wi-Fi المحلي
+// يغلق الخادم والنفق تلقائياً فور إغلاق نافذة Kovano Drop (صفر استهلاك في الخلفية)
 const { app, ipcMain, dialog, shell, clipboard, BrowserWindow } = require('electron');
 const http = require('http');
 const os = require('os');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const cp = require('child_process');
+
+const IMG_RE = /\.(png|jpe?g|webp|gif|bmp|avif)$/i;
 
 function pickLanIp() {
   const ifaces = os.networkInterfaces();
@@ -13,7 +17,6 @@ function pickLanIp() {
   for (const [name, list] of Object.entries(ifaces)) {
     if (!list) continue;
     const low = name.toLowerCase();
-    // تجاهل المحولات الوهمية (WSL / Hyper-V / VirtualBox / VMware / Docker / Tailscale)
     const isVirtual = /(vethernet|wsl|hyper-v|virtual|vmware|vbox|docker|loopback|teredo|isatap)/i.test(low);
     for (const info of list) {
       if (info.family !== 'IPv4' || info.internal) continue;
@@ -41,23 +44,31 @@ function uniquePath(dir, name) {
   const stem = ext ? clean.slice(0, -ext.length) : clean;
   let target = path.join(dir, clean);
   let n = 1;
-  while (fs.existsSync(target)) {
-    target = path.join(dir, `${stem}_${n++}${ext}`);
-  }
+  while (fs.existsSync(target)) target = path.join(dir, `${stem}_${n++}${ext}`);
   return target;
+}
+
+function makeThumb(fp) {
+  try {
+    if (!fp || !IMG_RE.test(fp) || !fs.existsSync(fp)) return '';
+    const stat = fs.statSync(fp);
+    if (stat.size > 4 * 1024 * 1024) return '';
+    const ext = path.extname(fp).slice(1).toLowerCase().replace('jpg', 'jpeg');
+    return `data:image/${ext};base64,${fs.readFileSync(fp).toString('base64')}`;
+  } catch { return ''; }
 }
 
 function phoneHtml(token, lang) {
   const rtl = lang === 'ar';
   const T = {
-    ar: { title: 'Kovano Drop', sub: 'اتصال مباشر بالكمبيوتر عبر Wi-Fi', sendFiles: '📤 إرسال صور أو ملفات للكمبيوتر', pick: 'اضغط لاختيار صور أو فيديوهات أو ملفات', sendTxt: '💬 إرسال نص أو رابط للكمبيوتر', ph: 'اكتب نصاً أو الصق رابطاً...', send: 'إرسال للكمبيوتر', fromPc: '📥 ملفات ونصوص من الكمبيوتر', empty: 'لا توجد ملفات من الكمبيوتر بعد', done: 'تم الإرسال بنجاح ✓', dl: 'تحميل', copy: 'نسخ' },
-    en: { title: 'Kovano Drop', sub: 'Direct Wi-Fi link to your PC', sendFiles: '📤 Send Photos / Files to PC', pick: 'Tap to choose photos, videos, or files', sendTxt: '💬 Send Text / Link to PC', ph: 'Type text or paste link...', send: 'Send to PC', fromPc: '📥 From PC', empty: 'Nothing shared from PC yet', done: 'Sent successfully ✓', dl: 'Download', copy: 'Copy' },
-    de: { title: 'Kovano Drop', sub: 'Direkte WLAN-Verbindung zum PC', sendFiles: '📤 Fotos / Dateien an PC senden', pick: 'Tippen zum Auswählen', sendTxt: '💬 Text / Link an PC senden', ph: 'Text oder Link eingeben...', send: 'An PC senden', fromPc: '📥 Vom PC', empty: 'Noch nichts vom PC geteilt', done: 'Erfolgreich gesendet ✓', dl: 'Laden', copy: 'Kopieren' },
-    fr: { title: 'Kovano Drop', sub: 'Lien Wi-Fi direct vers votre PC', sendFiles: '📤 Envoyer fichiers vers PC', pick: 'Appuyez pour choisir', sendTxt: '💬 Envoyer texte / lien', ph: 'Texte ou lien...', send: 'Envoyer', fromPc: '📥 Depuis le PC', empty: 'Rien partagé depuis le PC', done: 'Envoyé ✓', dl: 'Télécharger', copy: 'Copier' },
-    es: { title: 'Kovano Drop', sub: 'Conexión Wi-Fi directa al PC', sendFiles: '📤 Enviar fotos / archivos al PC', pick: 'Toca para elegir archivos', sendTxt: '💬 Enviar texto / enlace', ph: 'Escribe texto o pega un enlace...', send: 'Enviar al PC', fromPc: '📥 Desde el PC', empty: 'Nada compartido aún', done: 'Enviado ✓', dl: 'Descargar', copy: 'Copiar' },
-    it: { title: 'Kovano Drop', sub: 'Collegamento Wi-Fi diretto al PC', sendFiles: '📤 Invia foto / file al PC', pick: 'Tocca per scegliere file', sendTxt: '💬 Invia testo / link al PC', ph: 'Scrivi testo o incolla link...', send: 'Invia al PC', fromPc: '📥 Dal PC', empty: 'Nessun file dal PC ancora', done: 'Inviato ✓', dl: 'Scarica', copy: 'Copia' },
-    tr: { title: 'Kovano Drop', sub: 'PC ile doğrudan Wi-Fi bağlantısı', sendFiles: '📤 PC’ye Fotoğraf / Dosya Gönder', pick: 'Dosya seçmek için dokun', sendTxt: '💬 PC’ye Metin / Bağlantı Gönder', ph: 'Metin veya bağlantı...', send: 'PC’ye Gönder', fromPc: '📥 PC’den Gelenler', empty: 'Henüz paylaşılan yok', done: 'Gönderildi ✓', dl: 'İndir', copy: 'Kopyala' }
-  }[lang] || { title: 'Kovano Drop', sub: 'Direct Wi-Fi link to PC', sendFiles: '📤 Send Files to PC', pick: 'Tap to choose files', sendTxt: '💬 Send Text to PC', ph: 'Text or link...', send: 'Send', fromPc: '📥 From PC', empty: 'Nothing shared yet', done: 'Sent ✓', dl: 'Download', copy: 'Copy' };
+    ar: { title: 'Kovano Drop', sub: 'متصل مباشرة بكمبيوترك (4G / 5G / Wi-Fi)', sendFiles: '📤 إرسال صور أو ملفات إلى الكمبيوتر', cam: '📷 التقط صورة / فيديو بالكاميرا', pick: '📁 اختر صوراً أو فيديوهات أو أي ملف', sendTxt: '💬 إرسال نص أو رابط إلى الكمبيوتر', ph: 'اكتب نصاً أو الصق رابطاً...', send: 'إرسال للكمبيوتر', fromPc: '📥 ملفات ونصوص من الكمبيوتر', empty: 'لا توجد ملفات من الكمبيوتر بعد', done: 'تم الإرسال بنجاح ✓', dl: 'تحميل', copy: 'نسخ' },
+    en: { title: 'Kovano Drop', sub: 'Connected directly to your PC (4G / 5G / Wi-Fi)', sendFiles: '📤 Send Photos / Files to PC', cam: '📷 Take Photo / Video', pick: '📁 Choose Photos, Videos, or Any File', sendTxt: '💬 Send Text / Link to PC', ph: 'Type text or paste link...', send: 'Send to PC', fromPc: '📥 From PC', empty: 'Nothing shared from PC yet', done: 'Sent successfully ✓', dl: 'Download', copy: 'Copy' },
+    de: { title: 'Kovano Drop', sub: 'Direkt mit deinem PC verbunden (4G / 5G / WLAN)', sendFiles: '📤 Fotos / Dateien an PC senden', cam: '📷 Foto / Video aufnehmen', pick: '📁 Fotos, Videos oder Dateien wählen', sendTxt: '💬 Text / Link an PC senden', ph: 'Text oder Link eingeben...', send: 'An PC senden', fromPc: '📥 Vom PC', empty: 'Noch nichts vom PC geteilt', done: 'Erfolgreich gesendet ✓', dl: 'Laden', copy: 'Kopieren' },
+    fr: { title: 'Kovano Drop', sub: 'Connecté à votre PC (4G / 5G / Wi-Fi)', sendFiles: '📤 Envoyer fichiers vers PC', cam: '📷 Prendre photo / vidéo', pick: '📁 Choisir photos, vidéos ou fichiers', sendTxt: '💬 Envoyer texte / lien', ph: 'Texte ou lien...', send: 'Envoyer', fromPc: '📥 Depuis le PC', empty: 'Rien partagé depuis le PC', done: 'Envoyé ✓', dl: 'Télécharger', copy: 'Copier' },
+    es: { title: 'Kovano Drop', sub: 'Conectado a tu PC (4G / 5G / Wi-Fi)', sendFiles: '📤 Enviar fotos / archivos al PC', cam: '📷 Tomar foto / vídeo', pick: '📁 Elegir fotos, vídeos o archivos', sendTxt: '💬 Enviar texto / enlace', ph: 'Escribe texto o pega un enlace...', send: 'Enviar al PC', fromPc: '📥 Desde el PC', empty: 'Nada compartido aún', done: 'Enviado ✓', dl: 'Descargar', copy: 'Copiar' },
+    it: { title: 'Kovano Drop', sub: 'Collegato al tuo PC (4G / 5G / Wi-Fi)', sendFiles: '📤 Invia foto / file al PC', cam: '📷 Scatta foto / video', pick: '📁 Scegli foto, video o qualsiasi file', sendTxt: '💬 Invia testo / link al PC', ph: 'Scrivi testo o incolla link...', send: 'Invia al PC', fromPc: '📥 Dal PC', empty: 'Nessun file dal PC ancora', done: 'Inviato ✓', dl: 'Scarica', copy: 'Copia' },
+    tr: { title: 'Kovano Drop', sub: 'PC’ye doğrudan bağlı (4G / 5G / Wi-Fi)', sendFiles: '📤 PC’ye Fotoğraf / Dosya Gönder', cam: '📷 Fotoğraf / Video Çek', pick: '📁 Fotoğraf, Video veya Dosya Seç', sendTxt: '💬 PC’ye Metin / Bağlantı Gönder', ph: 'Metin veya bağlantı...', send: 'PC’ye Gönder', fromPc: '📥 PC’den Gelenler', empty: 'Henüz paylaşılan yok', done: 'Gönderildi ✓', dl: 'İndir', copy: 'Kopyala' }
+  }[lang] || { title: 'Kovano Drop', sub: 'Connected to PC', sendFiles: '📤 Send Files to PC', cam: '📷 Take Photo', pick: '📁 Choose Files', sendTxt: '💬 Send Text to PC', ph: 'Text or link...', send: 'Send', fromPc: '📥 From PC', empty: 'Nothing shared yet', done: 'Sent ✓', dl: 'Download', copy: 'Copy' };
 
   return `<!doctype html><html lang="${lang}" dir="${rtl ? 'rtl' : 'ltr'}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
@@ -68,28 +79,33 @@ function phoneHtml(token, lang) {
   .wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
   .top{display:flex;align-items:center;gap:12px;padding:6px 2px}
   .ic{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#8B7CFF,#4F8CFF,#2EE6D6);color:#070916;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex:none}
-  h1{font-size:18px;font-weight:800}.sub{font-size:12px;color:#9EA7C8}
+  h1{font-size:18px;font-weight:800}.sub{font-size:12px;color:#7CEEE4}
   .card{background:#12162C;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 36px rgba(0,0,0,.45)}
   .card h2{font-size:14px;font-weight:700;color:#fff}
-  .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px 14px;border-radius:14px;border:2px dashed rgba(46,230,214,.45);background:rgba(46,230,214,.06);color:#D5FBF6;font-size:13.5px;font-weight:700;cursor:pointer;text-align:center}
+  .pickers{display:grid;grid-template-columns:1fr;gap:8px}
+  .drop{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 14px;border-radius:14px;border:1.5px solid rgba(46,230,214,.45);background:rgba(46,230,214,.09);color:#E5FFF9;font-size:14px;font-weight:700;cursor:pointer;text-align:center}
+  .drop.cam{border-color:rgba(139,124,255,.55);background:rgba(139,124,255,.14);color:#EFEAFF}
   input[type=file]{display:none}
-  textarea{width:100%;min-height:76px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#0B0E1F;color:#fff;padding:10px;font-size:14px;resize:vertical;outline:none}
+  textarea{width:100%;min-height:72px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#0B0E1F;color:#fff;padding:10px;font-size:14px;resize:vertical;outline:none}
   textarea:focus{border-color:#2EE6D6}
   button{height:42px;border-radius:12px;border:0;background:linear-gradient(135deg,#8B7CFF,#4F8CFF,#2EE6D6);color:#070916;font-size:14px;font-weight:800;cursor:pointer}
-  button:disabled{opacity:.5}
   .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;display:none}
   .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8B7CFF,#2EE6D6);transition:width .12s}
   .msg{font-size:12.5px;color:#6EE7B7;min-height:16px;text-align:center;font-weight:700}
-  .item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#0C1023;border:1px solid rgba(255,255,255,.09)}
+  .item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:12px;background:#0C1023;border:1px solid rgba(255,255,255,.09)}
+  .item img.th{width:44px;height:44px;border-radius:9px;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,.16)}
   .item span{font-size:13px;word-break:break-word;flex:1}
-  .item a,.item button.sm{height:32px;padding:0 12px;border-radius:9px;background:rgba(139,124,255,.22);color:#DDE2FF;text-decoration:none;font-size:12px;font-weight:700;display:inline-flex;align-items:center;border:1px solid rgba(139,124,255,.45);flex:none}
+  .item a,.item button.sm{height:34px;padding:0 12px;border-radius:9px;background:rgba(139,124,255,.24);color:#EEF0FF;text-decoration:none;font-size:12px;font-weight:700;display:inline-flex;align-items:center;border:1px solid rgba(139,124,255,.45);flex:none}
   .empty{font-size:12.5px;color:#8D96B8;text-align:center;padding:8px 0}
 </style></head><body>
 <div class="wrap">
   <div class="top"><div class="ic">⚡</div><div><h1>${T.title}</h1><div class="sub">${T.sub}</div></div></div>
   <div class="card">
     <h2>${T.sendFiles}</h2>
-    <label class="drop" for="fIn"><span>📁 ${T.pick}</span><input id="fIn" type="file" multiple></label>
+    <div class="pickers">
+      <label class="drop cam" for="camIn"><span>${T.cam}</span><input id="camIn" type="file" accept="image/*,video/*" capture="environment"></label>
+      <label class="drop" for="fIn"><span>${T.pick}</span><input id="fIn" type="file" multiple></label>
+    </div>
     <div class="bar" id="bar"><i id="barFill"></i></div>
     <div class="msg" id="fMsg"></div>
   </div>
@@ -107,10 +123,10 @@ function phoneHtml(token, lang) {
 <script>
 const TK = ${JSON.stringify(token)};
 const T = ${JSON.stringify(T)};
-const fIn = document.getElementById('fIn'), bar = document.getElementById('bar'), fill = document.getElementById('barFill'), fMsg = document.getElementById('fMsg');
+const bar = document.getElementById('bar'), fill = document.getElementById('barFill'), fMsg = document.getElementById('fMsg');
 
-fIn.onchange = async () => {
-  const files = [...(fIn.files || [])];
+async function uploadList(fileList, inputEl) {
+  const files = [...(fileList || [])];
   if (!files.length) return;
   bar.style.display = 'block';
   let sent = 0;
@@ -131,9 +147,11 @@ fIn.onchange = async () => {
   }
   fill.style.width = '100%';
   fMsg.textContent = T.done + ' (' + sent + ')';
-  fIn.value = '';
+  if (inputEl) inputEl.value = '';
   setTimeout(() => { bar.style.display = 'none'; }, 1200);
-};
+}
+document.getElementById('fIn').onchange = (e) => uploadList(e.target.files, e.target);
+document.getElementById('camIn').onchange = (e) => uploadList(e.target.files, e.target);
 
 document.getElementById('btnTxt').onclick = async () => {
   const v = document.getElementById('txtIn').value.trim();
@@ -153,7 +171,8 @@ async function pollPc() {
     box.innerHTML = '';
     for (const it of items) {
       const row = document.createElement('div'); row.className = 'item';
-      const sp = document.createElement('span'); sp.textContent = it.type === 'file' ? ('📄 ' + it.name) : ('💬 ' + it.text);
+      if (it.thumb) { const im = document.createElement('img'); im.className = 'th'; im.src = it.thumb; row.append(im); }
+      const sp = document.createElement('span'); sp.textContent = it.type === 'file' ? it.name : ('💬 ' + it.text);
       row.append(sp);
       if (it.type === 'file') {
         const a = document.createElement('a'); a.href = '/download/' + encodeURIComponent(it.id) + '?t=' + encodeURIComponent(TK); a.textContent = T.dl;
@@ -174,12 +193,14 @@ setInterval(pollPc, 2500);
 
 module.exports = (ctx) => {
   let server = null;
+  let tunnelProc = null;
   let dropWin = null;
   let token = '';
   let port = 0;
-  let lanIp = '127.0.0.1';
-  const pcItems = [];     // { id, type: 'file'|'text', name, filePath, text, time }
-  const phoneItems = [];  // { id, type: 'file'|'text', name, filePath, text, size, time }
+  let lanUrl = '';
+  let publicUrl = '';
+  const pcItems = [];
+  const phoneItems = [];
 
   function saveDir() {
     const d = path.join(app.getPath('downloads'), 'KovanoDrop');
@@ -187,27 +208,88 @@ module.exports = (ctx) => {
     return d;
   }
 
+  function currentState() {
+    return {
+      url: publicUrl || lanUrl,
+      lanUrl,
+      publicUrl,
+      mode: publicUrl ? 'anywhere' : 'wifi',
+      pcItems,
+      phoneItems
+    };
+  }
+
   function pushUpdate() {
     try {
       if (dropWin && !dropWin.isDestroyed()) {
-        dropWin.webContents.send('drop:update', { pcItems, phoneItems });
+        dropWin.webContents.send('drop:update', currentState());
       }
     } catch {}
   }
 
+  function stopTunnel() {
+    if (tunnelProc) {
+      try { tunnelProc.kill(); } catch {}
+      tunnelProc = null;
+    }
+    publicUrl = '';
+  }
+
   function stopServer() {
+    stopTunnel();
     if (server) {
       try { server.close(); } catch {}
       server = null;
     }
     port = 0;
+    lanUrl = '';
+  }
+
+  function startTunnel(localPort, tk) {
+    stopTunnel();
+    try {
+      const nullDev = process.platform === 'win32' ? 'NUL' : '/dev/null';
+      const p = cp.spawn('ssh', [
+        '-T',
+        '-o', 'StrictHostKeyChecking=no',
+        '-o', `UserKnownHostsFile=${nullDev}`,
+        '-o', 'ServerAliveInterval=25',
+        '-o', 'ConnectTimeout=10',
+        '-R', `80:127.0.0.1:${localPort}`,
+        'nokey@localhost.run',
+        '--', '--output', 'json'
+      ], { windowsHide: true });
+      tunnelProc = p;
+      let buf = '';
+      p.stdout.on('data', (d) => {
+        buf += d.toString('utf8');
+        const lines = buf.split(/\r?\n/);
+        buf = lines.pop() || '';
+        for (const line of lines) {
+          try {
+            const j = JSON.parse(line);
+            const addr = (j && j.data && j.data.address) || (j && j.address);
+            if (addr && !/admin\.localhost\.run/i.test(addr)) {
+              publicUrl = `https://${addr}/?t=${tk}`;
+              pushUpdate();
+            }
+          } catch {}
+        }
+      });
+      p.on('exit', () => {
+        if (tunnelProc === p) { tunnelProc = null; publicUrl = ''; pushUpdate(); }
+      });
+      p.on('error', () => {
+        if (tunnelProc === p) { tunnelProc = null; publicUrl = ''; }
+      });
+    } catch {}
   }
 
   function ensureServer() {
     return new Promise((resolve, reject) => {
-      if (server && port) return resolve({ url: `http://${lanIp}:${port}/?t=${token}`, token, lanIp, port });
+      if (server && port) return resolve(currentState());
       token = crypto.randomBytes(4).toString('hex');
-      lanIp = pickLanIp();
+      const lanIp = pickLanIp();
       server = http.createServer((req, res) => {
         try {
           const u = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -222,7 +304,7 @@ module.exports = (ctx) => {
           }
           if (req.method === 'GET' && u.pathname === '/pc-items') {
             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-            return res.end(JSON.stringify(pcItems.map(({ id, type, name, text }) => ({ id, type, name, text }))));
+            return res.end(JSON.stringify(pcItems.map(({ id, type, name, text, thumb }) => ({ id, type, name, text, thumb }))));
           }
           if (req.method === 'GET' && u.pathname.startsWith('/download/')) {
             const id = decodeURIComponent(u.pathname.slice('/download/'.length));
@@ -244,7 +326,15 @@ module.exports = (ctx) => {
             req.on('data', (chunk) => { bytes += chunk.length; });
             req.pipe(ws);
             ws.on('finish', () => {
-              phoneItems.unshift({ id: crypto.randomBytes(4).toString('hex'), type: 'file', name: path.basename(outPath), filePath: outPath, size: bytes, time: Date.now() });
+              phoneItems.unshift({
+                id: crypto.randomBytes(4).toString('hex'),
+                type: 'file',
+                name: path.basename(outPath),
+                filePath: outPath,
+                size: bytes,
+                thumb: makeThumb(outPath),
+                time: Date.now()
+              });
               if (phoneItems.length > 40) phoneItems.pop();
               pushUpdate();
               res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -279,7 +369,9 @@ module.exports = (ctx) => {
       server.listen(0, '0.0.0.0', () => {
         const addr = server.address();
         port = addr && addr.port ? addr.port : 0;
-        resolve({ url: `http://${lanIp}:${port}/?t=${token}`, token, lanIp, port });
+        lanUrl = `http://${lanIp}:${port}/?t=${token}`;
+        startTunnel(port, token);
+        resolve(currentState());
       });
     });
   }
@@ -291,10 +383,10 @@ module.exports = (ctx) => {
       const lang = (ctx.lang() || 'ar').slice(0, 2);
       const parent = w && w.win && !w.win.isDestroyed() ? w.win : undefined;
       dropWin = new BrowserWindow({
-        width: 780,
-        height: 540,
-        minWidth: 640,
-        minHeight: 460,
+        width: 820,
+        height: 580,
+        minWidth: 680,
+        minHeight: 480,
         parent,
         title: 'Kovano Drop — Phone ↔ PC',
         backgroundColor: '#0E1122',
@@ -313,7 +405,7 @@ module.exports = (ctx) => {
           if (!dropWin || dropWin.isDestroyed() || dropWin.isVisible()) return;
           if (parent && !parent.isDestroyed()) {
             const b = parent.getBounds();
-            dropWin.setPosition(Math.round(b.x + (b.width - 780) / 2), Math.round(b.y + (b.height - 540) / 2));
+            dropWin.setPosition(Math.round(b.x + (b.width - 820) / 2), Math.round(b.y + (b.height - 580) / 2));
           }
           dropWin.show();
         } catch {}
@@ -332,16 +424,32 @@ module.exports = (ctx) => {
   try { ipcMain.removeHandler('drop:open'); } catch {}
   ipcMain.handle('drop:open', (e) => openDrop(ctx.W(e)));
   try { ipcMain.removeHandler('drop:state'); } catch {}
-  ipcMain.handle('drop:state', () => ({ pcItems, phoneItems }));
+  ipcMain.handle('drop:state', () => currentState());
   try { ipcMain.removeHandler('drop:pickFiles'); } catch {}
   ipcMain.handle('drop:pickFiles', async () => {
     const r = await dialog.showOpenDialog(dropWin || undefined, { properties: ['openFile', 'multiSelections'] });
     if (r.canceled || !r.filePaths) return { ok: false };
     for (const fp of r.filePaths) {
-      pcItems.unshift({ id: crypto.randomBytes(4).toString('hex'), type: 'file', name: path.basename(fp), filePath: fp, time: Date.now() });
+      let size = 0;
+      try { size = fs.statSync(fp).size; } catch {}
+      pcItems.unshift({
+        id: crypto.randomBytes(4).toString('hex'),
+        type: 'file',
+        name: path.basename(fp),
+        filePath: fp,
+        size,
+        thumb: makeThumb(fp),
+        time: Date.now()
+      });
     }
     pushUpdate();
     return { ok: true, count: r.filePaths.length };
+  });
+  try { ipcMain.removeHandler('drop:removePcItem'); } catch {}
+  ipcMain.handle('drop:removePcItem', (_e, id) => {
+    const i = pcItems.findIndex(x => x.id === id);
+    if (i >= 0) { pcItems.splice(i, 1); pushUpdate(); }
+    return true;
   });
   try { ipcMain.removeHandler('drop:shareText'); } catch {}
   ipcMain.handle('drop:shareText', (_e, text) => {
