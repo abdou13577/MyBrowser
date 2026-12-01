@@ -1,17 +1,17 @@
 {
-  "version": "5.1.4",
-  "date": "2026-12-01T21:12:00.275Z",
+  "version": "5.2.0",
+  "date": "2026-12-01T21:23:59.802Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "b4264ab7e20c875d654429e8fdc1c3b9650341d9",
+  "ref": "c3ae62b995e663cf3d4312c8dc7c6cc46d31c7d7",
   "notes": {
-    "ar": "الإصدار 5.1.4: إصلاح خطأ فيسبوك (Si è verificato un errore) عند العودة من الفيديوهات والريلز إلى الصفحة الرئيسية — حماية طلبات React/GraphQL الخاصة بفيسبوك من الحظر الشبكي مع الاستمرار في إخفاء المنشورات الممولة (بما فيها Sponsorizzato الإيطالية) بسلاسة تامة!",
-    "en": "Version 5.1.4: Fixed Facebook Home Feed crash (\"Something went wrong\" / \"Si è verificato un errore\") when returning from Videos/Reels — prevents network blocker from breaking Facebook React/GraphQL requests while continuing to hide Sponsored posts cleanly!"
+    "ar": "الإصدار 5.2.0: إصلاح مهم في fbfix.js لمنع إعادة ضبط الحسابات عند التحديث — وإضافة بطاقة حالة الطقس الحية 3D الزجاجية المتناسقة على صفحة البداية بجانب الساعة (تعرض درجة الحرارة والمدينة وحالة الطقس تلقائياً مع تحديث بضغطة واحدة)!",
+    "en": "Version 5.2.0: Critical fix in fbfix.js preventing profile settings overwrite on startup — plus a sleek 3D Glass Live Weather Pill on the Start Page showing real-time temperature, city, and sky condition!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "c72e327aade6706117f8205f31107ea8556c405b58527d700c003b2055e5ab3d",
+      "sha256": "25a528509a26b782e82a50b98e401af1e42d50ca1ca36bb1708508bea2824dd8",
       "size": 1653
     },
     {
@@ -111,8 +111,8 @@
     },
     {
       "path": "src/features/fbfix.js",
-      "sha256": "56153fd6ac9fd5e75cb074715dd8b103185c698d245a0172bb2b0db07e9125b2",
-      "size": 5314
+      "sha256": "c8186442b59db3068c82c936ccc24c14163b6149ac28ee53ab4461f064dcdb5d",
+      "size": 5580
     },
     {
       "path": "src/features/fblogin.js",
@@ -396,13 +396,13 @@
     },
     {
       "path": "src/ui/start.html",
-      "sha256": "4c69677bba08b325b26275dade6266acfaebafea751264f585b17029c1206768",
-      "size": 21172
+      "sha256": "94c098ca34d61e47a8f3883f05180877f5415cd097417cbf707d36fc6864ccd2",
+      "size": 22863
     },
     {
       "path": "src/ui/start.js",
-      "sha256": "4b6a1455bf6e94f7553bb5421d0c01baa72ac307f31adb584ec83eeb8550bdbb",
-      "size": 22117
+      "sha256": "512c73f42bb751353cc582df98e609e6af072759711e510226e069c5c151a181",
+      "size": 26183
     },
     {
       "path": "src/ui/welcome.html",
