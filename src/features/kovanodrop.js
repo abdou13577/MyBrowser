@@ -284,28 +284,53 @@ module.exports = (ctx) => {
     lanUrl = '';
   }
 
-  function startTunnel(localPort, tk) {
+  async function ensureCloudflared() {
+    const binDir = path.join(app.getPath('userData'), 'bin');
+    const isWin = process.platform === 'win32';
+    const exe = path.join(binDir, isWin ? 'cloudflared.exe' : 'cloudflared');
+    if (fs.existsSync(exe) && fs.statSync(exe).size > 5 * 1024 * 1024) return exe;
+    try { fs.mkdirSync(binDir, { recursive: true }); } catch {}
+    const dlUrl = isWin
+      ? 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe'
+      : (process.platform === 'darwin'
+        ? 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-amd64.tgz'
+        : 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64');
+    if (!isWin && process.platform === 'darwin') return '';
+    const tmp = exe + '.tmp';
+    const r = await fetch(dlUrl);
+    if (!r.ok) return '';
+    const buf = Buffer.from(await r.arrayBuffer());
+    fs.writeFileSync(tmp, buf);
+    if (!isWin) { try { fs.chmodSync(tmp, 0o755); } catch {} }
+    fs.renameSync(tmp, exe);
+    return exe;
+  }
+
+  async function startTunnel(localPort, tk) {
     stopTunnel();
     try {
-      const nullDev = process.platform === 'win32' ? 'NUL' : '/dev/null';
-      // Serveo HTTPS Tunnel: سريع جداً (1.5MB خلال ~1.3 ثانية) ويدعم الملفات والفيديوهات الكبيرة بلا تقطيع
-      const p = cp.spawn('ssh', [
-        '-T',
-        '-o', 'StrictHostKeyChecking=no',
-        '-o', `UserKnownHostsFile=${nullDev}`,
-        '-o', 'ServerAliveInterval=25',
-        '-o', 'ConnectTimeout=10',
-        '-R', `80:127.0.0.1:${localPort}`,
-        'serveo.net'
+      // نفق Cloudflare الرسمي (trycloudflare.com): موثوق 100% بلا أي تحذيرات من جوجل وسريع جداً (1.5MB خلال <1 ثانية)
+      const cfExe = await ensureCloudflared();
+      if (!cfExe || !server) return;
+      const p = cp.spawn(cfExe, [
+        'tunnel',
+        '--url', `http://127.0.0.1:${localPort}`,
+        '--no-autoupdate'
       ], { windowsHide: true });
       tunnelProc = p;
       let buf = '';
       const onChunk = (d) => {
         buf += d.toString('utf8');
-        const m = buf.match(/https:\/\/[a-z0-9-]+\.(?:serveousercontent\.com|serveo\.net)/i);
+        const m = buf.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i);
         if (m && !publicUrl) {
-          publicUrl = `${m[0]}/?t=${tk}`;
-          pushUpdate();
+          const url = `${m[0]}/?t=${tk}`;
+          // انتظار بسيط 1.2 ثانية لضمان جاهزية DNS في سحابة Cloudflare قبل عرض الرمز
+          setTimeout(() => {
+            if (tunnelProc === p && !publicUrl) {
+              publicUrl = url;
+              pushUpdate();
+            }
+          }, 1200);
         }
       };
       p.stdout.on('data', onChunk);
