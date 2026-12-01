@@ -1,17 +1,17 @@
 {
-  "version": "4.9.2",
-  "date": "2026-12-01T01:25:15.375Z",
+  "version": "5.0.0",
+  "date": "2026-12-01T11:07:43.138Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "3ddef855f3c112a17b4231be2b7ef8a5f1d8bff3",
+  "ref": "5d993693ae9155f7c5817fbebf972e472dce26ca",
   "notes": {
-    "ar": "الإصدار 4.9.2: ترقية نفق Kovano Drop إلى سحابة Cloudflare الرسمية الموثوقة (trycloudflare.com) — صفر تحذيرات أمان من جوجل أو كروم على الهاتف، وسرعة نقل فائقة (أقل من ثانية لكل 1.5 ميجابايت) عبر 4G و5G وأي Wi-Fi!",
-    "en": "Version 4.9.2: Upgraded Kovano Drop to official trusted Cloudflare HTTPS Tunnels (trycloudflare.com) — zero Google Safe Browsing warnings on mobile and blazing-fast transfers (<1s per 1.5MB) over 4G, 5G, or any Wi-Fi!"
+    "ar": "الإصدار 5.0.0: إضافة زر تسجيل الدخول الرسمي بحساب Google (OAuth 2.0 + PKCE) داخل قائمة الحساب في Kovano — يفتح صفحة جوجل الرسمية بدون أي منع ويستقبل اسمك وبريدك وصورتك الشخصية تلقائياً مثل VS Code وFigma، مع نافذة إعداد سريعة لمرة واحدة تحفظ بياناتك محلياً بأمان تام!",
+    "en": "Version 5.0.0: Official Google Sign-In (RFC 8252 OAuth 2.0 + PKCE) added to Kovano Profile Menu — signs in through Google's official consent flow with zero blocks, automatically importing your Google Name, Email & Avatar, with a clean one-time local setup dialog!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "0ded9343df387399f5ce589583735ad41cb9b0f01a0510ac1b8359a385210368",
+      "sha256": "d6ca6cc8d3e8c64d3bfe2baace63191e2dc2e561a97f759e60c0b005f62ea2e3",
       "size": 1653
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "path": "src/features/appicon.js",
-      "sha256": "69465db0ddaf9040c40d1c97d18133b2d22fa747560ac56359d1c5a37727c5b9",
-      "size": 9048
+      "sha256": "775a536fe0df182882c723940a27b99e09877e99983261ae02d34e2aad28f99e",
+      "size": 9141
     },
     {
       "path": "src/features/apps.js",
@@ -148,6 +148,11 @@
       "path": "src/features/glogin.js",
       "sha256": "a2f1f8dd7fb7fbaf79c31de52b821e2f6e9861b888fb838f2ca35900b3f2e2ec",
       "size": 15004
+    },
+    {
+      "path": "src/features/googleoauth.js",
+      "sha256": "9ead460d0e656c7de665b14e32943f7a5ab0bec9cbd9ad3f9061904691402677",
+      "size": 15170
     },
     {
       "path": "src/features/guestfix.js",
@@ -306,8 +311,8 @@
     },
     {
       "path": "src/preload.js",
-      "sha256": "59377dc363bd4d4598639f59782a7ba6b8a1c1eb8afea1cc65e1a631bc146969",
-      "size": 8833
+      "sha256": "fd0f33964ced76d2b0631c392644cf41cfc4c6ccc10a1927e2bfde85403627b0",
+      "size": 9097
     },
     {
       "path": "src/ui/backup.html",
@@ -343,6 +348,11 @@
       "path": "src/ui/focusguard.html",
       "sha256": "87a8b43d41456ae4083ef9386f4feca94c1b02cf922911ac34c4b7067ea1c170",
       "size": 5623
+    },
+    {
+      "path": "src/ui/google-setup.html",
+      "sha256": "9253228d3aab8558588430473cc1ac42c3bca97edb2611c34d491858a3e66b7d",
+      "size": 7980
     },
     {
       "path": "src/ui/history.html",
