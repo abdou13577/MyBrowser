@@ -1,17 +1,17 @@
 {
-  "version": "5.0.1",
-  "date": "2026-12-01T11:13:16.286Z",
+  "version": "5.0.2",
+  "date": "2026-12-01T11:39:20.191Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "72e2d0e00f022928af84878aaca496643948fdd2",
+  "ref": "75bbee3f44e7fbd65af8366d1e334f7eccb85f67",
   "notes": {
-    "ar": "الإصدار 5.0.1: إصلاح ربط زر «تسجيل الدخول بحساب Google» داخل نافذة إضافة حساب ليفتح تدفق Google OAuth 2.0 الرسمي مباشرة بدلاً من صفحة Microsoft!",
-    "en": "Version 5.0.1: Fixed the Google Sign-In button inside Add Account so it launches the official Google OAuth 2.0 flow directly instead of opening Microsoft!"
+    "ar": "الإصدار 5.0.2: دعم ملف إعداد Google OAuth المحلي المدمج (oauth.local.json) لتسجيل الدخول بضغطة واحدة دون إظهار أي نافذة إعداد في حزم متجر مايكروسوفت، مع حماية كاملة للمفاتيح السرية بعيداً عن GitHub!",
+    "en": "Version 5.0.2: Added support for bundled local Google OAuth config (oauth.local.json) for 1-click Google Sign-In in Microsoft Store builds while keeping all secrets safely out of public GitHub!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "011fb3d2e85e891edcf526d825fd423772579d5b37d94704d45db50c737b2791",
+      "sha256": "f5d6795724c7da36c9b0362f8d14cdecd066d914e4b569984e761d5516dfc4cf",
       "size": 1653
     },
     {
@@ -151,8 +151,8 @@
     },
     {
       "path": "src/features/googleoauth.js",
-      "sha256": "9ead460d0e656c7de665b14e32943f7a5ab0bec9cbd9ad3f9061904691402677",
-      "size": 15170
+      "sha256": "b2103e030086c1896c2fb5ad8a6b96f866de15e2b467a318fc61a5a798bd1180",
+      "size": 15751
     },
     {
       "path": "src/features/guestfix.js",
