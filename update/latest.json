@@ -1,17 +1,17 @@
 {
-  "version": "5.1.0",
-  "date": "2026-12-01T12:09:44.226Z",
+  "version": "5.1.1",
+  "date": "2026-12-01T12:13:25.139Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "5e25a2f979069709a3d6ad17610b60a839c6d9aa",
+  "ref": "2adf306e1edf95fee82531cf1963c9e1f770b0ff",
   "notes": {
-    "ar": "الإصدار 5.1.0: نافذة اختيار ثنائية عند إضافة حساب جديد (تسجيل الدخول بحساب Google أو Microsoft بوضوح تام) — معالج الإعداد الأولي الاحترافي عند أول تشغيل للمستخدمين الجدد (اختيار الحساب أو المتابعة بدون حساب، اختيار محرك البحث Google / DuckDuckGo / Bing / Brave، تفعيل حاجب الإعلانات والترجمة والسرعة) — وجاهزية كاملة لدمج تسجيل الدخول بحساب Google بضغطة واحدة في حزمة متجر مايكروسوفت!",
-    "en": "Version 5.1.0: Dual Google / Microsoft Add-Account Choice Modal — Chrome/Firefox-style First-Run Welcome & Setup Wizard for new users (Account or Local Profile, Default Search Engine: Google / DuckDuckGo / Bing / Brave, Ad-Blocker, Auto-Translate & SpeedBoost) — Ready for 1-click Google Sign-In in Microsoft Store builds!"
+    "ar": "الإصدار 5.1.1: إصلاح اختفاء المتصفح عند الضغط على «إضافة حساب جديد» من شاشة اختيار الحساب — الآن تفتح نافذة اختيار Google / Microsoft بسلاسة وتُبقي المتصفح يعمل دائماً حتى لو ضغطت إلغاء!",
+    "en": "Version 5.1.1: Fixed browser exiting when clicking Add Account from the Account Chooser — the Google / Microsoft choice dialog now opens smoothly and gracefully restores the browser if cancelled!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "93ebcd66b9c21cba550b55594502255e0d747db355576f3540b1ba3a0446ea8f",
+      "sha256": "abeaf0fcf5b81950309c6cdec97d9781a59d6ae3c3d4ef71202a3ee9427cf360",
       "size": 1653
     },
     {
@@ -66,8 +66,8 @@
     },
     {
       "path": "src/features/chooser.js",
-      "sha256": "008dbc775334bc99b6985b17a3c8aaee690d9476c5d1ad86fba4cb101375b1f8",
-      "size": 4365
+      "sha256": "c9f1e88f4da65185e096bd1d40c0c57fe967fd86bc68419e35be7fb42a91158a",
+      "size": 4515
     },
     {
       "path": "src/features/cleanlink.js",
@@ -146,8 +146,8 @@
     },
     {
       "path": "src/features/glogin.js",
-      "sha256": "6aa0df255fcb8a80c5772d4100cf18514b39876a04afc8bf359cc3e56fd2be02",
-      "size": 17474
+      "sha256": "3289ad7df382fe66c01d4012edd20346a0cce904d6103616e09feb7fc635671e",
+      "size": 17981
     },
     {
       "path": "src/features/googleoauth.js",
