@@ -57,9 +57,17 @@ module.exports = (ctx) => {
     resolve(id); closeChooser(); return true;
   });
   ipcMain.handle('chooser:guest', () => { picked = true; if (ctx.openGuestWindow) ctx.openGuestWindow(); else ctx.createWindow('__guest__', { guest: true }); resolve(null); closeChooser(); return true; });
+  ctx.resolveHiddenChooser = resolve;
+  ctx.revealHiddenChooser = revealHidden;
+
   ipcMain.handle('chooser:add', () => {
     picked = true;
-    const nw = ctx.addNativeProfile ? ctx.addNativeProfile(null) : ctx.openProfileWindow(ctx.settings.activeProfile);
+    if (ctx.addNativeProfile) {
+      ctx.addNativeProfile(null);
+      closeChooser();
+      return { ok: true };
+    }
+    const nw = ctx.openProfileWindow(ctx.settings.activeProfile);
     resolve(nw && nw.profileId ? nw.profileId : null); closeChooser(); return { ok: true };
   });
 

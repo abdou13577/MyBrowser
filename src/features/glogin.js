@@ -202,6 +202,7 @@ module.exports = (ctx) => {
 
     const nw = ctx.openProfileWindow ? ctx.openProfileWindow(id) : ctx.createWindow(id);
     if (nw) {
+      try { ctx.resolveHiddenChooser && ctx.resolveHiddenChooser(id); } catch {}
       if (nw.win && !nw.win.isDestroyed()) {
         nw.win.once('closed', () => {
           const cur = (ctx.settings.profiles || []).find(x => x.id === id);
@@ -273,19 +274,28 @@ module.exports = (ctx) => {
     };
     addModal.once('ready-to-show', showNow);
     setTimeout(showNow, 250);
+    let pickedProvider = false;
     addModal.on('closed', () => {
       addModal = null;
-      setTimeout(() => {
-        if (!ctx.windows || ctx.windows.size === 0) {
-          try { ctx.openProfileWindow && ctx.openProfileWindow(ctx.settings.activeProfile); } catch {}
-        }
-      }, 200);
+      if (!pickedProvider) {
+        setTimeout(() => {
+          try {
+            const hasVisible = [...(ctx.windows || [])].some(x => x && x.win && !x.win.isDestroyed() && x.win.isVisible());
+            if (!hasVisible) {
+              if (ctx.revealHiddenChooser) ctx.revealHiddenChooser();
+              else if (ctx.openProfileWindow) ctx.openProfileWindow(ctx.settings.activeProfile);
+            }
+          } catch {}
+        }, 150);
+      }
     });
+    addModal.__markPicked = () => { pickedProvider = true; };
     return null;
   }
 
   try { ipcMain.removeHandler('accounts:addChoice'); } catch {}
   ipcMain.handle('accounts:addChoice', (_e, provider) => {
+    try { if (addModal && addModal.__markPicked) addModal.__markPicked(); } catch {}
     createNewProfileAndSignIn(provider === 'google' ? 'google' : 'microsoft');
     return { ok: true };
   });
