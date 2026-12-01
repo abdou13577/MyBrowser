@@ -1,17 +1,17 @@
 {
-  "version": "5.1.1",
-  "date": "2026-12-01T12:13:25.139Z",
+  "version": "5.1.2",
+  "date": "2026-12-01T12:53:45.286Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "2adf306e1edf95fee82531cf1963c9e1f770b0ff",
+  "ref": "b8c2367f3d54efd5c92a259b1bbb97d3b33da555",
   "notes": {
-    "ar": "الإصدار 5.1.1: إصلاح اختفاء المتصفح عند الضغط على «إضافة حساب جديد» من شاشة اختيار الحساب — الآن تفتح نافذة اختيار Google / Microsoft بسلاسة وتُبقي المتصفح يعمل دائماً حتى لو ضغطت إلغاء!",
-    "en": "Version 5.1.1: Fixed browser exiting when clicking Add Account from the Account Chooser — the Google / Microsoft choice dialog now opens smoothly and gracefully restores the browser if cancelled!"
+    "ar": "الإصدار 5.1.2: ترقية الوضع الداكن الذكي (Smart Dark Mode) ليستخدم محرك Chromium Blink الأصلي (Auto Dark Mode Engine) بدلاً من فلتر CSS — نصوص حادة 100% بدون أي ضبابية، وألوان طبيعية وزاهية للأزرار والصور والأيقونات!",
+    "en": "Version 5.1.2: Upgraded Smart Dark Mode to native Chromium Blink Auto Dark Mode engine — razor-sharp text with zero blur/haze and rich, natural colors for buttons, icons, and photos!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "abeaf0fcf5b81950309c6cdec97d9781a59d6ae3c3d4ef71202a3ee9427cf360",
+      "sha256": "61c41bc44046b49d93cbd3ebb9550e4e0069295eeb0abda8f06dc442cdb89f5d",
       "size": 1653
     },
     {
@@ -221,8 +221,8 @@
     },
     {
       "path": "src/features/smartdark.js",
-      "sha256": "63c53fc8a70155098e09b15628679c2b312d13b1b9349ccdad06555aadc9e3c7",
-      "size": 3687
+      "sha256": "1cf5e0bf74962aff0de102b187138aeb52eaf75de962eacc185b2bcb3f163f39",
+      "size": 5339
     },
     {
       "path": "src/features/smartselect.js",
