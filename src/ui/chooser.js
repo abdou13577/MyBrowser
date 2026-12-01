@@ -48,9 +48,28 @@ function render(data) {
   });
 }
 
-async function pick(id) { if (busy) return; busy = true; await window.chooser.open(id); }
-$('#guestBtn').onclick = async () => { if (busy) return; busy = true; await window.chooser.guest(); };
-$('#addBtn').onclick = async () => { if (busy) return; const r = await window.chooser.add(); if (r && r.ok) $('#msg').textContent = L.signingIn; };
+async function pick(id) {
+  if (busy) return;
+  busy = true;
+  try {
+    const ok = await window.chooser.open(id);
+    if (!ok) { busy = false; load(); }
+  } catch { busy = false; }
+}
+$('#guestBtn').onclick = async () => {
+  if (busy) return;
+  busy = true;
+  try { await window.chooser.guest(); } catch { busy = false; }
+};
+$('#addBtn').onclick = async () => {
+  if (busy) return;
+  busy = true;
+  try {
+    const r = await window.chooser.add();
+    if (r && r.ok) $('#msg').textContent = L.signingIn;
+    else busy = false;
+  } catch { busy = false; }
+};
 $('#closeBtn').onclick = () => window.close();
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.close(); });
 

@@ -42,7 +42,13 @@ module.exports = (ctx) => {
     }
   }
 
-  ipcMain.handle('chooser:get', () => ({ profiles: profiles().map(pub), appName: 'Kovano', lang: ctx.lang(), rtl: ctx.isRTL() }));
+  const visibleProfiles = () => {
+    const all = profiles();
+    const real = all.filter(p => p && !p._pending && (p.email || (p.accounts && p.accounts.length)));
+    return real.length ? real : all;
+  };
+
+  ipcMain.handle('chooser:get', () => ({ profiles: visibleProfiles().map(pub), appName: 'Kovano', lang: ctx.lang(), rtl: ctx.isRTL() }));
   ipcMain.handle('chooser:open', (_e, id) => {
     if (!profiles().find(p => p.id === id)) return false;
     picked = true;

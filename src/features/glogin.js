@@ -143,7 +143,8 @@ module.exports = (ctx) => {
     try { ctx.sendProfiles && ctx.sendProfiles(); } catch {}
   }
 
-  app.whenReady().then(() => { setTimeout(pruneEmptyProfiles, 2200); });
+  try { pruneEmptyProfiles(); } catch {}
+  app.whenReady().then(() => { setTimeout(pruneEmptyProfiles, 1500); });
 
   function attachMsIdentityCapture(w, wc) {
     if (!wc || wc.__kovMsHooked) return;
