@@ -25,6 +25,81 @@ const tick = () => {
 };
 tick(); setInterval(tick, 10000);
 
+// ===== بطاقة حالة الطقس الحية المتناسقة مع صفحة البداية (Open-Meteo بدون مفتاح + كاش 20 دقيقة) =====
+(() => {
+  const WX_KEY = 'kovano.weather.v1';
+  const pill = document.getElementById('wxPill');
+  if (!pill) return;
+  const icEl = document.getElementById('wxIc');
+  const tmpEl = document.getElementById('wxTemp');
+  const cityEl = document.getElementById('wxCity');
+  const descEl = document.getElementById('wxDesc');
+
+  const WDESC = {
+    ar: { clear: 'صافٍ', partly: 'غائم جزئياً', cloudy: 'غائم', fog: 'ضباب', rain: 'ممطر', snow: 'ثلوج', storm: 'عاصفة' },
+    en: { clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Storm' },
+    de: { clear: 'Klar', partly: 'Teils bewölkt', cloudy: 'Bewölkt', fog: 'Nebel', rain: 'Regen', snow: 'Schnee', storm: 'Gewitter' },
+    fr: { clear: 'Clair', partly: 'Peu nuageux', cloudy: 'Nuageux', fog: 'Brouillard', rain: 'Pluie', snow: 'Neige', storm: 'Orage' },
+    es: { clear: 'Despejado', partly: 'Parcialmente nublado', cloudy: 'Nublado', fog: 'Niebla', rain: 'Lluvia', snow: 'Nieve', storm: 'Tormenta' },
+    it: { clear: 'Sereno', partly: 'Poco nuvoloso', cloudy: 'Nuvoloso', fog: 'Nebbia', rain: 'Pioggia', snow: 'Neve', storm: 'Temporale' },
+    tr: { clear: 'Açık', partly: 'Parçalı bulutlu', cloudy: 'Bulutlu', fog: 'Sisli', rain: 'Yağmurlu', snow: 'Karlı', storm: 'Fırtına' }
+  }[code] || { clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Storm' };
+
+  function mapWmo(wmo, isDay) {
+    if (wmo === 0) return [isDay ? '☀️' : '🌙', WDESC.clear];
+    if (wmo <= 2) return [isDay ? '⛅' : '☁️', WDESC.partly];
+    if (wmo === 3) return ['☁️', WDESC.cloudy];
+    if (wmo === 45 || wmo === 48) return ['🌫️', WDESC.fog];
+    if ((wmo >= 51 && wmo <= 67) || (wmo >= 80 && wmo <= 82)) return ['🌧️', WDESC.rain];
+    if ((wmo >= 71 && wmo <= 77) || (wmo >= 85 && wmo <= 86)) return ['❄️', WDESC.snow];
+    if (wmo >= 95) return ['⛈️', WDESC.storm];
+    return ['⛅', WDESC.partly];
+  }
+
+  function showWx(d) {
+    if (!d || typeof d.temp !== 'number') return;
+    const [ic, label] = mapWmo(d.wmo || 0, d.isDay !== 0);
+    icEl.textContent = ic;
+    tmpEl.textContent = Math.round(d.temp) + '°C';
+    cityEl.textContent = d.city || '';
+    descEl.textContent = label;
+    pill.title = (d.city ? d.city + ' · ' : '') + Math.round(d.temp) + '°C ' + label;
+    pill.hidden = false;
+  }
+
+  async function fetchWx(force) {
+    try {
+      if (!force) {
+        const cached = JSON.parse(localStorage.getItem(WX_KEY) || 'null');
+        if (cached && Date.now() - cached.ts < 20 * 60 * 1000) {
+          showWx(cached);
+          return;
+        }
+        if (cached) showWx(cached);
+      }
+      let lat = null, lon = null, city = '';
+      try {
+        const g1 = await fetch('https://ipwho.is/?fields=latitude,longitude,city', { cache: 'no-store' }).then(r => r.json());
+        if (g1 && g1.latitude != null) { lat = g1.latitude; lon = g1.longitude; city = g1.city || ''; }
+      } catch {}
+      if (lat == null) {
+        const g2 = await fetch('https://ipapi.co/json/', { cache: 'no-store' }).then(r => r.json());
+        if (g2 && g2.latitude != null) { lat = g2.latitude; lon = g2.longitude; city = g2.city || ''; }
+      }
+      if (lat == null || lon == null) return;
+      const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day`, { cache: 'no-store' }).then(r => r.json());
+      const cur = wRes && wRes.current;
+      if (!cur || typeof cur.temperature_2m !== 'number') return;
+      const data = { temp: cur.temperature_2m, wmo: cur.weather_code, isDay: cur.is_day, city, ts: Date.now() };
+      try { localStorage.setItem(WX_KEY, JSON.stringify(data)); } catch {}
+      showWx(data);
+    } catch {}
+  }
+
+  pill.onclick = () => fetchWx(true);
+  fetchWx(false);
+})();
+
 const KEY = 'zaki.tiles.v1';
 const DEFAULTS = [
   { name: 'YouTube', url: 'https://www.youtube.com' },

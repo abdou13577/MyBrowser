@@ -81,14 +81,20 @@ const FAST_INSTAGRAM_ADS = `(() => {
 })();`;
 
 module.exports = (ctx) => {
-  // 1) منع حاجب الشبكة (Ghostery) من كسر طلبات React/GraphQL الخاصة بفيسبوك عند التنقل بين الفيديوهات والرئيسية
-  try {
-    if (!ctx.settings.siteModes || typeof ctx.settings.siteModes !== 'object') ctx.settings.siteModes = {};
-    if (!ctx.settings.siteModes['facebook.com']) {
-      ctx.settings.siteModes['facebook.com'] = 'off';
-      ctx.saveSettings();
-    }
-  } catch {}
+  // 1) منع حاجب الشبكة (Ghostery) من كسر طلبات React/GraphQL الخاصة بفيسبوك
+  // مهم جداً: نؤخر الحفظ إلى ما بعد جاهزية التطبيق وتحميل settings.json بالكامل حتى لا يُكتب فوق الحسابات المحفوظة!
+  app.whenReady().then(() => {
+    setTimeout(() => {
+      try {
+        if (!ctx.settings) return;
+        if (!ctx.settings.siteModes || typeof ctx.settings.siteModes !== 'object') ctx.settings.siteModes = {};
+        if (!ctx.settings.siteModes['facebook.com']) {
+          ctx.settings.siteModes['facebook.com'] = 'off';
+          ctx.saveSettings();
+        }
+      } catch {}
+    }, 2500);
+  });
 
   if (ctx && ctx.inj && ctx.inj.ADS_SCRIPT) {
     ctx.inj.ADS_SCRIPT.facebook = FAST_FACEBOOK_ADS;

@@ -58,6 +58,27 @@
   .wp-trigger:active { transform: translateY(0) scale(.96); }
   .wp-trigger svg { width: 16px; height: 16px; fill: none; stroke: #B8B2FF; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
+  /* بطاقة الطقس الحية 3D الزجاجية المتناسقة في الزاوية المقابلة لزر الخلفيات */
+  .wx-pill {
+    position: fixed; top: 18px; inset-inline-start: 20px; z-index: 25;
+    height: 38px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px; font: 600 12.5px/1 inherit; color: #EEF0FF;
+    border: 1px solid rgba(255, 255, 255, .18);
+    background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(14,17,36,.72));
+    box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 1.5px 0 rgba(255,255,255,.28);
+    backdrop-filter: blur(22px) saturate(160%);
+    transition: transform .16s cubic-bezier(.2,.9,.3,1), border-color .16s, background .16s, opacity .2s;
+  }
+  .wx-pill:hover { transform: translateY(-2px); border-color: rgba(46,230,214,.62); background: linear-gradient(180deg, rgba(46,230,214,.24), rgba(16,20,44,.82)); }
+  .wx-pill:active { transform: translateY(0) scale(.97); }
+  .wx-pill[hidden] { display: none; }
+  .wx-ic { font-size: 16px; line-height: 1; }
+  .wx-temp { font-weight: 800; color: #fff; direction: ltr; }
+  .wx-sep { opacity: .35; }
+  .wx-city { color: #CBD3F2; max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wx-desc { color: #8CECE3; font-size: 11.5px; }
+  @media (max-width: 600px) { .wx-desc { display: none; } }
+
   /* لوحة استوديو الخلفيات الزجاجية 3D */
   #wpBackdrop { position: fixed; inset: 0; z-index: 40; background: rgba(4, 6, 16, .48); backdrop-filter: blur(4px); }
   #wpDrawer {
@@ -281,6 +302,14 @@
 <body>
   <div id="wpBg"></div>
   <div id="wpDim"></div>
+
+  <button class="wx-pill" id="wxPill" type="button" hidden>
+    <span class="wx-ic" id="wxIc">⛅</span>
+    <span class="wx-temp" id="wxTemp">--°</span>
+    <span class="wx-sep">·</span>
+    <span class="wx-city" id="wxCity"></span>
+    <span class="wx-desc" id="wxDesc"></span>
+  </button>
 
   <button class="wp-trigger" id="wpOpenBtn" type="button">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
