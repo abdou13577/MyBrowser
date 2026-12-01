@@ -1,17 +1,17 @@
 {
-  "version": "5.0.3",
-  "date": "2026-12-01T11:54:22.264Z",
+  "version": "5.1.0",
+  "date": "2026-12-01T12:09:44.226Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "d98204433cd8bb45910e73f7b60dd0c5868a1212",
+  "ref": "5e25a2f979069709a3d6ad17610b60a839c6d9aa",
   "notes": {
-    "ar": "الإصدار 5.0.3: إصلاح تجمّد شاشة اختيار الحساب (Scegli un account) عند النقر على الإيميلات أو زر إضافة حساب، وإخفاء أي حساب فارغ مؤقت مثل Kovano 3 نهائياً من شاشة اختيار الحساب!",
-    "en": "Version 5.0.3: Fixed Account Chooser freeze when clicking accounts or Add Account, and permanently hid abandoned/pending empty profiles (like Kovano 3) from the Account Chooser!"
+    "ar": "الإصدار 5.1.0: نافذة اختيار ثنائية عند إضافة حساب جديد (تسجيل الدخول بحساب Google أو Microsoft بوضوح تام) — معالج الإعداد الأولي الاحترافي عند أول تشغيل للمستخدمين الجدد (اختيار الحساب أو المتابعة بدون حساب، اختيار محرك البحث Google / DuckDuckGo / Bing / Brave، تفعيل حاجب الإعلانات والترجمة والسرعة) — وجاهزية كاملة لدمج تسجيل الدخول بحساب Google بضغطة واحدة في حزمة متجر مايكروسوفت!",
+    "en": "Version 5.1.0: Dual Google / Microsoft Add-Account Choice Modal — Chrome/Firefox-style First-Run Welcome & Setup Wizard for new users (Account or Local Profile, Default Search Engine: Google / DuckDuckGo / Bing / Brave, Ad-Blocker, Auto-Translate & SpeedBoost) — Ready for 1-click Google Sign-In in Microsoft Store builds!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "9e750472135445d84a4ea78e60f117f4d5dc7cf9795569e586b8fa0e4989a693",
+      "sha256": "93ebcd66b9c21cba550b55594502255e0d747db355576f3540b1ba3a0446ea8f",
       "size": 1653
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "path": "src/features/appicon.js",
-      "sha256": "775a536fe0df182882c723940a27b99e09877e99983261ae02d34e2aad28f99e",
-      "size": 9141
+      "sha256": "7292aaf5b82b879a8f40c50dbdebab5480bb2579cb8cec97038ccee1bba3aa7f",
+      "size": 9232
     },
     {
       "path": "src/features/apps.js",
@@ -146,8 +146,8 @@
     },
     {
       "path": "src/features/glogin.js",
-      "sha256": "2aa70247f48ba9ac0e74a5bc60e0ddab18e7cb91917576173a6d92e4323ad281",
-      "size": 15365
+      "sha256": "6aa0df255fcb8a80c5772d4100cf18514b39876a04afc8bf359cc3e56fd2be02",
+      "size": 17474
     },
     {
       "path": "src/features/googleoauth.js",
@@ -178,6 +178,11 @@
       "path": "src/features/omnibox.js",
       "sha256": "7ae791add484aaed9b026531871a8ac62800480c006316ac25707f836eb64425",
       "size": 10373
+    },
+    {
+      "path": "src/features/onboarding.js",
+      "sha256": "a90487f38632f7355b6c55b921142a0b3f18adb2473a6880e933e742936594aa",
+      "size": 4509
     },
     {
       "path": "src/features/pagewatch.js",
@@ -311,8 +316,13 @@
     },
     {
       "path": "src/preload.js",
-      "sha256": "fd0f33964ced76d2b0631c392644cf41cfc4c6ccc10a1927e2bfde85403627b0",
-      "size": 9097
+      "sha256": "fc0f1ce4dcc04f50f731be2da4b56534efe7be6d8335154161c9b4e0621e8662",
+      "size": 9237
+    },
+    {
+      "path": "src/ui/add-account.html",
+      "sha256": "19a2c7c362ceeeb92d1bd22c2b5a1ca643a0e77722d19f63e564f2049c364eab",
+      "size": 7567
     },
     {
       "path": "src/ui/backup.html",
@@ -393,6 +403,11 @@
       "path": "src/ui/start.js",
       "sha256": "4b6a1455bf6e94f7553bb5421d0c01baa72ac307f31adb584ec83eeb8550bdbb",
       "size": 22117
+    },
+    {
+      "path": "src/ui/welcome.html",
+      "sha256": "d86d276418289295803e3a5db961399994b0a021870114116c0a4027f2c0278d",
+      "size": 17374
     },
     {
       "path": "src/ui/workspaces.html",
