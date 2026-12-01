@@ -1,17 +1,17 @@
 {
-  "version": "5.0.0",
-  "date": "2026-12-01T11:07:43.138Z",
+  "version": "5.0.1",
+  "date": "2026-12-01T11:13:16.286Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "5d993693ae9155f7c5817fbebf972e472dce26ca",
+  "ref": "72e2d0e00f022928af84878aaca496643948fdd2",
   "notes": {
-    "ar": "الإصدار 5.0.0: إضافة زر تسجيل الدخول الرسمي بحساب Google (OAuth 2.0 + PKCE) داخل قائمة الحساب في Kovano — يفتح صفحة جوجل الرسمية بدون أي منع ويستقبل اسمك وبريدك وصورتك الشخصية تلقائياً مثل VS Code وFigma، مع نافذة إعداد سريعة لمرة واحدة تحفظ بياناتك محلياً بأمان تام!",
-    "en": "Version 5.0.0: Official Google Sign-In (RFC 8252 OAuth 2.0 + PKCE) added to Kovano Profile Menu — signs in through Google's official consent flow with zero blocks, automatically importing your Google Name, Email & Avatar, with a clean one-time local setup dialog!"
+    "ar": "الإصدار 5.0.1: إصلاح ربط زر «تسجيل الدخول بحساب Google» داخل نافذة إضافة حساب ليفتح تدفق Google OAuth 2.0 الرسمي مباشرة بدلاً من صفحة Microsoft!",
+    "en": "Version 5.0.1: Fixed the Google Sign-In button inside Add Account so it launches the official Google OAuth 2.0 flow directly instead of opening Microsoft!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "d6ca6cc8d3e8c64d3bfe2baace63191e2dc2e561a97f759e60c0b005f62ea2e3",
+      "sha256": "011fb3d2e85e891edcf526d825fd423772579d5b37d94704d45db50c737b2791",
       "size": 1653
     },
     {
@@ -146,8 +146,8 @@
     },
     {
       "path": "src/features/glogin.js",
-      "sha256": "a2f1f8dd7fb7fbaf79c31de52b821e2f6e9861b888fb838f2ca35900b3f2e2ec",
-      "size": 15004
+      "sha256": "dccd1a0748737098af2ac260bab2f1c1af9ff4ce28e19eb743d08b69b8f2acaf",
+      "size": 15324
     },
     {
       "path": "src/features/googleoauth.js",
