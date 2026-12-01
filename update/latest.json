@@ -1,17 +1,17 @@
 {
-  "version": "5.2.0",
-  "date": "2026-12-01T21:23:59.802Z",
+  "version": "5.3.0",
+  "date": "2026-12-01T21:28:01.037Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "c3ae62b995e663cf3d4312c8dc7c6cc46d31c7d7",
+  "ref": "e379465a17de027d8b464fe28136995266609d95",
   "notes": {
-    "ar": "الإصدار 5.2.0: إصلاح مهم في fbfix.js لمنع إعادة ضبط الحسابات عند التحديث — وإضافة بطاقة حالة الطقس الحية 3D الزجاجية المتناسقة على صفحة البداية بجانب الساعة (تعرض درجة الحرارة والمدينة وحالة الطقس تلقائياً مع تحديث بضغطة واحدة)!",
-    "en": "Version 5.2.0: Critical fix in fbfix.js preventing profile settings overwrite on startup — plus a sleek 3D Glass Live Weather Pill on the Start Page showing real-time temperature, city, and sky condition!"
+    "ar": "الإصدار 5.3.0: بطاقة الطقس 3D الزجاجية التفاعلية الجديدة كلياً + لوحة طقس العالم الكاملة — ابحث عن أي مدينة أو قرية في العالم بأي لغة، شاهد درجة الحرارة والإحساس والرطوبة والرياح وتوقعات 5 أيام، واحفظ مدنك المفضلة للتبديل بينها بضغطة واحدة!",
+    "en": "Version 5.3.0: Brand-new 3D Glass Interactive Weather Card & World Weather Studio — search any city worldwide in any language, view Feels Like, Humidity, Wind & 5-day forecast, and pin your exact home & favorite cities!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "25a528509a26b782e82a50b98e401af1e42d50ca1ca36bb1708508bea2824dd8",
+      "sha256": "c747af1fcf4f97c38727f6c0d9f76a3addf3540099bc11cc00d23b2da8c5a43c",
       "size": 1653
     },
     {
@@ -396,13 +396,13 @@
     },
     {
       "path": "src/ui/start.html",
-      "sha256": "94c098ca34d61e47a8f3883f05180877f5415cd097417cbf707d36fc6864ccd2",
-      "size": 22863
+      "sha256": "abbb3953539e2ef4af6562934000dbf18523a1f9f33742ff34456f3a49d5e1ae",
+      "size": 29466
     },
     {
       "path": "src/ui/start.js",
-      "sha256": "512c73f42bb751353cc582df98e609e6af072759711e510226e069c5c151a181",
-      "size": 26183
+      "sha256": "7562b56e295cc3ac56f846b807f50334e1756cbfc212e326a75de0c3e48d5885",
+      "size": 34371
     },
     {
       "path": "src/ui/welcome.html",
