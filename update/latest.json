@@ -1,17 +1,17 @@
 {
-  "version": "4.6.0",
-  "date": "2026-11-30T23:56:39.392Z",
+  "version": "4.7.0",
+  "date": "2026-12-01T00:15:24.241Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "f37cc90a27b8bffddc57ae476d3d27932fed1553",
+  "ref": "2ff795fd1fb4ff235d189de852c14841a81c65cf",
   "notes": {
-    "ar": "الإصدار 4.6.0: اكتمال جميع ميزات المتصفحات العالمية (Chrome/Edge/Firefox) — الطباعة الفورية (Ctrl+P) — الحفظ كـ PDF بضغطة واحدة — حفظ الصفحة كاملة (Ctrl+S) — ملء الشاشة (F11) — التنقل بين التبويبات بالأرقام (Ctrl+1 إلى 9) — إعادة التحميل العميق (Ctrl+Shift+R) — عرض مصدر الصفحة (Ctrl+U) — قائمة كليك يمين احترافية للتبويبات (تكرار، كتم الصوت، إغلاق التبويبات الأخرى أو التي على اليمين) — إغلاق التبويب بالزر الأوسط للفأرة — فتح تبويب جديد بالنقر المزدوج على شريط التبويبات — ومشاركة الصفحة فوراً عبر رمز QR!",
-    "en": "Version 4.6.0: Complete Chrome/Edge/Firefox Essentials — Instant Print (Ctrl+P), Save as PDF, Save Complete Page (Ctrl+S), Fullscreen (F11), Tab Switching (Ctrl+1–9), Hard Reload (Ctrl+Shift+R), View Page Source (Ctrl+U), Rich Tab Context Menu (Duplicate, Mute/Unmute, Close Others/Right), Middle-Click Close Tab, Double-Click Tab Bar for New Tab, Zoom Toast, and Instant QR Code Sharing!"
+    "ar": "الإصدار 4.7.0: استوديو الطباعة الجديد باسم Kovano مع معاينة حية كاملة للصفحة (بديل نافذة MyBrowser القديمة) — استوديو رمز QR فوري يعمل بدون إنترنت مع إمكانية تعديل الرابط وحفظ الصورة — إصلاح شفافية نافذة التحديثات والقوائم لتكون واضحة 100% — ومحرك السرعة الفائق SpeedBoost v2 لتشغيل فيديوهات YouTube وFacebook وInstagram وTikTok بأقصى سرعة مع تقليل استهلاك الذاكرة RAM!",
+    "en": "Version 4.7.0: Brand-new Kovano Live Print Preview Studio (replaces old MyBrowser print dialog) — Instant Offline QR Code Studio with live URL editing & PNG export — Crystal-clear opaque dark glass on What's New & all popovers — SpeedBoost v2 for ultra-fast YouTube/Facebook/Instagram/TikTok video playback & smart RAM throttling!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "238ff324d0cee61599bebb46e4033f282253d854942bf8bf467ab77527b96ac2",
+      "sha256": "57e3a4dc0c41c7b653fcb125c15b75cdf50ae2b61df2a4b5e5a58549c577dbd9",
       "size": 1653
     },
     {
@@ -101,8 +101,8 @@
     },
     {
       "path": "src/features/essentials.js",
-      "sha256": "85eb2e3d818b7de834bc3d1cbe105c1376a54692ca50209d9b8b22e6889b894c",
-      "size": 16004
+      "sha256": "a42825292cc4b1245986e12b3405ef5772b2ece6246dbdb86c49bf18ae0cbb5a",
+      "size": 18401
     },
     {
       "path": "src/features/extras.js",
@@ -141,8 +141,8 @@
     },
     {
       "path": "src/features/glassui.js",
-      "sha256": "3d8dc04c9bce5516fd8bd4115cb41870dbbfd723ea0ef6e5bb4a6fdeea5a1449",
-      "size": 30639
+      "sha256": "ffa763934b72532eac4fa6f45fdd45ade45c7de79123a744165ae6d6da90db47",
+      "size": 30653
     },
     {
       "path": "src/features/glogin.js",
@@ -196,8 +196,8 @@
     },
     {
       "path": "src/features/shotfx.js",
-      "sha256": "d61c5efee6bad56bffc5b9869a9de6059a983994807f252424e3f0b44375bc10",
-      "size": 6935
+      "sha256": "18ab348428d9204452cac94e9958fdfc1dc8698ea4ff6685331021b1be608323",
+      "size": 6946
     },
     {
       "path": "src/features/smartselect.js",
@@ -216,8 +216,8 @@
     },
     {
       "path": "src/features/speedboost.js",
-      "sha256": "f7459969a8ef0cdde945fa295447f23b801d74f2546c81c6781aa593c437ba45",
-      "size": 3630
+      "sha256": "27f53a7d9202973a159f3198cf534e882c4ba1bf834d657de9e6d846104b9498",
+      "size": 6659
     },
     {
       "path": "src/features/splitview.js",
@@ -246,8 +246,8 @@
     },
     {
       "path": "src/features/updater.js",
-      "sha256": "64eceb1bece1727105725dd8aa0de17747a45eb05e99c46b3538de05b2ded126",
-      "size": 14258
+      "sha256": "4649033c2345a03c558f17728c1683e36c5b1db8f9e1e1abe311bd0aea1274d8",
+      "size": 14265
     },
     {
       "path": "src/features/voicechat.js",
@@ -281,8 +281,8 @@
     },
     {
       "path": "src/preload.js",
-      "sha256": "27af5d72d4cee680c495241d2e7d1b5a01da227bf78c975711b6cb9f38ea9ff1",
-      "size": 7937
+      "sha256": "631bf86ca4ae21bad239e4125d4c586809a29159c618a0b69bdb50140a022154",
+      "size": 8147
     },
     {
       "path": "src/ui/backup.html",
@@ -328,6 +328,16 @@
       "path": "src/ui/priceradar.html",
       "sha256": "ec2bbc8506ddd16ddf2008b1e3713ad31a4abe586057ec2bfa1ea712eacdc3f0",
       "size": 11107
+    },
+    {
+      "path": "src/ui/print.html",
+      "sha256": "8be9d5c054ebb15b41ada1fcb276ebea597d443332446e24caa543f715b96404",
+      "size": 12488
+    },
+    {
+      "path": "src/ui/qr.html",
+      "sha256": "628a353d742609df3eafb623520ebca9fda6feb45f3f183b8d09fc539774cb48",
+      "size": 14161
     },
     {
       "path": "src/ui/snapshots.html",
