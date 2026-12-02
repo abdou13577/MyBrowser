@@ -1,17 +1,17 @@
 {
-  "version": "5.4.0",
-  "date": "2026-12-02T01:22:19.420Z",
+  "version": "5.5.0",
+  "date": "2026-12-02T18:38:55.599Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "9116be5393ea3118317781e1c5fb7e177d7701a8",
+  "ref": "ea4441209d0dbc629c57355c975ecc81bbd41ea8",
   "notes": {
-    "ar": "الإصدار 5.4.0: ترقية محرك الترجمة إلى سرعة Google Chrome الفورية (أسرع بـ 40×!) — تجميع 45 نصاً في طلب واحد بدون حظر 429، ترجمة الشاشة الظاهرة أولاً خلال أجزاء من الثانية، إصلاح الترجمة إلى العربية بالكامل، وذاكرة مؤقتة فورية 0ms للنصوص المتكررة!",
-    "en": "Version 5.4.0: Chrome-Speed Instant Translation Engine (40× faster!) — batches 45 strings per POST request with zero 429 rate limits, viewport-first progressive streaming in ~300ms, 100% reliable Arabic translation, and 0ms LRU cache!"
+    "ar": "الإصدار 5.5.0: إصلاح جذري لبطاقة معاينة لقطة الشاشة لتظهر في كل مرة (بمعاينة JPEG خفيفة + مراقبة مزدوجة) — إضافة أزرار الحذف والمسح الكامل (× و🗑️) للصور والملفات في Kovano Drop — إضافة زر Google Translate المباشر داخل قائمة الترجمة (🌐) — إصلاح تسجيل الخروج لمسح بيانات البروفايل بالكامل — وتحديث أيقونة التطبيق المضيئة ثلاثية الحلقات داخل حزمة الويندوز والمتجر!",
+    "en": "Version 5.5.0: Fixed Screenshot preview popup so it reliably appears on EVERY capture (lightweight JPEG thumbnail + dual watcher), added Delete (×) & Clear All (🗑️) buttons to Kovano Drop, added direct Google Translate button in 🌐 popover, fixed Sign-Out profile cleanup, and bundled the real glowing 3D orbital icon in .exe & .appx!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "c0338a5aab7b9c0605471ec3d361ac9c1aa347a077bd1aa3af0f661a19a67b60",
+      "sha256": "059fd195ae14a5efe1d0248438058deba229f70b31585b3e857e8babfbc88eaa",
       "size": 1653
     },
     {
@@ -141,13 +141,13 @@
     },
     {
       "path": "src/features/glassui.js",
-      "sha256": "5e1b59ae5538f593e24663a7acb6f2d1143efb2ba4004648899cb1fc769a2264",
-      "size": 32889
+      "sha256": "f107309b5fd6df1413202c0a1cff2bdc4d70ebfa227420ef1b01cf16065cf5aa",
+      "size": 33672
     },
     {
       "path": "src/features/glogin.js",
-      "sha256": "3289ad7df382fe66c01d4012edd20346a0cce904d6103616e09feb7fc635671e",
-      "size": 17981
+      "sha256": "5e63887a87c4aeb7112d1f5d50931bfa35a7bc9de08ba34a874dcc8ffca88ce6",
+      "size": 18518
     },
     {
       "path": "src/features/googleoauth.js",
@@ -166,8 +166,8 @@
     },
     {
       "path": "src/features/kovanodrop.js",
-      "sha256": "f2a5d5259d8880dfd29d28ad78e4d6552052bb1282c72451f0b4d28d80f502c6",
-      "size": 27969
+      "sha256": "c5029d67928aceca5ec39f0c1a364b84100e8aa1ea969b693d05f69d54255932",
+      "size": 28563
     },
     {
       "path": "src/features/notes.js",
@@ -211,8 +211,8 @@
     },
     {
       "path": "src/features/shotfx.js",
-      "sha256": "686dc95fa2c211bd805dc3ce1e51ec2af5736a4b187710cdd3189a666f73a6e0",
-      "size": 7351
+      "sha256": "0fc045e277002df5c4e3b454e40d7209d3bad21534e834b2d4f51def808ab484",
+      "size": 8978
     },
     {
       "path": "src/features/siteclean.js",
@@ -316,8 +316,8 @@
     },
     {
       "path": "src/preload.js",
-      "sha256": "fc0f1ce4dcc04f50f731be2da4b56534efe7be6d8335154161c9b4e0621e8662",
-      "size": 9237
+      "sha256": "f9596c592c25237a493e11edd2542625ae42908d8f82e1a6a86e5cb8705e3025",
+      "size": 9436
     },
     {
       "path": "src/ui/add-account.html",
@@ -346,8 +346,8 @@
     },
     {
       "path": "src/ui/drop.html",
-      "sha256": "8465b646bde9f262e4b2c0be196124488c8fad45fae8c7da6d8737c9c6b1f61c",
-      "size": 20991
+      "sha256": "bfd9780304d7087b6a1ad65387420b999f399473f9236b87fc7b3d4c8bbba958",
+      "size": 21565
     },
     {
       "path": "src/ui/find.html",
