@@ -1,4 +1,4 @@
-// حركة وميض الكاميرا + بطاقة معاينة 3D زجاجية فورية عند التقاط أي لقطة شاشة (بالزر الأيمن أو الاختصار أو القائمة)
+// حركة وميض الكاميرا + بطاقة معاينة 3D زجاجية فورية عند التقاط أي لقطة شاشة (في كل مرة بدون انقطاع!)
 const { app, BrowserWindow, screen, shell, clipboard, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -15,26 +15,35 @@ const L = {
 
 const FLASH_JS = `(() => {
   const f = document.createElement('div');
-  f.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff;opacity:.78;pointer-events:none;transition:opacity 240ms ease-out;';
+  f.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff;opacity:.75;pointer-events:none;transition:opacity 240ms ease-out;';
   document.documentElement.append(f);
   requestAnimationFrame(() => { f.style.opacity = '0'; });
   setTimeout(() => f.remove(), 280);
 })()`;
 
 module.exports = (ctx) => {
-  const seen = new Set();
-  let popWin = null, hideTimer = null;
+  const recentFiles = new Map();
+  let activePop = null;
+  let hideTimer = null;
 
-  function showPreview(filePath, lang) {
+  function showPreview(filePath, lang, attempt = 0) {
     try {
       if (!fs.existsSync(filePath)) return;
+      const stat = fs.statSync(filePath);
+      if (!stat.size) {
+        if (attempt < 10) setTimeout(() => showPreview(filePath, lang, attempt + 1), 120);
+        return;
+      }
       const img = nativeImage.createFromPath(filePath);
-      if (img.isEmpty()) return;
+      if (img.isEmpty()) {
+        if (attempt < 10) setTimeout(() => showPreview(filePath, lang, attempt + 1), 120);
+        return;
+      }
 
-      // نسخ الصورة تلقائياً للحافظة على ويندوز أيضاً لتتمكن من لصقها فوراً بـ Ctrl+V
+      // نسخ الصورة تلقائياً للحافظة لتتمكن من لصقها فوراً بـ Ctrl+V
       try { clipboard.writeImage(img); } catch {}
 
-      // وميض كاميرا ناعم على الصفحة النشطة للتأكيد الفوري!
+      // وميض كاميرا ناعم على الصفحة النشطة للتأكيد الفوري
       try {
         const w = [...ctx.windows].find(x => x.win && !x.win.isDestroyed() && x.win.isFocused()) || [...ctx.windows][0];
         const wc = w && ctx.activeWc ? ctx.activeWc(w) : null;
@@ -84,11 +93,12 @@ module.exports = (ctx) => {
         </script>
       </body></html>`;
 
-      if (popWin && !popWin.isDestroyed()) { try { popWin.destroy(); } catch {} }
+      // إغلاق البطاقة السابقة بأمان بدون تعارض مع الجديدة
+      if (activePop && !activePop.isDestroyed()) { try { activePop.destroy(); } catch {} }
       clearTimeout(hideTimer);
 
       const wa = screen.getPrimaryDisplay().workArea;
-      popWin = new BrowserWindow({
+      const win = new BrowserWindow({
         width: 356,
         height: 112,
         x: Math.max(12, wa.x + wa.width - 372),
@@ -101,29 +111,38 @@ module.exports = (ctx) => {
         show: false,
         webPreferences: { contextIsolation: true, nodeIntegration: false }
       });
-      popWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
-      popWin.once('ready-to-show', () => { try { popWin.showInactive(); } catch {} });
-      popWin.on('page-title-updated', (_e, title) => {
-        if (title === '__SHOT_OPEN__') { shell.openPath(filePath).catch(() => {}); try { popWin.close(); } catch {} }
-        else if (title === '__SHOT_DIR__') { shell.showItemInFolder(filePath); try { popWin.close(); } catch {} }
+      activePop = win;
+      win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+      const reveal = () => { try { if (!win.isDestroyed() && !win.isVisible()) win.showInactive(); } catch {} };
+      win.once('ready-to-show', reveal);
+      setTimeout(reveal, 240);
+      win.on('page-title-updated', (_e, title) => {
+        if (title === '__SHOT_OPEN__') { shell.openPath(filePath).catch(() => {}); try { win.close(); } catch {} }
+        else if (title === '__SHOT_DIR__') { shell.showItemInFolder(filePath); try { win.close(); } catch {} }
       });
-      popWin.on('closed', () => { popWin = null; });
-      hideTimer = setTimeout(() => { try { if (popWin && !popWin.isDestroyed()) popWin.close(); } catch {} }, 5200);
+      win.on('closed', () => { if (activePop === win) activePop = null; });
+      hideTimer = setTimeout(() => { try { if (!win.isDestroyed()) win.close(); } catch {} }, 5500);
     } catch {}
   }
 
-  // مراقبة مجلد لقطات الشاشة (Pictures\MyBrowser) بدون أي عبء على المعالج — تلتقط أي لقطة سواء من الزر الأيمن أو الاختصار أو القائمة!
+  function notifyShot(full) {
+    const now = Date.now();
+    const prev = recentFiles.get(full) || 0;
+    if (now - prev < 1500) return;
+    recentFiles.set(full, now);
+    if (recentFiles.size > 40) {
+      for (const [k, ts] of recentFiles) if (now - ts > 10000) recentFiles.delete(k);
+    }
+    setTimeout(() => showPreview(full, ctx.lang(), 0), 120);
+  }
+
   app.whenReady().then(() => {
     try {
       const dir = path.join(app.getPath('pictures'), 'MyBrowser');
       fs.mkdirSync(dir, { recursive: true });
       fs.watch(dir, (_ev, fname) => {
-        if (!fname || !/^screenshot-.*\.png$/i.test(fname)) return;
-        const full = path.join(dir, fname);
-        if (seen.has(full)) return;
-        seen.add(full);
-        // ننتظر 140ms حتى يكتمل كتابة ملف PNG على القرص
-        setTimeout(() => showPreview(full, ctx.lang()), 140);
+        if (!fname || !/\.png$/i.test(fname)) return;
+        notifyShot(path.join(dir, fname));
       });
     } catch {}
   });

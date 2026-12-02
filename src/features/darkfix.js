@@ -54,12 +54,15 @@ module.exports = (ctx) => {
     } catch {}
   }
 
+  ctx.syncGlobalDarkMode = syncAllTabs;
+
   // عند تبديل الوضع الداكن العام من الشريط أو الإعدادات
   ipcMain.on('dark-mode', () => { setTimeout(syncAllTabs, 40); });
 
   app.on('web-contents-created', (_e, wc) => {
     wc.on('dom-ready', () => syncWc(wc));
     wc.on('did-navigate', () => syncWc(wc));
+    wc.on('did-finish-load', () => syncWc(wc));
   });
 
   ctx.logLine('darkfix: Native Chromium Blink Auto Dark Mode engine active (zero CSS blur)');

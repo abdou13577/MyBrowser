@@ -1,98 +1,33 @@
-// الوضع الليلي الذكي الاحترافي لكل موقع (Native Chromium Blink Auto Dark Mode — Alt+Shift+D)
-// يستخدم محرك الوضع الداكن الحقيقي المدمج في Chromium/Blink (نفس محرك Chrome/Edge Force Dark)
-// بدلاً من فلتر CSS الضبابي — نصوص حادة 100% بدون أي ضبابية، ألوان زاهية وطبيعية للصور والأيقونات والأزرار،
-// مع احترام المواقع التي تملك وضعاً داكناً أصلياً وتذكّر اختيارك لكل موقع!
+// الوضع الداكن العام الدائم (Global Pro Dark Mode — Alt+Shift+D)
+// بضغطة واحدة يُفعَّل على جميع الصفحات المفتوحة وكل صفحة جديدة تفتحها لاحقاً (ويُحفظ دائماً حتى تضغط لإيقافه)
+// يعمل بمحرك Chromium/Blink الأصلي (Emulation.setAutoDarkModeOverride) عبر darkfix.js بدون أي ضبابية!
 const { app, ipcMain } = require('electron');
 
-// احتياطي CSS عالي التباين يُستخدم فقط إذا كانت أدوات المطور DevTools مفتوحة على نفس التبويب
-const FALLBACK_CSS = `
-  html {
-    filter: invert(1) hue-rotate(180deg) contrast(1.05) saturate(1.12) !important;
-    background: #0B0D14 !important;
-  }
-  img, video, picture, canvas, iframe, svg image, [style*="background-image"] {
-    filter: invert(1) hue-rotate(180deg) !important;
-  }
-`;
-
 const L = {
-  ar: { on: '🌙 تم تفعيل الوضع الداكن الفائق لهذا الموقع', off: '☀️ تم إيقاف الوضع الداكن لهذا الموقع' },
-  en: { on: '🌙 Pro Dark Mode enabled for this site', off: '☀️ Pro Dark Mode disabled for this site' },
-  de: { on: '🌙 Pro Dark Mode für diese Seite aktiv', off: '☀️ Pro Dark Mode für diese Seite deaktiviert' },
-  fr: { on: '🌙 Mode sombre Pro activé pour ce site', off: '☀️ Mode sombre Pro désactivé pour ce site' },
-  es: { on: '🌙 Modo oscuro Pro activado para este sitio', off: '☀️ Modo oscuro Pro desactivado para este sitio' },
-  it: { on: '🌙 Modalità scura Pro attivata per questo sito', off: '☀️ Modalità scura Pro disattivata per questo sito' },
-  tr: { on: '🌙 Bu site için Pro Karanlık Mod açıldı', off: '☀️ Bu site için Pro Karanlık Mod kapatıldı' }
+  ar: { on: '🌙 تم تفعيل الوضع الداكن لجميع الصفحات', off: '☀️ تم إيقاف الوضع الداكن لجميع الصفحات' },
+  en: { on: '🌙 Dark Mode enabled for all pages', off: '☀️ Dark Mode disabled for all pages' },
+  de: { on: '🌙 Dunkelmodus für alle Seiten aktiviert', off: '☀️ Dunkelmodus für alle Seiten deaktiviert' },
+  fr: { on: '🌙 Mode sombre activé pour toutes les pages', off: '☀️ Mode sombre désactivé pour toutes les pages' },
+  es: { on: '🌙 Modo oscuro activado para todas las páginas', off: '☀️ Modo oscuro desactivado para todas las páginas' },
+  it: { on: '🌙 Modalità scura attivata per tutte le pagine', off: '☀️ Modalità scura disattivata per tutte le pagine' },
+  tr: { on: '🌙 Tüm sayfalar için Karanlık Mod açıldı', off: '☀️ Tüm sayfalar için Karanlık Mod kapatıldı' }
 };
 
 module.exports = (ctx) => {
-  const fallbackKeys = new WeakMap();
-  const cdpAttached = new WeakSet();
   const tr = () => L[(ctx.lang() || 'ar').slice(0, 2)] || L.en;
 
-  function hostOf(u) {
-    try { return /^https?:\/\//i.test(u || '') ? new URL(u).hostname.toLowerCase() : ''; } catch { return ''; }
-  }
-
-  function map() {
-    if (!ctx.settings.smartDarkSites || typeof ctx.settings.smartDarkSites !== 'object') {
+  async function toggleSmartDark(w) {
+    const next = !(ctx.settings && ctx.settings.darkMode);
+    if (ctx.settings) {
+      ctx.settings.darkMode = next;
       ctx.settings.smartDarkSites = {};
     }
-    return ctx.settings.smartDarkSites;
-  }
-
-  async function applyNativeCdp(wc, enable) {
-    try {
-      if (!wc.debugger.isAttached()) {
-        wc.debugger.attach('1.3');
-        cdpAttached.add(wc);
-      }
-      await wc.debugger.sendCommand('Emulation.setEmulatedMedia', {
-        features: [{ name: 'prefers-color-scheme', value: enable ? 'dark' : '' }]
-      });
-      await wc.debugger.sendCommand('Emulation.setAutoDarkModeOverride', { enabled: !!enable });
-      if (!enable && cdpAttached.has(wc)) {
-        cdpAttached.delete(wc);
-        try { wc.debugger.detach(); } catch {}
-      }
-      return true;
-    } catch {
-      return false;
+    if (typeof ctx.setDarkMode === 'function') {
+      try { ctx.setDarkMode(next); } catch {}
+    } else {
+      try { ctx.saveSettings && ctx.saveSettings(); } catch {}
     }
-  }
-
-  async function applyToWc(wc, enable) {
-    if (!wc || wc.isDestroyed()) return;
-    // إزالة أي فلتر CSS احتياطي قديم أولاً
-    const prevKey = fallbackKeys.get(wc);
-    if (prevKey) {
-      fallbackKeys.delete(wc);
-      try { await wc.removeInsertedCSS(prevKey); } catch {}
-    }
-
-    // 1) المحرك الأصلي لـ Chromium Blink (صفر ضبابية، نصوص ClearType حادة وألوان متوازنة 100%)
-    const okNative = await applyNativeCdp(wc, enable);
-    if (okNative) return;
-
-    // 2) احتياطي فقط في حال كانت أدوات المطور تستخدم الـ debugger
-    if (enable) {
-      try {
-        const key = await wc.insertCSS(FALLBACK_CSS, { cssOrigin: 'user' });
-        fallbackKeys.set(wc, key);
-      } catch {}
-    }
-  }
-
-  async function toggleSmartDark(w) {
-    const wc = w && ctx.activeWc(w);
-    if (!wc || wc.isDestroyed()) return { ok: false };
-    const h = hostOf(wc.getURL());
-    if (!h) return { ok: false };
-    const m = map();
-    const next = !m[h];
-    if (next) m[h] = true; else delete m[h];
-    try { ctx.saveSettings(); } catch {}
-    await applyToWc(wc, next);
+    try { ctx.syncGlobalDarkMode && ctx.syncGlobalDarkMode(); } catch {}
     ctx.toast(next ? tr().on : tr().off, w);
     return { ok: true, enabled: next };
   }
@@ -102,17 +37,6 @@ module.exports = (ctx) => {
   ipcMain.handle('smartdark:toggle', (e) => toggleSmartDark(ctx.W(e)));
 
   app.on('web-contents-created', (_e, wc) => {
-    const sync = () => {
-      try {
-        if (wc.isDestroyed()) return;
-        const h = hostOf(wc.getURL());
-        fallbackKeys.delete(wc);
-        if (h && map()[h]) applyToWc(wc, true);
-        else if (cdpAttached.has(wc)) applyToWc(wc, false);
-      } catch {}
-    };
-    wc.on('dom-ready', sync);
-    wc.on('did-navigate', sync);
     wc.on('before-input-event', (ev, input) => {
       if (input.type === 'keyDown' && input.alt && input.shift && !input.control && !input.meta && (input.key || '').toLowerCase() === 'd') {
         const id = ctx.idByWc(wc.id);
