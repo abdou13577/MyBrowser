@@ -1,17 +1,17 @@
 {
-  "version": "5.3.0",
-  "date": "2026-12-01T21:28:01.037Z",
+  "version": "5.3.1",
+  "date": "2026-12-02T01:09:37.647Z",
   "minElectron": "45.4.1",
   "minBase": "2.6.7",
-  "ref": "e379465a17de027d8b464fe28136995266609d95",
+  "ref": "554c79ccb4573af226e7981f252813859b139ed5",
   "notes": {
-    "ar": "الإصدار 5.3.0: بطاقة الطقس 3D الزجاجية التفاعلية الجديدة كلياً + لوحة طقس العالم الكاملة — ابحث عن أي مدينة أو قرية في العالم بأي لغة، شاهد درجة الحرارة والإحساس والرطوبة والرياح وتوقعات 5 أيام، واحفظ مدنك المفضلة للتبديل بينها بضغطة واحدة!",
-    "en": "Version 5.3.0: Brand-new 3D Glass Interactive Weather Card & World Weather Studio — search any city worldwide in any language, view Feels Like, Humidity, Wind & 5-day forecast, and pin your exact home & favorite cities!"
+    "ar": "الإصدار 5.3.1: جعل زر الوضع الداكن (🌙) يعمل بشكل عام ودائم على جميع الصفحات المفتوحة والجديدة حتى تضغط لإيقافه — وإصلاح بطاقة معاينة لقطة الشاشة (📸) لتظهر في كل مرة تلتقط فيها لقطة شاشة دون انقطاع!",
+    "en": "Version 5.3.1: Made the Dark Mode button (🌙) persist globally across ALL open and newly opened pages until toggled off — and fixed the Screenshot preview popup (📸) so it reliably appears on EVERY screenshot!"
   },
   "files": [
     {
       "path": "package.json",
-      "sha256": "c747af1fcf4f97c38727f6c0d9f76a3addf3540099bc11cc00d23b2da8c5a43c",
+      "sha256": "ef3f03d77887ad4c03b407c478eadc88939330af25f4114fc59897e89589eb20",
       "size": 1653
     },
     {
@@ -91,8 +91,8 @@
     },
     {
       "path": "src/features/darkfix.js",
-      "sha256": "ed5db272e867ddbbac863c042b7950e8894af92503178f82d6ac59dfe291fa9a",
-      "size": 2922
+      "sha256": "8429978b1714ae314845c4f8e695231fe0b0704f8da7913545e5e4bdadd509ce",
+      "size": 3011
     },
     {
       "path": "src/features/downloads.js",
@@ -211,8 +211,8 @@
     },
     {
       "path": "src/features/shotfx.js",
-      "sha256": "18ab348428d9204452cac94e9958fdfc1dc8698ea4ff6685331021b1be608323",
-      "size": 6946
+      "sha256": "686dc95fa2c211bd805dc3ce1e51ec2af5736a4b187710cdd3189a666f73a6e0",
+      "size": 7351
     },
     {
       "path": "src/features/siteclean.js",
@@ -221,8 +221,8 @@
     },
     {
       "path": "src/features/smartdark.js",
-      "sha256": "1cf5e0bf74962aff0de102b187138aeb52eaf75de962eacc185b2bcb3f163f39",
-      "size": 5339
+      "sha256": "91c89ccb7d2ddc7fd9911058c74bd04962619d8d16345aea036e95d2362210f2",
+      "size": 2627
     },
     {
       "path": "src/features/smartselect.js",
