@@ -87,7 +87,10 @@
       <section class="sec top-sec">
         <div class="sec-h">
           <b id="tSend">📤 Send from PC to Phone</b>
-          <button class="btn pri" id="btnPick">📁 Pick Files</button>
+          <div style="display:flex;gap:6px">
+            <button class="btn" id="btnClearPc">🗑️</button>
+            <button class="btn pri" id="btnPick">📁 Pick Files</button>
+          </div>
         </div>
         <div class="row">
           <input id="txtOut" type="text" placeholder="Type text or link to send to phone...">
@@ -96,7 +99,10 @@
         <div class="list" id="pcList"><div class="empty" id="tPcEmpty">Pick a photo, file, or text to send to your phone</div></div>
       </section>
       <section class="sec bot-sec">
-        <div class="sec-h"><b id="tRecv">📥 Received from Phone (Downloads/KovanoDrop)</b></div>
+        <div class="sec-h">
+          <b id="tRecv">📥 Received from Phone (Downloads/KovanoDrop)</b>
+          <button class="btn" id="btnClearPhone">🗑️ Clear</button>
+        </div>
         <div class="list" id="recvList"><div class="empty" id="tEmpty">Waiting for files or text from your phone...</div></div>
       </section>
     </main>
@@ -317,7 +323,9 @@ function render(state) {
         b.textContent = TXT.copy;
         b.onclick = () => { window.mbExtras.dropCopyText(it.text); b.textContent = '✓'; };
       }
-      row.append(b);
+      const del = document.createElement('button'); del.className = 'sm del'; del.textContent = '×';
+      del.onclick = () => window.mbExtras.dropRemovePhoneItem(it.id);
+      row.append(b, del);
       box.append(row);
     }
   }
@@ -326,6 +334,8 @@ function render(state) {
 drawQr(p.get('url') || '');
 
 document.getElementById('btnPick').onclick = () => window.mbExtras.dropPickFiles();
+document.getElementById('btnClearPc').onclick = () => window.mbExtras.dropClearPc();
+document.getElementById('btnClearPhone').onclick = () => window.mbExtras.dropClearPhone();
 document.getElementById('btnSendTxt').onclick = async () => {
   const inp = document.getElementById('txtOut');
   const v = inp.value.trim();

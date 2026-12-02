@@ -345,6 +345,22 @@ function injectGlassScript(lbl) {
         const selBtn = document.createElement('button'); selBtn.type = 'button'; selBtn.className = 'mbx-tr-sec'; selBtn.textContent = '📝 ' + T.trSel;
         duo.append(biBtn, selBtn);
 
+        const gTrBtn = document.createElement('button');
+        gTrBtn.type = 'button'; gTrBtn.className = 'mbx-tr-sec';
+        gTrBtn.style.width = '100%';
+        gTrBtn.textContent = 'G Google Translate';
+        gTrBtn.onclick = async () => {
+          const curUrl = B.currentUrl ? await B.currentUrl() : '';
+          closeAllPops();
+          if (window.browser && window.browser.openUrl) {
+            const target = encodeURIComponent(sel.value || 'ar');
+            const dest = /^https?:\/\//i.test(curUrl)
+              ? ('https://translate.google.com/translate?sl=auto&tl=' + target + '&u=' + encodeURIComponent(curUrl))
+              : ('https://translate.google.com/?sl=auto&tl=' + target);
+            window.browser.openUrl(dest);
+          }
+        };
+
         const outBox = document.createElement('div'); outBox.id = 'mbxTrOut'; outBox.hidden = true;
 
         const chkSite = document.createElement('label'); chkSite.className = 'mbx-tr-chk';
@@ -387,7 +403,7 @@ function injectGlassScript(lbl) {
           if (c2.checked && !st.isTranslated && B.translatePage) B.translatePage({ lang: sel.value, force: true });
         };
 
-        trPop.append(head, row, pri, duo, outBox, chkSite, chkAll);
+        trPop.append(head, row, pri, duo, gTrBtn, outBox, chkSite, chkAll);
         if (window.browser && window.browser.setOverlay) window.browser.setOverlay(true);
         backdrop.hidden = false;
         trPop.hidden = false;

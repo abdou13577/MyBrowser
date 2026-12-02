@@ -1,5 +1,5 @@
-// حركة وميض الكاميرا + بطاقة معاينة 3D زجاجية فورية عند التقاط أي لقطة شاشة (في كل مرة بدون انقطاع!)
-const { app, BrowserWindow, screen, shell, clipboard, nativeImage } = require('electron');
+// حركة وميض الكاميرا + بطاقة معاينة 3D زجاجية فورية عند التقاط أي لقطة شاشة (تعمل 100% في كل مرة بلا انقطاع!)
+const { app, ipcMain, BrowserWindow, screen, shell, clipboard, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -28,29 +28,28 @@ module.exports = (ctx) => {
 
   function showPreview(filePath, lang, attempt = 0) {
     try {
-      if (!fs.existsSync(filePath)) return;
+      if (!filePath || !fs.existsSync(filePath)) return;
       const stat = fs.statSync(filePath);
       if (!stat.size) {
-        if (attempt < 10) setTimeout(() => showPreview(filePath, lang, attempt + 1), 120);
+        if (attempt < 12) setTimeout(() => showPreview(filePath, lang, attempt + 1), 120);
         return;
       }
       const img = nativeImage.createFromPath(filePath);
       if (img.isEmpty()) {
-        if (attempt < 10) setTimeout(() => showPreview(filePath, lang, attempt + 1), 120);
+        if (attempt < 12) setTimeout(() => showPreview(filePath, lang, attempt + 1), 120);
         return;
       }
 
-      // نسخ الصورة تلقائياً للحافظة لتتمكن من لصقها فوراً بـ Ctrl+V
       try { clipboard.writeImage(img); } catch {}
 
-      // وميض كاميرا ناعم على الصفحة النشطة للتأكيد الفوري
       try {
         const w = [...ctx.windows].find(x => x.win && !x.win.isDestroyed() && x.win.isFocused()) || [...ctx.windows][0];
         const wc = w && ctx.activeWc ? ctx.activeWc(w) : null;
         if (wc && !wc.isDestroyed()) wc.executeJavaScript(FLASH_JS).catch(() => {});
       } catch {}
 
-      const thumb = img.resize({ width: 140, quality: 'good' }).toDataURL();
+      // استخدام JPEG خفيف (~3 KB بدلاً من 40 KB PNG) حتى لا تتجاوز data: URL الحد أبداً وتفتح كل مرة فوراً!
+      const thumb = 'data:image/jpeg;base64,' + img.resize({ width: 140, quality: 'good' }).toJPEG(72).toString('base64');
       const t = L[(lang || 'ar').slice(0, 2)] || L.en;
       const rtl = (lang || 'ar').slice(0, 2) === 'ar';
       const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -93,7 +92,6 @@ module.exports = (ctx) => {
         </script>
       </body></html>`;
 
-      // إغلاق البطاقة السابقة بأمان بدون تعارض مع الجديدة
       if (activePop && !activePop.isDestroyed()) { try { activePop.destroy(); } catch {} }
       clearTimeout(hideTimer);
 
@@ -115,7 +113,7 @@ module.exports = (ctx) => {
       win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
       const reveal = () => { try { if (!win.isDestroyed() && !win.isVisible()) win.showInactive(); } catch {} };
       win.once('ready-to-show', reveal);
-      setTimeout(reveal, 240);
+      setTimeout(reveal, 220);
       win.on('page-title-updated', (_e, title) => {
         if (title === '__SHOT_OPEN__') { shell.openPath(filePath).catch(() => {}); try { win.close(); } catch {} }
         else if (title === '__SHOT_DIR__') { shell.showItemInFolder(filePath); try { win.close(); } catch {} }
@@ -126,6 +124,7 @@ module.exports = (ctx) => {
   }
 
   function notifyShot(full) {
+    if (!full) return;
     const now = Date.now();
     const prev = recentFiles.get(full) || 0;
     if (now - prev < 1500) return;
@@ -133,17 +132,55 @@ module.exports = (ctx) => {
     if (recentFiles.size > 40) {
       for (const [k, ts] of recentFiles) if (now - ts > 10000) recentFiles.delete(k);
     }
-    setTimeout(() => showPreview(full, ctx.lang(), 0), 120);
+    setTimeout(() => showPreview(full, ctx.lang(), 0), 80);
   }
 
+  // 1) ربط مباشر مع أمر screenshot الأساسي في main.js (يعمل 100% في كل مرة حتى داخل AppX Sandbox!)
+  if (typeof ctx.screenshot === 'function') {
+    const origShot = ctx.screenshot;
+    try { ipcMain.removeHandler('screenshot'); } catch {}
+    ipcMain.handle('screenshot', async (e) => {
+      const w = ctx.W ? ctx.W(e) : ([...ctx.windows][0] || null);
+      const file = await origShot(w);
+      if (file) notifyShot(file);
+      return file;
+    });
+  }
+
+  // 2) مراقبة مجلد لقطات الشاشة (للقطات الزر الأيمن) + مسح تلقائي لآخر ملف جديد في حال توقف fs.watch على ويندوز
   app.whenReady().then(() => {
     try {
       const dir = path.join(app.getPath('pictures'), 'MyBrowser');
       fs.mkdirSync(dir, { recursive: true });
-      fs.watch(dir, (_ev, fname) => {
-        if (!fname || !/\.png$/i.test(fname)) return;
-        notifyShot(path.join(dir, fname));
-      });
+      let lastKnownMtime = Date.now();
+
+      try {
+        fs.watch(dir, (_ev, fname) => {
+          if (!fname || !/\.png$/i.test(fname)) return;
+          const full = path.join(dir, fname);
+          try { lastKnownMtime = Math.max(lastKnownMtime, fs.statSync(full).mtimeMs); } catch {}
+          notifyShot(full);
+        });
+      } catch {}
+
+      // فحص خفيف جداً كل 900ms عند نشاط النافذة كضمان إضافي إذا تجاهل Windows AppX حدث fs.watch في المرة الثانية!
+      setInterval(() => {
+        try {
+          if (!ctx.windows || !ctx.windows.size) return;
+          const files = fs.readdirSync(dir);
+          let newest = null, newestMt = lastKnownMtime;
+          for (const f of files) {
+            if (!/^screenshot-.*\.png$/i.test(f)) continue;
+            const full = path.join(dir, f);
+            const mt = fs.statSync(full).mtimeMs;
+            if (mt > newestMt + 50) { newestMt = mt; newest = full; }
+          }
+          if (newest) {
+            lastKnownMtime = newestMt;
+            notifyShot(newest);
+          }
+        } catch {}
+      }, 900);
     } catch {}
   });
 };

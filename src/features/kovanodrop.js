@@ -520,6 +520,24 @@ module.exports = (ctx) => {
     if (i >= 0) { pcItems.splice(i, 1); pushUpdate(); }
     return true;
   });
+  try { ipcMain.removeHandler('drop:clearPc'); } catch {}
+  ipcMain.handle('drop:clearPc', () => {
+    pcItems.length = 0;
+    pushUpdate();
+    return true;
+  });
+  try { ipcMain.removeHandler('drop:removePhoneItem'); } catch {}
+  ipcMain.handle('drop:removePhoneItem', (_e, id) => {
+    const i = phoneItems.findIndex(x => x.id === id);
+    if (i >= 0) { phoneItems.splice(i, 1); pushUpdate(); }
+    return true;
+  });
+  try { ipcMain.removeHandler('drop:clearPhone'); } catch {}
+  ipcMain.handle('drop:clearPhone', () => {
+    phoneItems.length = 0;
+    pushUpdate();
+    return true;
+  });
   try { ipcMain.removeHandler('drop:shareText'); } catch {}
   ipcMain.handle('drop:shareText', (_e, text) => {
     const t = String(text || '').trim();

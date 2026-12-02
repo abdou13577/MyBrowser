@@ -97,6 +97,7 @@ module.exports = (ctx) => {
   });
 
   function partitionOfId(id) {
+    if (ctx.partOf) { try { return ctx.partOf(id); } catch {} }
     return id === 'p1' ? 'persist:zaki' : 'persist:p-' + id;
   }
 
@@ -344,7 +345,14 @@ module.exports = (ctx) => {
     }
 
     const p = profiles.find(x => x.id === id);
-    if (p) { p.email = ''; p.photo = ''; p.accounts = []; p.name = 'Kovano'; }
+    if (p) {
+      p.email = '';
+      p.photo = '';
+      p.accounts = [];
+      p.name = 'Kovano';
+      delete p.provider;
+      delete p._pending;
+    }
     ctx.saveSettings();
     try {
       const ses = session.fromPartition(partitionOfId(id));
@@ -352,6 +360,13 @@ module.exports = (ctx) => {
       await ses.clearCache().catch(() => {});
     } catch {}
     try { ctx.sendProfiles && ctx.sendProfiles(); } catch {}
+    if (w && w.ui && !w.ui.webContents.isDestroyed()) {
+      w.ui.webContents.executeJavaScript(`(() => {
+        const pm = document.getElementById('profileMenu'), bd = document.getElementById('backdrop');
+        if (pm) pm.hidden = true; if (bd) bd.hidden = true;
+        if (window.browser && window.browser.setOverlay) window.browser.setOverlay(false);
+      })()`).catch(() => {});
+    }
     return true;
   });
 
